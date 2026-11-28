@@ -83,8 +83,8 @@ fun StepBar(step: Int, total: Int, modifier: Modifier = Modifier) {
                 if (still) snap() else tween(500, delayMillis = if (i == step) 120 else 0, easing = EmphasizedEasing),
                 label = "step$i",
             )
-            Box(Modifier.weight(1f).height(8.dp).clip(CircleShape).background(c.fill)) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(CircleShape).background(c.primary))
+            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(c.surface2)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(CircleShape).background(c.accent))
             }
         }
     }

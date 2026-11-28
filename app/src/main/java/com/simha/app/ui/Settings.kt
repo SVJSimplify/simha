@@ -1,5 +1,6 @@
 package com.simha.app.ui
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding

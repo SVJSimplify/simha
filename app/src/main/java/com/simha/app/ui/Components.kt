@@ -1,5 +1,7 @@
 package com.simha.app.ui
 
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import android.provider.Settings
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.AnimationSpec
@@ -201,18 +203,19 @@ fun ScreenFrame(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (onBack != null) {
                             Box(
-                                Modifier.size(maxOf(l.target, 64.dp)).pressClick(onBack, role = Role.Button),
+                                Modifier.size(maxOf(l.target, 56.dp)).pressClick(onBack, role = Role.Button).clip(CircleShape).background(c.surface2),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), Modifier.size(32.dp))
+                                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), Modifier.size(28.dp), tint = c.text)
                             }
+                            Spacer(Modifier.width(12.dp))
                         }
                         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                         Box(
-                            Modifier.size(l.target).pressClick({ scope.launch { voice.say(read, lang) } }, role = Role.Button),
+                            Modifier.size(maxOf(l.target, 56.dp)).pressClick({ scope.launch { voice.say(read, lang) } }, role = Role.Button).clip(CircleShape).background(c.fill),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(painterResource(R.drawable.ic_speaker), stringResource(R.string.read_aloud))
+                            Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.VolumeUp, stringResource(R.string.read_aloud), Modifier.size(26.dp), tint = c.onFill)
                         }
                     }
                     AnimatedEntrance(0, Modifier.fillMaxWidth()) {
