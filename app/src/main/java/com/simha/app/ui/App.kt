@@ -206,12 +206,12 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                 modifier = Modifier.background(c.page),
                 enterTransition = {
                     if (ms == 0) EnterTransition.None
-                    else if (tabSwitch()) fadeIn(tween(NavMs, easing = ease))
+                    else if (tabSwitch()) fadeIn(tween(160, delayMillis = 90, easing = ease))
                     else fadeIn(tween(NavMs, easing = ease)) + slideInHorizontally(tween(NavMs, easing = ease)) { px }
                 },
                 exitTransition = {
                     if (ms == 0) ExitTransition.None
-                    else if (tabSwitch()) fadeOut(tween(NavMs, easing = ease))
+                    else if (tabSwitch()) fadeOut(tween(90, easing = ease))
                     else fadeOut(tween(NavMs, easing = ease)) + slideOutHorizontally(tween(NavMs, easing = ease)) { -px }
                 },
                 popEnterTransition = {

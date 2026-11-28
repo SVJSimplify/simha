@@ -1,5 +1,24 @@
 package com.simha.app.ui.talk
 
+import com.simha.app.ui.pressClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Close
 import android.Manifest
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -141,78 +160,124 @@ fun ConversationPanel(
         if (Actions.has(ctx, Manifest.permission.RECORD_AUDIO)) vm.tapMic() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    val sc = LocalSimha.current
+    var typing by remember { mutableStateOf(false) }
+    val lastSimha = vm.lines.lastOrNull { !it.fromUser }?.text
+    val lastUser = vm.lines.lastOrNull { it.fromUser }?.text
     Column(
-        Modifier.fillMaxWidth().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (issue == VoiceIssue.Unavailable) Body(stringResource(R.string.voice_unavailable))
-        if (issue == VoiceIssue.LangMissing) Body(stringResource(R.string.voice_lang_missing))
-        sarvamErr?.let { Body(stringResource(R.string.sarvam_fallback, it), color = MaterialTheme.colorScheme.error) }
-        vm.error?.let { e ->
-            Body(
-                if (e.arg != null) stringResource(e.res, e.arg!!) else stringResource(e.res),
-                color = MaterialTheme.colorScheme.error,
-            )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (vm.configured) {
+                RoundIcon(androidx.compose.material.icons.Icons.Rounded.PhotoCamera, stringResource(R.string.talk_camera)) {
+                    if (Actions.has(ctx, Manifest.permission.CAMERA)) vm.camera() else camPermLauncher.launch(Manifest.permission.CAMERA)
+                }
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            RoundIcon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.v2_close)) {
+                vm.stop()
+                onDone()
+            }
         }
-        SimhaOrb(orb, { if (canTalk && !vm.recording) mic() }, Modifier.size(220.dp), level)
+        val problem = when {
+            issue == VoiceIssue.Unavailable -> stringResource(R.string.voice_unavailable)
+            issue == VoiceIssue.LangMissing -> stringResource(R.string.voice_lang_missing)
+            vm.error != null -> vm.error!!.let { e -> if (e.arg != null) stringResource(e.res, e.arg!!) else stringResource(e.res) }
+            sarvamErr != null -> stringResource(R.string.sarvam_fallback, sarvamErr!!)
+            else -> null
+        }
+        androidx.compose.animation.AnimatedVisibility(problem != null) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(sc.dangerContainer).padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.ErrorOutline, null, Modifier.size(24.dp), tint = sc.emergency)
+                Text(problem.orEmpty(), style = MaterialTheme.typography.bodySmall, color = sc.text)
+            }
+        }
+        val bubble = if (vm.live.isNotEmpty()) null else lastSimha
+        androidx.compose.animation.AnimatedContent(bubble, label = "bubble") { b ->
+            if (b != null) {
+                Text(
+                    b,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 24.dp, bottomStart = 8.dp))
+                        .background(sc.surface)
+                        .border(1.dp, sc.border, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 24.dp, bottomStart = 8.dp))
+                        .padding(16.dp),
+                )
+            } else Box(Modifier.height(1.dp))
+        }
+        SimhaOrb(orb, { if (!vm.recording) mic() }, Modifier.padding(top = 8.dp).size(240.dp), level)
         com.simha.app.ui.Waveform(level, vm.mode == TalkMode.Listening || vm.mode == TalkMode.Speaking)
         if (vm.mode == TalkMode.Thinking) com.simha.app.ui.ThinkingText(stringResource(R.string.talk_thinking))
-        else Caption(
-            stringResource(
-                when (vm.mode) {
-                    TalkMode.Listening -> R.string.talk_listening
-                    TalkMode.Thinking -> R.string.talk_thinking
-                    TalkMode.Speaking -> R.string.talk_speaking
-                    TalkMode.Idle -> R.string.talk_idle
-                }
-            )
-        )
-        val sc = LocalSimha.current
-        if (vm.partial.isNotEmpty()) key("u") { FadeWords(vm.partial, sc.text2) }
-        else if (vm.live.isNotEmpty()) key("s") { FadeWords(vm.live, sc.text) }
-        if (showUndo) BigButton(stringResource(R.string.ix_undo), { vm.undo() }, kind = Kind.Secondary)
+        when {
+            vm.partial.isNotEmpty() -> key("u") { FadeWords(vm.partial, sc.text2) }
+            vm.live.isNotEmpty() -> key("s") { FadeWords(vm.live, sc.text) }
+            lastUser != null -> Text(lastUser, style = MaterialTheme.typography.bodySmall, color = sc.text2, textAlign = TextAlign.Center)
+        }
         if (vm.recording) {
-            Card {
-                Body(stringResource(R.string.talk_recording))
-                BigButton(stringResource(R.string.em_record_stop), { vm.stopRecording() }, kind = Kind.Success)
+            com.simha.app.ui.HeroCard {
+                Text(stringResource(R.string.talk_recording), style = MaterialTheme.typography.bodyLarge)
+                com.simha.app.ui.PillButton(stringResource(R.string.em_record_stop), { vm.stopRecording() }, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Stop, com.simha.app.ui.Tone.Danger)
             }
         }
-        if (canTalk) {
-            BigButton(
-                stringResource(if (vm.mode == TalkMode.Listening) R.string.talk_listening else R.string.talk_mic),
-                { mic() },
-                icon = R.drawable.ic_mic,
-                enabled = !vm.recording,
-            )
-            if (vm.configured) {
-                BigButton(
-                    stringResource(R.string.talk_camera),
+        if (showUndo) com.simha.app.ui.PillButton(stringResource(R.string.ix_undo), { vm.undo() }, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.AutoMirrored.Rounded.Undo, com.simha.app.ui.Tone.Tonal)
+        androidx.compose.animation.AnimatedVisibility(typing) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LabeledField(stringResource(R.string.talk_type), typed, { typed = it })
+                com.simha.app.ui.PillButton(
+                    stringResource(R.string.talk_send),
                     {
-                        if (Actions.has(ctx, Manifest.permission.CAMERA)) vm.camera() else camPermLauncher.launch(Manifest.permission.CAMERA)
+                        vm.submitText(typed)
+                        typed = ""
+                        typing = false
                     },
-                    kind = Kind.Secondary,
-                    icon = R.drawable.ic_camera,
+                    Modifier.fillMaxWidth(),
+                    androidx.compose.material.icons.Icons.AutoMirrored.Rounded.Send,
+                    com.simha.app.ui.Tone.Tonal,
+                    enabled = typed.isNotBlank(),
                 )
             }
-            BigButton(stringResource(R.string.talk_stop), { vm.stop(); onDone() }, kind = Kind.Secondary, icon = R.drawable.ic_stop)
-            LabeledField(stringResource(R.string.talk_type), typed, { typed = it })
-            BigButton(
-                stringResource(R.string.talk_send),
-                {
-                    vm.submitText(typed)
-                    typed = ""
-                },
-                kind = Kind.Secondary,
-                enabled = typed.isNotBlank(),
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundIcon(androidx.compose.material.icons.Icons.Rounded.Keyboard, stringResource(R.string.talk_type)) { typing = !typing }
+            com.simha.app.ui.PillButton(
+                stringResource(
+                    when (vm.mode) {
+                        TalkMode.Listening -> R.string.talk_listening
+                        TalkMode.Speaking -> R.string.talk_speaking
+                        TalkMode.Thinking -> R.string.talk_thinking
+                        TalkMode.Idle -> R.string.talk_mic
+                    }
+                ),
+                { if (vm.mode == TalkMode.Speaking || vm.mode == TalkMode.Thinking) vm.stop() else mic() },
+                Modifier.weight(1f),
+                if (vm.mode == TalkMode.Speaking || vm.mode == TalkMode.Thinking) androidx.compose.material.icons.Icons.Rounded.Stop else androidx.compose.material.icons.Icons.Rounded.Mic,
+                enabled = !vm.recording,
             )
         }
-        val shown = if (vm.live.isNotEmpty() && vm.lines.lastOrNull()?.fromUser == false) vm.lines.dropLast(1) else vm.lines.toList()
-        shown.takeLast(6).asReversed().forEach { l ->
-            Card {
-                Caption(stringResource(if (l.fromUser) R.string.talk_you else R.string.talk_simha))
-                Body(l.text)
-            }
-        }
+    }
+}
+
+@Composable
+private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, onClick: () -> Unit) {
+    val sc = LocalSimha.current
+    Box(
+        Modifier
+            .size(60.dp)
+            .pressClick(onClick)
+            .clip(CircleShape)
+            .background(sc.surface)
+            .border(1.5.dp, sc.border, CircleShape)
+            .semantics { contentDescription = desc },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(icon, null, Modifier.size(26.dp), tint = sc.text)
     }
 }
