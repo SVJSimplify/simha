@@ -262,4 +262,13 @@
     <string name="v2_close">మూసివేయి</string>
     <string name="v2_calling">%s కి ఫోన్ చేస్తున్నాను…</string>
     <string name="v2_meds">మందులు</string>
+    <string name="v2_h_me">పేరు, భాష, ఆరోగ్యం</string>
+    <string name="v2_h_people">కుటుంబం మరియు డాక్టర్</string>
+    <string name="v2_h_checkins">సింహ మీతో ఎప్పుడు మాట్లాడాలి</string>
+    <string name="v2_h_ai">మోడల్ మరియు స్వరం</string>
+    <string name="v2_h_perm">సింహ ఏమి చేయవచ్చు</string>
+    <string name="v2_h_privacy">మీ డేటా మరియు రికార్డింగ్‌లు</string>
+    <string name="v2_h_about">వెర్షన్ మరియు అప్‌డేట్‌లు</string>
+    <string name="v2_ready_title">కొన్ని అనుమతులు లేవు</string>
+    <string name="v2_ready_sub">లాక్ స్క్రీన్‌పై సింహ మిమ్మల్ని లేపలేకపోవచ్చు.</string>
 </resources>

@@ -269,4 +269,13 @@
     <string name="v2_close">Close</string>
     <string name="v2_calling">Calling %s…</string>
     <string name="v2_meds">Medicines</string>
+    <string name="v2_h_me">Name, language, health</string>
+    <string name="v2_h_people">Family and doctor</string>
+    <string name="v2_h_checkins">When Simha talks to you</string>
+    <string name="v2_h_ai">Model and voice</string>
+    <string name="v2_h_perm">What Simha may do</string>
+    <string name="v2_h_privacy">Your data and recordings</string>
+    <string name="v2_h_about">Version and updates</string>
+    <string name="v2_ready_title">Some permissions are missing</string>
+    <string name="v2_ready_sub">Simha may not be able to wake you over the lock screen.</string>
 </resources>

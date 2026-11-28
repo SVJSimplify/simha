@@ -262,4 +262,13 @@
     <string name="v2_close">बंद करें</string>
     <string name="v2_calling">%s को फ़ोन कर रही हूँ…</string>
     <string name="v2_meds">दवाइयाँ</string>
+    <string name="v2_h_me">नाम, भाषा, सेहत</string>
+    <string name="v2_h_people">परिवार और डॉक्टर</string>
+    <string name="v2_h_checkins">सिंहा आपसे कब बात करे</string>
+    <string name="v2_h_ai">मॉडल और आवाज़</string>
+    <string name="v2_h_perm">सिंहा क्या कर सकती है</string>
+    <string name="v2_h_privacy">आपका डेटा और रिकॉर्डिंग</string>
+    <string name="v2_h_about">वर्ज़न और अपडेट</string>
+    <string name="v2_ready_title">कुछ अनुमतियाँ बाकी हैं</string>
+    <string name="v2_ready_sub">हो सकता है सिंहा लॉक स्क्रीन पर आपको जगा न पाए।</string>
 </resources>

@@ -262,4 +262,13 @@
     <string name="v2_close">ಮುಚ್ಚಿ</string>
     <string name="v2_calling">%s ಗೆ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇನೆ…</string>
     <string name="v2_meds">ಔಷಧಗಳು</string>
+    <string name="v2_h_me">ಹೆಸರು, ಭಾಷೆ, ಆರೋಗ್ಯ</string>
+    <string name="v2_h_people">ಕುಟುಂಬ ಮತ್ತು ವೈದ್ಯರು</string>
+    <string name="v2_h_checkins">ಸಿಂಹ ನಿಮ್ಮೊಂದಿಗೆ ಯಾವಾಗ ಮಾತನಾಡಬೇಕು</string>
+    <string name="v2_h_ai">ಮಾಡೆಲ್ ಮತ್ತು ಧ್ವನಿ</string>
+    <string name="v2_h_perm">ಸಿಂಹ ಏನು ಮಾಡಬಹುದು</string>
+    <string name="v2_h_privacy">ನಿಮ್ಮ ಡೇಟಾ ಮತ್ತು ರೆಕಾರ್ಡಿಂಗ್‌ಗಳು</string>
+    <string name="v2_h_about">ಆವೃತ್ತಿ ಮತ್ತು ಅಪ್‌ಡೇಟ್‌ಗಳು</string>
+    <string name="v2_ready_title">ಕೆಲವು ಅನುಮತಿಗಳು ಬಾಕಿ ಇವೆ</string>
+    <string name="v2_ready_sub">ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸಿಂಹ ನಿಮ್ಮನ್ನು ಎಬ್ಬಿಸಲು ಆಗದಿರಬಹುದು.</string>
 </resources>

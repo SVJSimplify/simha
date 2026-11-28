@@ -1,5 +1,22 @@
 package com.simha.app.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Person
 import android.Manifest
 import android.os.Handler
 import android.os.Looper
@@ -63,19 +80,51 @@ private fun minutesText(m: Int): String = LocalContext.current.resources.getQuan
 
 @Composable
 fun SettingsScreen(onPage: (String) -> Unit) {
-    val rows = listOf(
-        "me" to R.string.r4c_s_me,
-        "people" to R.string.r4c_s_people,
-        "checkins" to R.string.r4c_s_checkins,
-        "ai" to R.string.m_set_ai,
-        "privacy" to R.string.r4c_s_privacy,
-        "permissions" to R.string.hub_title,
-        "about" to R.string.r4c_s_about,
+    val c = LocalSimha.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val missing = remember { com.simha.app.WakeReady.missing(ctx) }
+    data class Item(val page: String, val label: Int, val hint: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector, val bg: androidx.compose.ui.graphics.Color, val fg: androidx.compose.ui.graphics.Color)
+    val groups = listOf(
+        listOf(
+            Item("me", R.string.r4c_s_me, R.string.v2_h_me, androidx.compose.material.icons.Icons.Rounded.Person, c.fill, c.onFill),
+            Item("people", R.string.r4c_s_people, R.string.v2_h_people, androidx.compose.material.icons.Icons.Rounded.Group, c.okContainer, c.success),
+            Item("checkins", R.string.r4c_s_checkins, R.string.v2_h_checkins, androidx.compose.material.icons.Icons.Rounded.Schedule, c.goldContainer, c.onGoldContainer),
+        ),
+        listOf(
+            Item("ai", R.string.m_set_ai, R.string.v2_h_ai, androidx.compose.material.icons.Icons.Rounded.RecordVoiceOver, c.fill, c.onFill),
+            Item("permissions", R.string.hub_title, R.string.v2_h_perm, androidx.compose.material.icons.Icons.Rounded.Shield, c.dangerContainer, c.emergency),
+            Item("privacy", R.string.r4c_s_privacy, R.string.v2_h_privacy, androidx.compose.material.icons.Icons.Rounded.Lock, c.surface2, c.text),
+            Item("about", R.string.r4c_s_about, R.string.v2_h_about, androidx.compose.material.icons.Icons.Rounded.Info, c.surface2, c.text),
+        ),
     )
     TabFrame {
-        AnimatedEntrance(0) { Text(stringResource(R.string.set_title), style = MaterialTheme.typography.headlineSmall) }
-        rows.forEachIndexed { i, (page, label) ->
-            AnimatedEntrance(i + 1, Modifier.fillMaxWidth()) { NavRow(stringResource(label), { onPage(page) }) }
+        AnimatedEntrance(0) { Text(stringResource(R.string.set_title), style = MaterialTheme.typography.headlineLarge) }
+        if (missing) {
+            AnimatedEntrance(1, Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(c.goldContainer).padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.VerifiedUser, null, Modifier.size(28.dp), tint = c.onGoldContainer)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.v2_ready_title), style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                            Text(stringResource(R.string.v2_ready_sub), style = MaterialTheme.typography.bodySmall, color = c.text2)
+                        }
+                    }
+                    PillButton(stringResource(R.string.hub_all), { onPage("permissions") }, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Fingerprint, Tone.Gold)
+                }
+            }
+        }
+        groups.forEachIndexed { gi, g ->
+            AnimatedEntrance(gi + 2, Modifier.fillMaxWidth()) {
+                Group {
+                    g.forEachIndexed { i, it ->
+                        GroupRow(stringResource(it.label), stringResource(it.hint), it.icon, it.bg, it.fg, { onPage(it.page) }, divider = i < g.lastIndex)
+                    }
+                }
+            }
         }
     }
 }

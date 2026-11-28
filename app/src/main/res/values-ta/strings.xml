@@ -262,4 +262,13 @@
     <string name="v2_close">மூடு</string>
     <string name="v2_calling">%s ஐ அழைக்கிறேன்…</string>
     <string name="v2_meds">மருந்துகள்</string>
+    <string name="v2_h_me">பெயர், மொழி, உடல்நலம்</string>
+    <string name="v2_h_people">குடும்பம் மற்றும் மருத்துவர்</string>
+    <string name="v2_h_checkins">சிம்ஹா எப்போது பேச வேண்டும்</string>
+    <string name="v2_h_ai">மாடல் மற்றும் குரல்</string>
+    <string name="v2_h_perm">சிம்ஹா என்ன செய்யலாம்</string>
+    <string name="v2_h_privacy">உங்கள் தரவு மற்றும் பதிவுகள்</string>
+    <string name="v2_h_about">பதிப்பு மற்றும் புதுப்பிப்புகள்</string>
+    <string name="v2_ready_title">சில அனுமதிகள் இல்லை</string>
+    <string name="v2_ready_sub">பூட்டுத் திரையில் சிம்ஹா உங்களை எழுப்ப முடியாமல் போகலாம்.</string>
 </resources>
