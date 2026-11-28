@@ -6,6 +6,10 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -233,29 +237,56 @@ private fun ButtonCore(
     bg: Color,
     fg: Color,
     stroke: Color?,
+    vector: ImageVector? = null,
 ) {
     val l = LocalLayout.current
-    val shape = RoundedCornerShape(SimhaRadius)
+    val h = maxOf(l.primaryH, 60.dp)
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val r by animateDpAsState(
+        if (pressed && enabled) 22.dp else h / 2,
+        if (animMs() == 0) snap() else spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+        label = "morph",
+    )
+    val shape = RoundedCornerShape(r)
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = l.primaryH)
-            .pressClick(onClick, enabled)
+            .heightIn(min = h)
+            .pressScale(src, enabled)
+            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.45f)
             .clip(shape)
             .background(bg)
-            .then(if (stroke != null) Modifier.border(1.dp, stroke, shape) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .then(if (stroke != null) Modifier.border(1.5.dp, stroke, shape) else Modifier)
+            .padding(horizontal = 22.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            Icon(painterResource(icon), null, Modifier.size(28.dp), tint = fg)
-            Spacer(Modifier.width(12.dp))
+        if (vector != null) {
+            Icon(vector, null, Modifier.size(26.dp), tint = fg)
+            Spacer(Modifier.width(10.dp))
+        } else if (icon != null) {
+            Icon(painterResource(icon), null, Modifier.size(26.dp), tint = fg)
+            Spacer(Modifier.width(10.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge, color = fg, textAlign = TextAlign.Center)
     }
 }
+
+@Composable
+fun PillButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, vector: ImageVector? = null, tone: Tone = Tone.Primary, enabled: Boolean = true) {
+    val c = LocalSimha.current
+    when (tone) {
+        Tone.Primary -> ButtonCore(text, onClick, modifier, null, enabled, c.primary, c.onPrimary, null, vector)
+        Tone.Tonal -> ButtonCore(text, onClick, modifier, null, enabled, c.fill, c.onFill, null, vector)
+        Tone.Gold -> ButtonCore(text, onClick, modifier, null, enabled, c.accent, c.onGold, null, vector)
+        Tone.Outline -> ButtonCore(text, onClick, modifier, null, enabled, Color.Transparent, c.text, c.border, vector)
+        Tone.Danger -> ButtonCore(text, onClick, modifier, null, enabled, c.emergency, Color.White, null, vector)
+    }
+}
+
+enum class Tone { Primary, Tonal, Gold, Outline, Danger }
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Int? = null, enabled: Boolean = true) {
@@ -266,7 +297,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Int? = null, enabled: Boolean = true) {
     val c = LocalSimha.current
-    ButtonCore(text, onClick, modifier, icon, enabled, c.surface, c.text, c.border)
+    ButtonCore(text, onClick, modifier, icon, enabled, c.fill, c.onFill, null)
 }
 
 @Composable
@@ -557,12 +588,16 @@ fun NavRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, hin
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (icon != null) Icon(painterResource(icon), null, Modifier.size(28.dp), tint = if (tint == Color.Unspecified) c.primary else tint)
+        if (icon != null) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(c.fill), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), null, Modifier.size(24.dp), tint = if (tint == Color.Unspecified) c.onFill else tint)
+            }
+        }
         Column(Modifier.weight(1f)) {
             Body(text)
             if (hint != null) Caption(hint)
         }
-        Text("›", style = MaterialTheme.typography.titleLarge, color = c.text2)
+        Icon(Icons.Rounded.ChevronRight, null, Modifier.size(26.dp), tint = c.text2)
     }
 }
 

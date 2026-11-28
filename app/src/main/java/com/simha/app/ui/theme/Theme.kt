@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.simha.app.R
 
-val SimhaRadius = 24.dp
+val SimhaRadius = 28.dp
 
 val LocalSimha = staticCompositionLocalOf { LightSimha }
 
@@ -44,12 +44,31 @@ fun simhaFont(lang: String): FontFamily = when (lang.take(2)) {
     else -> Baloo
 }
 
+@OptIn(ExperimentalTextApi::class)
+private fun anek(res: Int) = FontFamily(
+    listOf(400, 500, 600).map { w -> Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w), FontVariation.width(100f))) },
+)
+
+private val AnekLatin = anek(R.font.aneklatin)
+private val AnekDeva = anek(R.font.anekdevanagari)
+private val AnekTe = anek(R.font.anektelugu)
+private val AnekKn = anek(R.font.anekkannada)
+private val AnekTa = anek(R.font.anektamil)
+
+fun bodyFont(lang: String): FontFamily = when (lang.take(2)) {
+    "hi" -> AnekDeva
+    "te" -> AnekTe
+    "kn" -> AnekKn
+    "ta" -> AnekTa
+    else -> AnekLatin
+}
+
 private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
     darkColorScheme(
         primary = c.primary,
         onPrimary = c.onPrimary,
         primaryContainer = c.fill,
-        onPrimaryContainer = c.text,
+        onPrimaryContainer = c.onFill,
         secondary = c.text2,
         onSecondary = c.page,
         secondaryContainer = c.fill,
@@ -60,7 +79,7 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
         onBackground = c.text,
         surface = c.surface,
         onSurface = c.text,
-        surfaceVariant = c.fill,
+        surfaceVariant = c.surface2,
         onSurfaceVariant = c.text2,
         outline = c.border,
         outlineVariant = c.border,
@@ -72,7 +91,7 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
         primary = c.primary,
         onPrimary = c.onPrimary,
         primaryContainer = c.fill,
-        onPrimaryContainer = c.text,
+        onPrimaryContainer = c.onFill,
         secondary = c.text2,
         onSecondary = c.surface,
         secondaryContainer = c.fill,
@@ -83,7 +102,7 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
         onBackground = c.text,
         surface = c.surface,
         onSurface = c.text,
-        surfaceVariant = c.fill,
+        surfaceVariant = c.surface2,
         onSurfaceVariant = c.text2,
         outline = c.border,
         outlineVariant = c.border,
@@ -92,21 +111,22 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
     )
 }
 
-private fun typography(f: FontFamily) = Typography(
-    titleLarge = TextStyle(fontFamily = f, fontFeatureSettings = "tnum", fontSize = 28.sp, fontWeight = FontWeight.Medium, lineHeight = 36.sp),
-    titleMedium = TextStyle(fontFamily = f, fontFeatureSettings = "tnum", fontSize = 22.sp, fontWeight = FontWeight.Medium, lineHeight = 30.sp),
-    bodyLarge = TextStyle(fontFamily = f, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 28.sp),
-    bodyMedium = TextStyle(fontFamily = f, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 28.sp),
-    labelLarge = TextStyle(fontFamily = f, fontFeatureSettings = "tnum", fontSize = 22.sp, fontWeight = FontWeight.Medium, lineHeight = 28.sp),
-    bodySmall = TextStyle(fontFamily = f, fontFeatureSettings = "tnum", fontSize = 16.sp, fontWeight = FontWeight.Normal, lineHeight = 22.sp),
-    labelSmall = TextStyle(fontFamily = f, fontFeatureSettings = "tnum", fontSize = 16.sp, fontWeight = FontWeight.Normal, lineHeight = 22.sp),
+private fun typography(h: FontFamily, b: FontFamily) = Typography(
+    headlineLarge = TextStyle(fontFamily = h, fontSize = 34.sp, fontWeight = FontWeight.SemiBold, lineHeight = 40.sp),
+    titleLarge = TextStyle(fontFamily = h, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, lineHeight = 36.sp),
+    titleMedium = TextStyle(fontFamily = h, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, lineHeight = 30.sp),
+    bodyLarge = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 28.sp),
+    bodyMedium = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 28.sp),
+    labelLarge = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
+    bodySmall = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 17.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
+    labelSmall = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 17.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SimhaTheme(dark: Boolean, lang: String = "en", content: @Composable () -> Unit) {
     val c = if (dark) DarkSimha else LightSimha
-    val type = remember(lang) { typography(simhaFont(lang)) }
+    val type = remember(lang) { typography(simhaFont(lang), bodyFont(lang)) }
     CompositionLocalProvider(
         LocalSimha provides c,
         LocalRippleConfiguration provides RippleConfiguration(color = c.primary, rippleAlpha = RippleAlpha(0.1f, 0.1f, 0.1f, 0.1f)),

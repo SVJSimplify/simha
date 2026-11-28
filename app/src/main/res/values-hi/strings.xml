@@ -249,4 +249,17 @@
     <string name="ch_reminder">अनुस्मारक</string>
     <string name="sms_alert">सिम्हा अलर्ट: %1$s ने %2$d मिनट पहले चेक-इन का जवाब नहीं दिया।</string>
     <string name="sms_loc">स्थान: %1$s</string>
+    <string name="v2_undo">वापस लें</string>
+    <string name="v2_reminders">याद दिलाना</string>
+    <string name="v2_reminders_sub">कभी भी \"मुझे याद दिलाना\" कहें।</string>
+    <string name="v2_new_reminder">नया रिमाइंडर</string>
+    <string name="v2_rem_off">रिमाइंडर बंद किया</string>
+    <string name="v2_rem_on">रिमाइंडर चालू किया</string>
+    <string name="v2_no_reminders">अभी कोई रिमाइंडर नहीं। नीचे दबाएँ या सिंहा से कहें।</string>
+    <string name="v2_taken">ले ली</string>
+    <string name="v2_all_good">आज सब ठीक है</string>
+    <string name="v2_alarm">अलार्म</string>
+    <string name="v2_close">बंद करें</string>
+    <string name="v2_calling">%s को फ़ोन कर रही हूँ…</string>
+    <string name="v2_meds">दवाइयाँ</string>
 </resources>

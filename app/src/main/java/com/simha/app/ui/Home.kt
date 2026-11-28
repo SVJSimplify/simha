@@ -1,5 +1,16 @@
 package com.simha.app.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.MedicalServices
+import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.Icons
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -134,6 +145,7 @@ fun HomeScreen(
     onHelp: () -> Unit,
     onMeds: () -> Unit,
     onFixWake: () -> Unit,
+    onReminders: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val c = LocalSimha.current
@@ -217,75 +229,152 @@ fun HomeScreen(
         label = "dotA",
     )
 
+    val callingFmt = stringResource(R.string.v2_calling)
+    val docLabel = stringResource(R.string.m_call_doctor)
+    val later: (String, suspend () -> Unit) -> Unit = { who, act ->
+        val job = scope.launch {
+            delay(3000L)
+            act()
+        }
+        com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("call") { job.cancel(); true })
+        UndoBar.show(String.format(callingFmt, who))
+    }
+    val family = contacts.firstOrNull { it.role == "family" } ?: contacts.firstOrNull { it.role in Repo.FAMILY_ROLES }
+    val doc = contacts.firstOrNull { it.role == "doctor" }
+    val docPhone = doc?.phone ?: prof.doctorPhone.takeIf { it.isNotBlank() }
+    val state = if (level > 0.05f) OrbState.Speaking else OrbState.Idle
+
     TabFrame(
         top = { UpdateBanner() },
         bottom = { EmergencyButton(stringResource(R.string.m_get_help), onHelp) },
     ) {
-        AnimatedEntrance(0) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Caption(date)
-                BlurInText(greet, MaterialTheme.typography.titleLarge)
+        AnimatedEntrance(0, Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(date, style = MaterialTheme.typography.bodySmall, color = c.text2)
+                    BlurInText(greet, MaterialTheme.typography.headlineLarge)
+                }
+                if (s.name.isNotBlank()) {
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
+                        Text(s.name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = c.onFill)
+                    }
+                }
             }
         }
         AnimatedEntrance(1, Modifier.fillMaxWidth()) {
-            Column(
-                Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                SimhaOrb(
-                    if (level > 0.05f) OrbState.Speaking else OrbState.Idle,
-                    onTalk,
-                    Modifier.size(240.dp),
-                    level,
+            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SimhaOrb(state, onTalk, Modifier.size(220.dp), level)
+                Text(stringResource(R.string.r4c_tap_talk), style = MaterialTheme.typography.bodyLarge, color = c.text2)
+                StatusChip(
+                    if (s.lastCheckinOk > 0) signature else stringResource(R.string.v2_all_good),
+                    Icons.Rounded.CheckCircle, c.okContainer, c.success,
                 )
-                Body(stringResource(R.string.r4c_tap_talk), color = c.text2)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(8.dp).graphicsLayer { alpha = if (still) 1f else dot }.background(Gold, CircleShape))
-                    Caption(signature)
-                }
             }
         }
         var i = 2
         if (!s.running) {
             AnimatedEntrance(i++) {
-                Card {
-                    Body(stringResource(R.string.stopped_banner))
-                    PrimaryButton(stringResource(R.string.set_start), { vm.startSimha() })
+                HeroCard {
+                    Text(stringResource(R.string.stopped_banner), style = MaterialTheme.typography.bodyLarge)
+                    PillButton(stringResource(R.string.set_start), { vm.startSimha() }, Modifier.fillMaxWidth(), Icons.Rounded.PlayArrow)
                 }
             }
         }
         if (wakeMissing) {
             AnimatedEntrance(i++) {
-                Card(Modifier.pressClick(onFixWake)) { Body(stringResource(R.string.wr_home), color = c.emergency) }
+                HeroCard(onClick = onFixWake) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        IconTile(Icons.Rounded.NotificationsActive, c.dangerContainer, c.emergency)
+                        Text(stringResource(R.string.wr_home), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    }
+                }
             }
         }
         AnimatedEntrance(i++, Modifier.fillMaxWidth()) {
-            val shape = RoundedCornerShape(SimhaRadius)
-            Column(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.border, shape)) {
-                if (hasMeds) {
-                    ListRow(
-                        R.drawable.ic_heart,
-                        stringResource(R.string.r3_next_med),
-                        if (nd == null) stringResource(R.string.r3_no_med)
-                        else nd.medicine.name + (if (nd.medicine.dose.isBlank()) "" else " " + nd.medicine.dose) + " · " + showMillis(nd.at),
-                        onMeds,
-                    )
-                    if (nd != null) {
-                        Hairline()
-                        TakenRow(stringResource(R.string.r3_mark_taken), { vm.logDose(nd.medicine.id, nd.at, "taken") })
+            HeroCard(onClick = onMeds) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    IconTile(Icons.Rounded.Medication, c.goldContainer, c.onGoldContainer)
+                    Column(Modifier.weight(1f)) {
+                        if (!hasMeds) {
+                            Text(stringResource(R.string.r4c_add_meds), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        } else if (nd == null) {
+                            Text(stringResource(R.string.r3_next_med), style = MaterialTheme.typography.bodySmall, color = c.text2)
+                            Text(stringResource(R.string.r3_no_med), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        } else {
+                            Text(stringResource(R.string.r3_next_med) + " · " + showMillis(nd.at), style = MaterialTheme.typography.bodySmall, color = c.text2)
+                            Text((nd.medicine.name + " " + nd.medicine.dose).trim(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        }
                     }
-                } else {
-                    ListRow(R.drawable.ic_heart, stringResource(R.string.r4c_add_meds), null, onMeds)
+                    if (nd != null) {
+                        SmallPill(stringResource(R.string.v2_taken), Icons.Rounded.Check) { vm.logDose(nd.medicine.id, nd.at, "taken") }
+                    }
                 }
             }
         }
         AnimatedEntrance(i++, Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SlideToConfirm(stringResource(R.string.m_call_family), R.drawable.ic_users, callFamily)
-                SlideToConfirm(stringResource(R.string.m_call_doctor), R.drawable.ic_phone, callDoctor)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    QuickTile(
+                        if (family != null) stringResource(R.string.call_btn, family.name) else stringResource(R.string.m_call_family),
+                        Icons.Rounded.Call, Modifier.weight(1f),
+                    ) {
+                        if (family == null) onFamily() else later(family.name) {
+                            failed = vm.sl.repo.placeCall(family.phone, family.approved, "user_button") == CallResult.Failed
+                        }
+                    }
+                    QuickTile(stringResource(R.string.v2_reminders), Icons.Rounded.Alarm, Modifier.weight(1f), onReminders)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    QuickTile(docLabel, Icons.Rounded.LocalHospital, Modifier.weight(1f)) {
+                        if (docPhone == null) onDoctor() else later(doc?.name ?: docLabel) {
+                            failed = vm.sl.repo.placeCall(docPhone, doc?.approved == true, "user_button") == CallResult.Failed
+                        }
+                    }
+                    QuickTile(stringResource(R.string.v2_meds), Icons.Rounded.MedicalServices, Modifier.weight(1f), onMeds)
+                }
             }
         }
-        if (failed) Body(stringResource(R.string.call_failed), color = c.emergency)
+        if (failed) Text(stringResource(R.string.call_failed), style = MaterialTheme.typography.bodyLarge, color = c.emergency)
+    }
+}
+
+@Composable
+private fun QuickTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalSimha.current
+    Column(
+        modifier
+            .heightIn(min = 112.dp)
+            .pressClick(onClick)
+            .clip(RoundedCornerShape(24.dp))
+            .background(c.fill)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(icon, null, Modifier.size(30.dp), tint = c.onFill)
+        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.onFill, maxLines = 2)
+    }
+}
+
+@Composable
+private fun SmallPill(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    val c = LocalSimha.current
+    var done by remember { mutableStateOf(false) }
+    Row(
+        Modifier
+            .heightIn(min = 52.dp)
+            .pressClick({
+                if (!done) {
+                    done = true
+                    onClick()
+                }
+            })
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (done) c.okContainer else c.fill)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (done) TickMark(true, c.success, size = 22.dp) else Icon(icon, null, Modifier.size(22.dp), tint = c.onFill)
+        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = if (done) c.success else c.onFill)
     }
 }

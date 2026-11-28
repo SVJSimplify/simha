@@ -249,4 +249,17 @@
     <string name="ch_reminder">ಜ್ಞಾಪನೆಗಳು</string>
     <string name="sms_alert">ಸಿಂಹ ಎಚ್ಚರಿಕೆ: %1$s ಅವರು %2$d ನಿಮಿಷಗಳ ಹಿಂದೆ ಚೆಕ್-ಇನ್‌ಗೆ ಉತ್ತರಿಸಲಿಲ್ಲ.</string>
     <string name="sms_loc">ಸ್ಥಳ: %1$s</string>
+    <string name="v2_undo">ರದ್ದುಮಾಡಿ</string>
+    <string name="v2_reminders">ಜ್ಞಾಪನೆಗಳು</string>
+    <string name="v2_reminders_sub">ಯಾವಾಗ ಬೇಕಾದರೂ \"ನನಗೆ ನೆನಪಿಸು\" ಎನ್ನಿ.</string>
+    <string name="v2_new_reminder">ಹೊಸ ಜ್ಞಾಪನೆ</string>
+    <string name="v2_rem_off">ಜ್ಞಾಪನೆ ಆಫ್ ಆಯಿತು</string>
+    <string name="v2_rem_on">ಜ್ಞಾಪನೆ ಆನ್ ಆಯಿತು</string>
+    <string name="v2_no_reminders">ಇನ್ನೂ ಜ್ಞಾಪನೆಗಳಿಲ್ಲ. ಕೆಳಗೆ ಒತ್ತಿ ಅಥವಾ ಸಿಂಹಾಗೆ ಹೇಳಿ.</string>
+    <string name="v2_taken">ತೆಗೆದುಕೊಂಡೆ</string>
+    <string name="v2_all_good">ಇಂದು ಎಲ್ಲಾ ಚೆನ್ನಾಗಿದೆ</string>
+    <string name="v2_alarm">ಅಲಾರಾಂ</string>
+    <string name="v2_close">ಮುಚ್ಚಿ</string>
+    <string name="v2_calling">%s ಗೆ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇನೆ…</string>
+    <string name="v2_meds">ಔಷಧಗಳು</string>
 </resources>

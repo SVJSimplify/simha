@@ -256,4 +256,17 @@
     <string name="ch_reminder">Reminders</string>
     <string name="sms_alert">Simha alert: %1$s did not answer a check-in %2$d minutes ago</string>
     <string name="sms_loc">Location: %1$s</string>
+    <string name="v2_undo">Undo</string>
+    <string name="v2_reminders">Reminders</string>
+    <string name="v2_reminders_sub">Say \"remind me\" anytime.</string>
+    <string name="v2_new_reminder">New reminder</string>
+    <string name="v2_rem_off">Reminder turned off</string>
+    <string name="v2_rem_on">Reminder turned on</string>
+    <string name="v2_no_reminders">No reminders yet. Tap below or just tell Simha.</string>
+    <string name="v2_taken">Taken</string>
+    <string name="v2_all_good">All good today</string>
+    <string name="v2_alarm">Alarm</string>
+    <string name="v2_close">Close</string>
+    <string name="v2_calling">Calling %s…</string>
+    <string name="v2_meds">Medicines</string>
 </resources>

@@ -249,4 +249,17 @@
     <string name="ch_reminder">రిమైండర్లు</string>
     <string name="sms_alert">సింహ అలర్ట్: %1$s %2$d నిమిషాల క్రితం చెక్-ఇన్‌కు సమాధానం ఇవ్వలేదు.</string>
     <string name="sms_loc">స్థానం: %1$s</string>
+    <string name="v2_undo">వెనక్కి</string>
+    <string name="v2_reminders">గుర్తుచేతలు</string>
+    <string name="v2_reminders_sub">ఎప్పుడైనా \"నాకు గుర్తు చేయి\" అనండి.</string>
+    <string name="v2_new_reminder">కొత్త గుర్తుచేత</string>
+    <string name="v2_rem_off">గుర్తుచేత ఆపారు</string>
+    <string name="v2_rem_on">గుర్తుచేత ఆన్ చేశారు</string>
+    <string name="v2_no_reminders">ఇంకా గుర్తుచేతలు లేవు. కింద నొక్కండి లేదా సింహాకు చెప్పండి.</string>
+    <string name="v2_taken">వేసుకున్నాను</string>
+    <string name="v2_all_good">ఈరోజు అంతా బాగుంది</string>
+    <string name="v2_alarm">అలారం</string>
+    <string name="v2_close">మూసివేయి</string>
+    <string name="v2_calling">%s కి ఫోన్ చేస్తున్నాను…</string>
+    <string name="v2_meds">మందులు</string>
 </resources>

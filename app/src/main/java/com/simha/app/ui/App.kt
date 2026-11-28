@@ -43,6 +43,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
@@ -117,56 +124,38 @@ fun SimhaRoot(vm: MainViewModel, wsc: WindowWidthSizeClass) {
 private fun BottomBar(route: String?, onSelect: (String) -> Unit) {
     val c = LocalSimha.current
     val items = listOf(
-        Triple("home", R.drawable.ic_home, R.string.r4c_tab_home),
-        Triple("health", R.drawable.ic_heart, R.string.r4c_tab_health),
-        Triple("settings", R.drawable.ic_settings, R.string.r4c_tab_settings),
+        Triple("home", Icons.Rounded.Home to Icons.Outlined.Home, R.string.r4c_tab_home),
+        Triple("health", Icons.Rounded.Favorite to Icons.Outlined.FavoriteBorder, R.string.r4c_tab_health),
+        Triple("settings", Icons.Rounded.Settings to Icons.Outlined.Settings, R.string.r4c_tab_settings),
     )
+    val still = animMs() == 0
     Box(
         Modifier
             .fillMaxWidth()
-            .background(c.surface)
-            .border(1.dp, c.border)
+            .background(c.page)
             .windowInsetsPadding(WindowInsets.navigationBars),
         contentAlignment = Alignment.Center,
     ) {
-        BoxWithConstraints(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
-            val idx = items.indexOfFirst { it.first == route }
-            val gap = 8.dp
-            val w = (maxWidth - gap * 2) / 3
-            val still = animMs() == 0
-            val x by animateDpAsState(
-                (w + gap) * idx.coerceAtLeast(0),
-                if (still) snap() else spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
-                label = "pillX",
-            )
-            val shown by animateFloatAsState(if (idx >= 0) 1f else 0f, tween(NavMs), label = "pillA")
-            Box(
-                Modifier
-                    .offset(x = x)
-                    .width(w)
-                    .height(72.dp)
-                    .graphicsLayer { alpha = shown }
-                    .clip(RoundedCornerShape(SimhaRadius))
-                    .background(c.fill),
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                items.forEach { (r, icon, label) ->
-                    val on = route == r
-                    val tint by animateColorAsState(if (on) c.primary else c.text2, tween(NavMs), label = "tint")
-                    val lift by animateFloatAsState(if (on) 1.08f else 1f, if (still) snap() else spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium), label = "lift")
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .height(72.dp)
-                            .clip(RoundedCornerShape(SimhaRadius))
-                            .pressClick({ onSelect(r) }, role = Role.Tab)
-                            .semantics { selected = on },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(painterResource(icon), null, Modifier.size(32.dp).graphicsLayer { scaleX = lift; scaleY = lift }, tint = tint)
-                        Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = tint, textAlign = TextAlign.Center, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.border).align(Alignment.TopCenter))
+        Row(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+            items.forEach { (r, ic, label) ->
+                val on = route == r
+                val pill by animateColorAsState(if (on) c.fill else Color.Transparent, if (still) snap() else spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium), label = "pill")
+                val pw by animateDpAsState(if (on) 64.dp else 40.dp, if (still) snap() else spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "pw")
+                val tint by animateColorAsState(if (on) c.onFill else c.text2, tween(NavMs), label = "tint")
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 72.dp)
+                        .pressClick({ onSelect(r) }, role = Role.Tab)
+                        .semantics { selected = on },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                ) {
+                    Box(Modifier.width(pw).height(36.dp).clip(RoundedCornerShape(999.dp)).background(pill), contentAlignment = Alignment.Center) {
+                        Icon(if (on) ic.first else ic.second, null, Modifier.size(28.dp), tint = tint)
                     }
+                    Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = if (on) c.text else c.text2, textAlign = TextAlign.Center, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
         }
@@ -248,6 +237,7 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                         onHelp = { nav.navigate("emergency") },
                         onMeds = { nav.navigate("meds") },
                         onFixWake = { nav.navigate("set/checkins") },
+                        onReminders = { nav.navigate("reminders") },
                     )
                 }
                 composable("health") {
@@ -280,6 +270,7 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                     )
                 }
                 composable("emergency") { EmergencyScreen(vm, s, { nav.popBackStack() }, { nav.navigate("medid") }) }
+                composable("reminders") { RemindersScreen(vm, { nav.navigate("talk/chat") }) { nav.popBackStack() } }
                 composable("meds") { MedicinesScreen(vm) { nav.popBackStack() } }
                 composable("knows") { KnowsScreen(vm) { nav.popBackStack() } }
                 composable("medid") { MedicalIdScreen(vm) { nav.popBackStack() } }
@@ -301,6 +292,7 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                 }
             }
         }
+        UndoHost()
         AnimatedVisibility(
             visible = showBar,
             enter = fadeIn(tween(NavMs, easing = ease)) + expandVertically(tween(NavMs, easing = ease)),

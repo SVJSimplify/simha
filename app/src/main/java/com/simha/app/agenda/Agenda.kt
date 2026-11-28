@@ -31,6 +31,9 @@ interface AgendaDao {
     @Query("SELECT * FROM agenda WHERE active = 1 ORDER BY nextAt")
     suspend fun active(): List<AgendaItem>
 
+    @Query("SELECT * FROM agenda ORDER BY time")
+    fun all(): kotlinx.coroutines.flow.Flow<List<AgendaItem>>
+
     @Query("SELECT * FROM agenda WHERE id = :id")
     suspend fun get(id: String): AgendaItem?
 
