@@ -278,4 +278,6 @@
     <string name="v2_h_about">Version and updates</string>
     <string name="v2_ready_title">Some permissions are missing</string>
     <string name="v2_ready_sub">Simha may not be able to wake you over the lock screen.</string>
+    <string name="v2_taken_of">%1$d of %2$d taken today</string>
+    <string name="v2_calls_ok">Calls allowed</string>
 </resources>

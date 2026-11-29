@@ -271,4 +271,6 @@
     <string name="v2_h_about">వెర్షన్ మరియు అప్‌డేట్‌లు</string>
     <string name="v2_ready_title">కొన్ని అనుమతులు లేవు</string>
     <string name="v2_ready_sub">లాక్ స్క్రీన్‌పై సింహ మిమ్మల్ని లేపలేకపోవచ్చు.</string>
+    <string name="v2_taken_of">ఈరోజు %2$d లో %1$d వేసుకున్నారు</string>
+    <string name="v2_calls_ok">కాల్స్ అనుమతి ఉంది</string>
 </resources>

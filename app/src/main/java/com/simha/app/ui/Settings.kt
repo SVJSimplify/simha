@@ -1,5 +1,11 @@
 package com.simha.app.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
@@ -191,9 +197,48 @@ private fun PeoplePage(vm: MainViewModel, onContacts: (String) -> Unit) {
     }
     LaunchedEffect(Unit) { if (Repo.CAREGIVER_ENABLED) reload() }
     val noFamily = contacts.none { it.role in Repo.FAMILY_ROLES }
-    if (noFamily) Body(stringResource(R.string.m_contacts_missing), color = LocalSimha.current.emergency)
-    NavRow(stringResource(R.string.fam_title), { onContacts("family") })
-    NavRow(stringResource(R.string.doc_title), { onContacts("doctor") })
+    val pc = LocalSimha.current
+    if (noFamily) {
+        Row(
+            Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(pc.dangerContainer).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.PersonAdd, null, Modifier.size(28.dp), tint = pc.emergency)
+            Text(stringResource(R.string.m_contacts_missing), style = MaterialTheme.typography.bodyLarge, color = pc.text, modifier = Modifier.weight(1f))
+        }
+    }
+    if (contacts.isNotEmpty()) {
+        Group {
+            contacts.forEachIndexed { i, k ->
+                val doctor = k.role == "doctor"
+                Column {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 72.dp).pressClick({ onContacts(if (doctor) "doctor" else "family") }).padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Box(
+                            Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (doctor) pc.dangerContainer else pc.fill),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(k.name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = if (doctor) pc.emergency else pc.onFill)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(k.name, style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                            Text(roleLabel(k.role), style = MaterialTheme.typography.bodySmall, color = pc.text2)
+                        }
+                        if (k.approved) StatusChip(stringResource(R.string.v2_calls_ok), androidx.compose.material.icons.Icons.Rounded.Call, pc.okContainer, pc.success)
+                    }
+                    if (i < contacts.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 78.dp).height(1.dp).background(pc.border))
+                }
+            }
+        }
+    }
+    Group {
+        GroupRow(stringResource(R.string.fam_title), null, androidx.compose.material.icons.Icons.Rounded.Group, pc.okContainer, pc.success, { onContacts("family") })
+        GroupRow(stringResource(R.string.doc_title), null, androidx.compose.material.icons.Icons.Rounded.LocalHospital, pc.dangerContainer, pc.emergency, { onContacts("doctor") }, divider = false)
+    }
     if (!Repo.CAREGIVER_ENABLED) return
     SectionTitle(stringResource(R.string.set_caregivers))
     cgErr?.let { Body(stringResource(R.string.sync_error, it), color = LocalSimha.current.emergency) }

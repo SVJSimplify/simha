@@ -271,4 +271,6 @@
     <string name="v2_h_about">பதிப்பு மற்றும் புதுப்பிப்புகள்</string>
     <string name="v2_ready_title">சில அனுமதிகள் இல்லை</string>
     <string name="v2_ready_sub">பூட்டுத் திரையில் சிம்ஹா உங்களை எழுப்ப முடியாமல் போகலாம்.</string>
+    <string name="v2_taken_of">இன்று %2$d இல் %1$d எடுத்தீர்கள்</string>
+    <string name="v2_calls_ok">அழைப்பு அனுமதி உண்டு</string>
 </resources>

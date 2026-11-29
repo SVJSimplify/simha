@@ -271,4 +271,6 @@
     <string name="v2_h_about">ಆವೃತ್ತಿ ಮತ್ತು ಅಪ್‌ಡೇಟ್‌ಗಳು</string>
     <string name="v2_ready_title">ಕೆಲವು ಅನುಮತಿಗಳು ಬಾಕಿ ಇವೆ</string>
     <string name="v2_ready_sub">ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸಿಂಹ ನಿಮ್ಮನ್ನು ಎಬ್ಬಿಸಲು ಆಗದಿರಬಹುದು.</string>
+    <string name="v2_taken_of">ಇಂದು %2$d ರಲ್ಲಿ %1$d ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ</string>
+    <string name="v2_calls_ok">ಕರೆ ಅನುಮತಿ ಇದೆ</string>
 </resources>

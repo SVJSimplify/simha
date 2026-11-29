@@ -1,5 +1,28 @@
 package com.simha.app.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,50 +83,78 @@ fun HealthScreen(
         items.sortedByDescending { it.first }.take(8)
     }
 
+    val done = due.count { it.status != null }
     TabFrame(bottom = { EmergencyButton(stringResource(R.string.m_get_help), onHelp) }) {
-        AnimatedEntrance(0) { Text(stringResource(R.string.r4c_tab_health), style = MaterialTheme.typography.headlineSmall) }
+        AnimatedEntrance(0) { Text(stringResource(R.string.r4c_tab_health), style = MaterialTheme.typography.headlineLarge) }
         AnimatedEntrance(1, Modifier.fillMaxWidth()) {
-            if (due.isEmpty()) {
-                NavRow(stringResource(R.string.r3_meds_title), onMeds, hint = stringResource(R.string.r3_meds_none_today))
-            } else {
-                Card {
+            HeroCard(onClick = if (due.isEmpty()) onMeds else null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    IconTile(Icons.Rounded.Medication, c.goldContainer, c.onGoldContainer)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.r3_meds_title), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (due.isEmpty()) stringResource(R.string.r3_meds_none_today) else stringResource(R.string.v2_taken_of, done, due.size),
+                            style = MaterialTheme.typography.bodySmall, color = c.text2,
+                        )
+                    }
+                }
+                if (due.isNotEmpty()) {
+                    val f by androidx.compose.animation.core.animateFloatAsState(done.toFloat() / due.size, label = "medProg")
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(c.surface2)) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(RoundedCornerShape(999.dp)).background(c.accent))
+                    }
                     due.forEach { d ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                Body(d.medicine.name + if (d.medicine.dose.isBlank()) "" else " " + d.medicine.dose)
-                                Caption(showMillis(d.at))
-                            }
+                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(showMillis(d.at), style = MaterialTheme.typography.titleMedium, color = if (d.status == null) c.text else c.text2, modifier = Modifier.widthIn(min = 84.dp))
+                            Text(d.medicine.name + if (d.medicine.dose.isBlank()) "" else " " + d.medicine.dose, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                             if (d.status == null) {
-                                Chip(stringResource(R.string.r3_dose_taken), false, { vm.logDose(d.medicine.id, d.at, "taken") })
+                                PillButton(stringResource(R.string.v2_taken), { vm.logDose(d.medicine.id, d.at, "taken") }, Modifier.widthIn(max = 150.dp), Icons.Rounded.Check, Tone.Tonal)
                             } else {
-                                Body(doseStatusText(d.status), color = c.success)
+                                StatusChip(doseStatusText(d.status), Icons.Rounded.CheckCircle, c.okContainer, c.success)
                             }
                         }
                     }
-                    SecondaryButton(stringResource(R.string.r3_meds_title), onMeds)
+                    PillButton(stringResource(R.string.r3_meds_title), onMeds, Modifier.fillMaxWidth(), Icons.AutoMirrored.Rounded.ArrowForward, Tone.Outline)
                 }
             }
         }
-        AnimatedEntrance(2, Modifier.fillMaxWidth()) { NavRow(stringResource(R.string.profile_title), onProfile) }
-        AnimatedEntrance(3, Modifier.fillMaxWidth()) { NavRow(stringResource(R.string.r3_mid_title), onMedicalId) }
-        AnimatedEntrance(3, Modifier.fillMaxWidth()) { NavRow(stringResource(R.string.cf_knows_title), onKnows) }
-        AnimatedEntrance(4, Modifier.fillMaxWidth()) {
-            NavRow(stringResource(R.string.r3_unwell), onUnwell, icon = R.drawable.ic_heart, tint = c.emergency)
+        AnimatedEntrance(2, Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 72.dp).pressClick(onUnwell).clip(RoundedCornerShape(24.dp)).background(c.dangerContainer).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                IconTile(Icons.Rounded.Favorite, c.surface, c.emergency, 44.dp, 14.dp)
+                Text(stringResource(R.string.r3_unwell), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.emergency, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ChevronRight, null, Modifier.size(26.dp), tint = c.emergency)
+            }
         }
-        AnimatedEntrance(5, Modifier.fillMaxWidth()) {
-            Card {
+        AnimatedEntrance(3, Modifier.fillMaxWidth()) {
+            Group {
+                GroupRow(stringResource(R.string.profile_title), null, Icons.Rounded.Person, c.fill, c.onFill, onProfile)
+                GroupRow(stringResource(R.string.r3_mid_title), null, Icons.Rounded.Badge, c.goldContainer, c.onGoldContainer, onMedicalId)
+                GroupRow(stringResource(R.string.cf_knows_title), null, Icons.Rounded.Psychology, c.okContainer, c.success, onKnows, divider = false)
+            }
+        }
+        AnimatedEntrance(4, Modifier.fillMaxWidth()) {
+            HeroCard {
                 Text(stringResource(R.string.r3_timeline), style = MaterialTheme.typography.titleMedium)
                 if (tl.isEmpty()) Caption(stringResource(R.string.r3_tl_empty))
-                tl.forEach { (at, any) ->
+                tl.forEachIndexed { i, (at, any) ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Caption(showMillis(at), Modifier.widthIn(min = 72.dp))
-                        Body(
+                        Text(showMillis(at), style = MaterialTheme.typography.bodySmall, color = c.text2, modifier = Modifier.widthIn(min = 76.dp).padding(top = 2.dp))
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.padding(top = 8.dp).size(10.dp).clip(CircleShape).background(if (i == 0) c.accent else c.border))
+                            if (i < tl.lastIndex) Box(Modifier.width(2.dp).height(36.dp).background(c.border))
+                        }
+                        Text(
                             when (any) {
                                 is TodayItem -> todayText(any, contacts.firstOrNull { it.phone == any.arg }?.name ?: any.arg)
                                 is DoseLog -> doseStatusText(any.status) + " " + medName(any.medicineId)
                                 else -> ""
                             },
-                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
