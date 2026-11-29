@@ -1,5 +1,7 @@
 package com.simha.app.ui
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import android.provider.Settings
@@ -375,7 +377,7 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
         border = BorderStroke(1.dp, c.border),
         modifier = modifier.fillMaxWidth().animateContentSize(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
 
@@ -395,7 +397,8 @@ fun LabeledField(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             if (required) "$label *" else label,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+            color = c.text2,
         )
         OutlinedTextField(
             value = value,
@@ -406,7 +409,7 @@ fun LabeledField(
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
             singleLine = singleLine,
             minLines = if (singleLine) 1 else 3,
-            shape = RoundedCornerShape(SimhaRadius),
+            shape = RoundedCornerShape(20.dp),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = c.text,
@@ -447,17 +450,19 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, hint
             Body(label)
             if (hint != null) Caption(hint)
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = c.onPrimary,
-                checkedTrackColor = c.primary,
-                uncheckedThumbColor = c.text2,
-                uncheckedTrackColor = c.fill,
-                uncheckedBorderColor = c.border,
-            ),
-        )
+        SimhaSwitch(checked)
+    }
+}
+
+@Composable
+fun SimhaSwitch(on: Boolean) {
+    val c = LocalSimha.current
+    val still = animMs() == 0
+    val x by animateDpAsState(if (on) 28.dp else 4.dp, if (still) snap() else spring(dampingRatio = 0.75f, stiffness = 700f), label = "thumb")
+    val track by androidx.compose.animation.animateColorAsState(if (on) c.primary else c.border, tween(if (still) 0 else 200), label = "track")
+    val thumb by androidx.compose.animation.animateColorAsState(if (on) c.onPrimary else c.surface, tween(if (still) 0 else 200), label = "thumbC")
+    Box(Modifier.size(58.dp, 34.dp).clip(RoundedCornerShape(999.dp)).background(track)) {
+        Box(Modifier.offset(x = x, y = 4.dp).size(26.dp).clip(CircleShape).background(thumb))
     }
 }
 
@@ -465,22 +470,28 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, hint
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val l = LocalLayout.current
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(SimhaRadius)
-    Box(
+    val shape = RoundedCornerShape(999.dp)
+    val still = animMs() == 0
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 200), label = "chipBg")
+    Row(
         modifier
             .heightIn(min = l.target)
             .pressClick(onClick, role = Role.RadioButton)
             .semantics { this.selected = selected }
             .clip(shape)
-            .background(if (selected) c.fill else c.surface)
-            .border(1.dp, if (selected) c.primary else c.border, shape)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
+            .background(bg)
+            .border(1.dp, if (selected) Color.Transparent else c.border, shape)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        androidx.compose.animation.AnimatedVisibility(selected) {
+            Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(20.dp), tint = c.onFill)
+        }
         Text(
             text,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
-            color = c.text,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
+            color = if (selected) c.onFill else c.text,
             textAlign = TextAlign.Center,
         )
     }
@@ -502,7 +513,10 @@ fun ChipGroup(items: List<String>, selected: Int, onSelect: (Int) -> Unit, perRo
 fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit, hint: String? = null) {
     val l = LocalLayout.current
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(SimhaRadius)
+    val shape = RoundedCornerShape(22.dp)
+    val still = animMs() == 0
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 200), label = "optBg")
+    val edge by androidx.compose.animation.animateColorAsState(if (selected) c.primary else c.border, tween(if (still) 0 else 200), label = "optEdge")
     Row(
         Modifier
             .fillMaxWidth()
@@ -510,21 +524,21 @@ fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit, hint: String
             .pressClick(onClick, role = Role.RadioButton)
             .semantics { this.selected = selected }
             .clip(shape)
-            .background(if (selected) c.fill else c.surface)
-            .border(1.dp, if (selected) c.primary else c.border, shape)
+            .background(bg)
+            .border(if (selected) 2.dp else 1.dp, edge, shape)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Body(text)
+            Text(text, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, color = if (selected) c.onFill else c.text)
             if (hint != null) Caption(hint)
         }
         Box(
-            Modifier.size(24.dp).border(2.dp, if (selected) c.primary else c.border, CircleShape),
+            Modifier.size(28.dp).clip(CircleShape).background(if (selected) c.primary else Color.Transparent).border(2.dp, if (selected) c.primary else c.border, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (selected) Box(Modifier.size(12.dp).background(c.primary, CircleShape))
+            if (selected) Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(18.dp), tint = c.onPrimary)
         }
     }
 }
