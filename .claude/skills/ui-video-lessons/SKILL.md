@@ -66,3 +66,18 @@ Source: three design talks on premium-looking apps (genre rules, retention and o
 - Permissions hub: each permission card says what it enables for this person and what happens if they say no.
 - Health: one hero status per view; memory items show what Simha knows and how to delete it.
 - Settings: group by person intent (Me, People, Check-ins, AI and voice, Privacy, About); no more than one level deep.
+
+## Lesson 4: habit design, ethically (App Breakdown, "How to design an app so addictive…", NHIq3HnokOI)
+Full notes: D:\Claude\Simha\ref\video-NHIq3HnokOI\principles.md
+Keep:
+- Tie Simha to a feeling (alone, unsure, worried) and name that feeling in prompts, not generic "we miss you".
+- Remind at the moment the need appears (after the meal the medicine needs, at the usual walk time).
+- Core action = one step: open app → one big mic/orb tap. Count taps on every flow; cut to one.
+- Primary action at the bottom, biggest, thumb reach.
+- Lower the bar for "done": a one-word "fine" counts as a check-in; celebrate it.
+- First screen shows the one thing that matters now (next dose / talk), not a menu.
+- Good defaults everywhere; pre-select the next step so the person only confirms.
+- No dead ends: every empty, error and finished state offers the next action.
+- Learn usage locally to serve needs; keep it visible and deletable (Health → What Simha knows).
+Invert (never do for seniors):
+- No variable/random rewards, no streak guilt, no hidden exits, no lock-in. Rewards predictable; exit always visible; data portable.
