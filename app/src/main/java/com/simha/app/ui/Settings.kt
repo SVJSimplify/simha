@@ -108,7 +108,7 @@ fun SettingsScreen(onPage: (String) -> Unit) {
     )
     TabFrame {
         AnimatedEntrance(0) { Text(stringResource(R.string.set_title), style = MaterialTheme.typography.headlineLarge) }
-        if (missing) {
+        Reveal(missing) {
             AnimatedEntrance(1, Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
@@ -177,7 +177,7 @@ private fun MePage(vm: MainViewModel, s: Snap) {
     var saved by remember { mutableStateOf(false) }
     LabeledField(stringResource(R.string.o_name_label_self), name, { name = it; saved = false })
     PrimaryButton(stringResource(R.string.save), { vm.saveName(name.trim()); saved = true }, enabled = name.isNotBlank())
-    if (saved) Body(stringResource(R.string.saved), color = LocalSimha.current.success)
+    Reveal(saved) { Body(stringResource(R.string.saved), color = LocalSimha.current.success) }
     SectionTitle(stringResource(R.string.set_language))
     listOf("en" to R.string.lang_en, "hi" to R.string.lang_hi, "te" to R.string.lang_te, "kn" to R.string.lang_kn, "ta" to R.string.lang_ta)
         .forEach { (code, res) ->
@@ -200,7 +200,7 @@ private fun PeoplePage(vm: MainViewModel, onContacts: (String) -> Unit) {
     LaunchedEffect(Unit) { if (Repo.CAREGIVER_ENABLED) reload() }
     val noFamily = contacts.none { it.role in Repo.FAMILY_ROLES }
     val pc = LocalSimha.current
-    if (noFamily) {
+    Reveal(noFamily) {
         Row(
             Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(pc.dangerContainer).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -230,7 +230,7 @@ private fun PeoplePage(vm: MainViewModel, onContacts: (String) -> Unit) {
                             Text(k.name, style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
                             Text(roleLabel(k.role), style = MaterialTheme.typography.bodySmall, color = pc.text2)
                         }
-                        if (k.approved) StatusChip(stringResource(R.string.v2_calls_ok), androidx.compose.material.icons.Icons.Rounded.Call, pc.okContainer, pc.success)
+                        Reveal(k.approved) { StatusChip(stringResource(R.string.v2_calls_ok), androidx.compose.material.icons.Icons.Rounded.Call, pc.okContainer, pc.success) }
                     }
                     if (i < contacts.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 78.dp).height(1.dp).background(pc.border))
                 }
@@ -244,7 +244,7 @@ private fun PeoplePage(vm: MainViewModel, onContacts: (String) -> Unit) {
     if (!Repo.CAREGIVER_ENABLED) return
     SectionTitle(stringResource(R.string.set_caregivers))
     cgErr?.let { Body(stringResource(R.string.sync_error, it), color = LocalSimha.current.emergency) }
-    if (cgs.isEmpty()) Body(stringResource(R.string.cg_none))
+    Reveal(cgs.isEmpty()) { Body(stringResource(R.string.cg_none)) }
     cgs.forEach { c ->
         Card {
             Body(stringResource(R.string.cg_code, c.inviteCode))
@@ -309,13 +309,13 @@ private fun CheckinsPage(vm: MainViewModel, s: Snap) {
         WakeReq.entries.filter { WakeReady.applies(it) }.forEach { r ->
             val ok = remember(tick, r) { WakeReady.ok(ctx, r) }
             Body((if (ok == true) "✓ " else if (ok == false) "✗ " else "• ") + stringResource(r.label))
-            if (ok != true) SecondaryButton(stringResource(R.string.wr_fix), { WakeReady.fix(ctx, r) })
+            Reveal(ok != true) { SecondaryButton(stringResource(R.string.wr_fix), { WakeReady.fix(ctx, r) }) }
         }
         SecondaryButton(stringResource(R.string.wr_test), {
             Handler(Looper.getMainLooper()).postDelayed({ Wake.wakeNow(ctx, WakeReason.Checkin) }, 10_000L)
             testMsg = true
         })
-        if (testMsg) Caption(stringResource(R.string.wr_test_note))
+        Reveal(testMsg) { Caption(stringResource(R.string.wr_test_note)) }
     }
     SwitchRow(stringResource(R.string.r3_hey), gs.hey, { vm.setHey(it) }, stringResource(R.string.r3_hey_hint))
 
@@ -366,16 +366,20 @@ private fun PrivacyPage(vm: MainViewModel, s: Snap, onAudit: () -> Unit) {
         val (name, short) = permRes(p)
         SwitchRow(stringResource(name), on, { Perms.open(ctx, p, false) }, stringResource(short))
     }
-    if (!remember(tick) { Perms.granted(ctx, Perm.Usage) }) {
+    Reveal(!remember(tick) { Perms.granted(ctx, Perm.Usage) }) {
         Card { Body(stringResource(R.string.set_usage_denied, s.inactivity)) }
     }
 
     NavRow(stringResource(R.string.set_audit), onAudit)
-    if (s.running) {
-        SecondaryButton(stringResource(R.string.set_stop), { vm.stopSimha() })
-    } else {
-        Body(stringResource(R.string.stopped_banner))
-        PrimaryButton(stringResource(R.string.set_start), { vm.startSimha() })
+    Swap(s.running) { run ->
+        if (run) {
+            SecondaryButton(stringResource(R.string.set_stop), { vm.stopSimha() })
+        } else {
+            androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Body(stringResource(R.string.stopped_banner))
+                PrimaryButton(stringResource(R.string.set_start), { vm.startSimha() })
+            }
+        }
     }
 }
 

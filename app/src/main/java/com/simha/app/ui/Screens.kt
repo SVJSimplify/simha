@@ -93,7 +93,7 @@ fun ContactsScreen(vm: MainViewModel, s: Snap, group: String, onBack: () -> Unit
     }
     val title = stringResource(if (group == "doctor") R.string.doc_title else R.string.fam_title)
     ScreenFrame(title, title, onBack) {
-        if (list.isEmpty() && !(group == "doctor" && prof.doctorPhone.isNotBlank())) Body(stringResource(R.string.no_contacts))
+        Reveal(list.isEmpty() && !(group == "doctor" && prof.doctorPhone.isNotBlank())) { Body(stringResource(R.string.no_contacts)) }
         list.forEach { c ->
             Card {
                 Body(c.name)
@@ -115,7 +115,7 @@ fun ContactsScreen(vm: MainViewModel, s: Snap, group: String, onBack: () -> Unit
                 })
             }
         }
-        if (failed) Body(stringResource(R.string.call_failed), color = LocalSimha.current.emergency)
+        Reveal(failed) { Body(stringResource(R.string.call_failed), color = LocalSimha.current.emergency) }
         Caption(stringResource(R.string.call_dialer_note))
         val role = adding
         if (role == null) {
@@ -209,7 +209,7 @@ fun ProfileScreen(vm: MainViewModel, onBack: () -> Unit) {
         )
         Caption(stringResource(R.string.m_hospital_hint))
         SecondaryButton(stringResource(R.string.m_find_hospitals), { mapsFailed = !openMaps(ctx) })
-        if (mapsFailed) Body(stringResource(R.string.m_maps_failed), color = LocalSimha.current.emergency)
+        Reveal(mapsFailed) { Body(stringResource(R.string.m_maps_failed), color = LocalSimha.current.emergency) }
         LabeledField(stringResource(R.string.m_hospital_name), hn, { hn = it; saved = false })
         PrimaryButton(stringResource(R.string.save), {
             tried = true
@@ -222,7 +222,7 @@ fun ProfileScreen(vm: MainViewModel, onBack: () -> Unit) {
                 saved = true
             }
         })
-        if (saved) Body(stringResource(R.string.saved), color = LocalSimha.current.success)
+        Reveal(saved) { Body(stringResource(R.string.saved), color = LocalSimha.current.success) }
     }
 }
 

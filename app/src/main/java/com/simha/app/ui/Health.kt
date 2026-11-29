@@ -107,10 +107,12 @@ fun HealthScreen(
                         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(showMillis(d.at), style = MaterialTheme.typography.titleMedium, color = if (d.status == null) c.text else c.text2, modifier = Modifier.widthIn(min = 84.dp))
                             Text(d.medicine.name + if (d.medicine.dose.isBlank()) "" else " " + d.medicine.dose, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            if (d.status == null) {
-                                PillButton(stringResource(R.string.v2_taken), { vm.logDose(d.medicine.id, d.at, "taken") }, Modifier.widthIn(max = 150.dp), Icons.Rounded.Check, Tone.Tonal)
-                            } else {
-                                StatusChip(doseStatusText(d.status), Icons.Rounded.CheckCircle, c.okContainer, c.success)
+                            Swap(d.status) { st ->
+                                if (st == null) {
+                                    PillButton(stringResource(R.string.v2_taken), { vm.logDose(d.medicine.id, d.at, "taken") }, Modifier.widthIn(max = 150.dp), Icons.Rounded.Check, Tone.Tonal)
+                                } else {
+                                    StatusChip(doseStatusText(st), Icons.Rounded.CheckCircle, c.okContainer, c.success)
+                                }
                             }
                         }
                     }
@@ -139,7 +141,7 @@ fun HealthScreen(
         AnimatedEntrance(4, Modifier.fillMaxWidth()) {
             HeroCard {
                 Text(stringResource(R.string.r3_timeline), style = MaterialTheme.typography.titleMedium)
-                if (tl.isEmpty()) Caption(stringResource(R.string.r3_tl_empty))
+                Reveal(tl.isEmpty()) { Caption(stringResource(R.string.r3_tl_empty)) }
                 tl.forEachIndexed { i, (at, any) ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(showMillis(at), style = MaterialTheme.typography.bodySmall, color = c.text2, modifier = Modifier.widthIn(min = 76.dp).padding(top = 2.dp))

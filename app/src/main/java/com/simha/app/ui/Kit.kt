@@ -103,7 +103,7 @@ fun GroupRow(title: String, hint: String?, icon: ImageVector, bg: Color, fg: Col
             IconTile(icon, bg, fg, 44.dp, 14.dp)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
-                if (hint != null) Caption(hint)
+                Reveal(hint != null) { Caption(hint ?: "") }
             }
             Icon(Icons.Rounded.ChevronRight, null, Modifier.size(26.dp), tint = c.text2)
         }

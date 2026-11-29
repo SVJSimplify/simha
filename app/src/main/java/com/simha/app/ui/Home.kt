@@ -273,7 +273,7 @@ fun HomeScreen(
             }
         }
         var i = 2
-        if (!s.running) {
+        Reveal(!s.running) {
             AnimatedEntrance(i++) {
                 HeroCard {
                     Text(stringResource(R.string.stopped_banner), style = MaterialTheme.typography.bodyLarge)
@@ -281,7 +281,7 @@ fun HomeScreen(
                 }
             }
         }
-        if (wakeMissing) {
+        Reveal(wakeMissing) {
             AnimatedEntrance(i++) {
                 HeroCard(onClick = onFixWake) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

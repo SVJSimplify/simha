@@ -1,5 +1,8 @@
 package com.simha.app.ui.meds
 
+import com.simha.app.ui.Reveal
+import com.simha.app.ui.Swap
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +110,7 @@ fun MedicineForm(initial: Medicine?, onSave: (Medicine) -> Unit, onCancel: () ->
                 TextLink(stringResource(R.string.remove)) { times = times - t }
             }
         }
-        if (tried && times.isEmpty()) Body(stringResource(R.string.r3_m_err_time), color = LocalSimha.current.emergency)
+        Reveal(tried && times.isEmpty()) { Body(stringResource(R.string.r3_m_err_time), color = LocalSimha.current.emergency) }
         SecondaryButton(stringResource(R.string.r3_m_add_time), { picking = true })
         LabeledField(
             stringResource(R.string.r3_m_stock), stock, { stock = it }, keyboard = KeyboardType.Number,
@@ -147,23 +150,25 @@ fun MedicinesScreen(vm: MainViewModel, onBack: () -> Unit) {
     val title = stringResource(R.string.r3_meds_title)
     ScreenFrame(title, title, onBack) {
         SectionTitle(stringResource(R.string.r3_meds_today))
-        if (due.isEmpty()) Body(stringResource(R.string.r3_meds_none_today))
+        Reveal(due.isEmpty()) { Body(stringResource(R.string.r3_meds_none_today)) }
         due.forEach { d ->
             Card {
                 Body(d.medicine.name + if (d.medicine.dose.isBlank()) "" else " " + d.medicine.dose)
                 Caption(showMillis(d.at))
-                if (d.status == null) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PrimaryButton(stringResource(R.string.r3_dose_taken), { vm.logDose(d.medicine.id, d.at, "taken") }, Modifier.weight(1f))
-                        SecondaryButton(stringResource(R.string.r3_dose_skip), { vm.logDose(d.medicine.id, d.at, "skipped") }, Modifier.weight(1f))
+                Swap(d.status) { st ->
+                    if (st == null) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PrimaryButton(stringResource(R.string.r3_dose_taken), { vm.logDose(d.medicine.id, d.at, "taken") }, Modifier.weight(1f))
+                            SecondaryButton(stringResource(R.string.r3_dose_skip), { vm.logDose(d.medicine.id, d.at, "skipped") }, Modifier.weight(1f))
+                        }
+                    } else {
+                        Body(doseStatusText(st), color = LocalSimha.current.success)
                     }
-                } else {
-                    Body(doseStatusText(d.status), color = LocalSimha.current.success)
                 }
             }
         }
         SectionTitle(title)
-        if (meds.isEmpty() && !adding) Body(stringResource(R.string.r3_meds_empty))
+        Reveal(meds.isEmpty() && !adding) { Body(stringResource(R.string.r3_meds_empty)) }
         meds.forEach { m ->
             if (editing?.id == m.id) {
                 MedicineForm(m, { vm.saveMedicine(it); editing = null }, { editing = null })
@@ -178,10 +183,12 @@ fun MedicinesScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
         }
-        if (adding) {
-            MedicineForm(null, { vm.saveMedicine(it); adding = false }, { adding = false })
-        } else {
-            PrimaryButton(stringResource(R.string.r3_meds_add), { adding = true; editing = null })
+        Swap(adding) { a ->
+            if (a) {
+                MedicineForm(null, { vm.saveMedicine(it); adding = false }, { adding = false })
+            } else {
+                PrimaryButton(stringResource(R.string.r3_meds_add), { adding = true; editing = null })
+            }
         }
     }
 }

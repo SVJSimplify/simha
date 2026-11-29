@@ -1,5 +1,7 @@
 package com.simha.app.ui
 
+import androidx.compose.foundation.layout.fillMaxWidth
+
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
@@ -228,10 +230,12 @@ fun PermissionsHub() {
     val ready = remember(tick) { shown.all { it.granted(ctx) } }
 
     Body(stringResource(R.string.hub_intro))
-    if (ready) {
-        Card { Body(stringResource(R.string.hub_all_done)) }
-    } else {
-        BigButton(stringResource(R.string.hub_all), { confirm = true })
+    Swap(ready, Modifier.fillMaxWidth()) { r ->
+        if (r) {
+            Card { Body(stringResource(R.string.hub_all_done)) }
+        } else {
+            BigButton(stringResource(R.string.hub_all), { confirm = true })
+        }
     }
     shown.forEach { h ->
         val on = remember(tick, h) { h.granted(ctx) }

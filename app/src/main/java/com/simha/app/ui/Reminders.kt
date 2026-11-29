@@ -75,7 +75,7 @@ fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
         PillButton(stringResource(R.string.v2_new_reminder), onNew, vector = Icons.Rounded.Add)
     }) {
         Caption(stringResource(R.string.v2_reminders_sub))
-        if (shown.isEmpty()) Body(stringResource(R.string.v2_no_reminders), color = c.text2)
+        Reveal(shown.isEmpty()) { Body(stringResource(R.string.v2_no_reminders), color = c.text2) }
         shown.forEach { a ->
             HeroCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

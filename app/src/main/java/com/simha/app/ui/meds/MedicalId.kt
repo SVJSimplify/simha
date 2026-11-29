@@ -1,5 +1,7 @@
 package com.simha.app.ui.meds
 
+import com.simha.app.ui.Reveal
+
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -108,12 +110,12 @@ fun MedicalIdScreen(vm: MainViewModel, onBack: () -> Unit) {
             Body(medText)
             Caption(lCon)
             contacts.forEach { Body(it.name + " (" + roleLabel(it.role) + ")  " + it.phone) }
-            if (contacts.isEmpty()) Body(none)
+            Reveal(contacts.isEmpty()) { Body(none) }
         }
         LabeledField(lBlood, blood, { blood = it.take(5); saved = false })
         Caption(stringResource(R.string.r3_mid_blood_hint))
         PrimaryButton(stringResource(R.string.save), { vm.setBlood(blood.trim()); saved = true })
-        if (saved) Body(stringResource(R.string.saved), color = LocalSimha.current.success)
+        Reveal(saved) { Body(stringResource(R.string.saved), color = LocalSimha.current.success) }
         SwitchRow(stringResource(R.string.r3_mid_lock), ui.idLock, { on ->
             vm.setIdLock(on)
             if (on) {

@@ -1,6 +1,8 @@
 package com.simha.app.ui
 
 import android.os.Build
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.using
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -284,4 +286,36 @@ fun TakenRow(label: String, onTaken: () -> Unit, modifier: Modifier = Modifier) 
         }
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
     }
+}
+
+@Composable
+fun revealMs(ms: Int = 380): Int = if (animMs() == 0) 0 else ms
+
+@Composable
+fun Reveal(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val d = revealMs()
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(d, easing = EmphasizedEasing)) +
+            androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(d, easing = EmphasizedEasing)),
+        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(d, easing = EmphasizedEasing)) +
+            androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(d, easing = EmphasizedEasing)),
+    ) { content() }
+}
+
+@Composable
+fun <T> Swap(target: T, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+    val d = revealMs()
+    androidx.compose.animation.AnimatedContent(
+        targetState = target,
+        modifier = modifier,
+        transitionSpec = {
+            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(d, easing = EmphasizedEasing)) +
+                androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(d, easing = EmphasizedEasing), initialScale = 0.92f))
+                .togetherWith(androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(d / 2)))
+                .using(androidx.compose.animation.SizeTransform(clip = false))
+        },
+        label = "swap",
+    ) { content(it) }
 }
