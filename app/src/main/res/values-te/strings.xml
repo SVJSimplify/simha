@@ -290,4 +290,13 @@
     <string name="wl_who_hint">సింహా ఎవరిని చూసుకుంటుంది?</string>
     <string name="talk_tap_mute">వింటున్నాను. మ్యూట్ చేయడానికి నొక్కండి</string>
     <string name="talk_tap_interrupt">మధ్యలో మాట్లాడటానికి నొక్కండి</string>
+    <string name="kn_allergy">అలెర్జీలు</string>
+    <string name="kn_condition">ఆరోగ్య సమస్యలు</string>
+    <string name="kn_medicine">మందులు</string>
+    <string name="kn_person">వ్యక్తులు</string>
+    <string name="kn_routine">దినచర్య</string>
+    <string name="kn_place">ప్రదేశాలు</string>
+    <string name="kn_concern">గమనించవలసినవి</string>
+    <string name="kn_event">సంఘటనలు</string>
+    <string name="kn_fact">మీ గురించి</string>
 </resources>

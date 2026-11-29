@@ -34,6 +34,13 @@ fun TalkScreen(
     val checkin = mode == "checkin"
     val title = stringResource(if (checkin) R.string.ci_q else R.string.talk_title)
     LaunchedEffect(Unit) { vm.refreshConfig() }
+    LaunchedEffect(vm.checkedIn) {
+        if (checkin && vm.checkedIn) {
+            kotlinx.coroutines.delay(1800)
+            vm.stop()
+            onBack()
+        }
+    }
 
     ScreenFrame(title, title, { vm.stop(); onBack() }) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {

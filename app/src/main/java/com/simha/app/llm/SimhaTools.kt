@@ -34,6 +34,7 @@ interface ToolHost {
     suspend fun addContact(label: String, role: String, phone: String): String
     suspend fun setCallApproval(c: ContactInfo, allowed: Boolean): String
     suspend fun sendFamilyAlert(message: String): String
+    suspend fun phoneAction(command: String): String = "{\"error\":\"not supported\"}"
     suspend fun recordingApproved(): Boolean
     suspend fun startRecording(): String
     suspend fun lookWithCamera(question: String): String
@@ -111,7 +112,8 @@ object SimhaTools {
             tool("mark_checkin_ok", "Record that the person said they are fine during a check-in."),
             tool("open_emergency_screen", "Open the step-by-step emergency screen."),
             tool("dial_emergency", "Open the phone dialer with 112. The person must press call."),
-            tool("send_family_alert", "Prepare a text message alert to family. The person presses send.", mapOf("message" to ("string" to "Message text"))),
+            tool("send_family_alert", "Send a text message to the family contacts right away (it is sent automatically when SMS permission is on).", mapOf("message" to ("string" to "Message text"))),
+            tool("phone_action", "Do something on the phone: set an alarm or a repeating reminder, turn do not disturb on or off, change volume or brightness, torch on or off, open an app, play music, open WhatsApp, read or cancel alarms. Every action can be undone.", mapOf("command" to ("string" to "The action as a short plain English command, for example: turn on do not disturb, set alarm for 6 am, remind me every day at 9 pm to take tablets, volume up"))),
             tool("start_recording", "Record a voice message. Only works if the person approved recording."),
             tool("look_with_camera", "Take a photo with the camera and describe it.", mapOf("question" to ("string" to "What to look for"))),
             tool("set_reminder", "Remind the person later.", mapOf("text" to ("string" to "Reminder text"), "minutes" to ("integer" to "Minutes from now, 1 to 1440"))),
@@ -295,6 +297,10 @@ object SimhaTools {
                 val c = pick(a.str("who") ?: return err("who is required"), host) { return it }
                 if (a.flag("confirmed") != true) return refuse("Ask the person a direct yes or no question first, then call again with confirmed true only after they say yes.")
                 return ok(host.setCallApproval(c, allowed))
+            }
+            "phone_action" -> {
+                val c = a.str("command") ?: return err("command is required")
+                return ok(host.phoneAction(c))
             }
             "send_family_alert" -> {
                 val m = a.str("message") ?: return err("message is required")

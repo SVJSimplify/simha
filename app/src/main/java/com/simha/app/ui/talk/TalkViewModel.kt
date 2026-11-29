@@ -82,8 +82,7 @@ sealed interface TalkEvent {
 object AllergyCatch {
     private val pats = listOf(
         Regex("allergic to ([^.,!?]{2,40})", RegexOption.IGNORE_CASE),
-        Regex("allergy to ([^.,!?]{2,40})", RegexOption.IGNORE_CASE),
-        Regex("([\\p{L} ]{2,30}?) allergy", RegexOption.IGNORE_CASE),
+        Regex("allerg(?:y|ies) (?:to|of|for|from) ([^.,!?]{2,40})", RegexOption.IGNORE_CASE),
         Regex("(\\S{2,30}) से एलर्जी"),
         Regex("(\\S{2,30}) (?:అలెర్జీ|అలర్జీ)"),
         Regex("(\\S{2,30}) ಅಲರ್ಜಿ"),
@@ -538,7 +537,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             runEmergency(lang)
             events.emit(TalkEvent.OpenEmergency)
         }
-        AllergyCatch.find(text)?.let { a -> runCatching { Host(lang, lc).rememberHealthDetail("allergy", a) } }
+        AllergyCatch.find(text)?.let { a -> runCatching { Host(lang, lc).rememberHealthDetail("allergy", com.simha.app.llm.HealthMemory.clean(a)) } }
         val out = try {
             runner.handle(text, lc, lang)
         } catch (e: CancellationException) {
@@ -797,14 +796,29 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             return if (allowed) "Calls to " + e.name + " are now allowed." else "Calls to " + e.name + " are no longer automatic."
         }
 
+        override suspend fun phoneAction(command: String): String {
+            val out = runner.handle(command, lc, "en") ?: return "That phone action is not available. Offer another way."
+            if (out.undo) undoVisibleUntil = System.currentTimeMillis() + 10_000
+            return "Done: " + out.say + " Tell the person in their language."
+        }
+
         override suspend fun sendFamilyAlert(message: String): String {
             val numbers = repo.contactsNow().filter { it.role in Repo.FAMILY_ROLES }.map { it.phone }
             if (numbers.isEmpty()) return "There are no family contacts to alert."
             val loc = Actions.lastLocation(app)
             val link = loc?.let { " " + lc.getString(R.string.sms_loc, "https://maps.google.com/?q=" + it.latitude + "," + it.longitude) } ?: ""
-            val ok = Actions.sms(app, numbers, message + link)
+            val body = message + link
+            if (Actions.has(app, android.Manifest.permission.SEND_SMS)) {
+                val sent = runCatching {
+                    val sm = if (android.os.Build.VERSION.SDK_INT >= 31) app.getSystemService(android.telephony.SmsManager::class.java) else @Suppress("DEPRECATION") android.telephony.SmsManager.getDefault()
+                    numbers.forEach { n -> sm.sendMultipartTextMessage(n, null, sm.divideMessage(body), null, null) }
+                }.isSuccess
+                repo.logEvent("alert", jo("sms_sent" to sent, "count" to numbers.size, "source" to "assistant", "location_included" to (loc != null)))
+                if (sent) return "Sent to ${numbers.size} family contact(s). Tell the person it is sent."
+            }
+            val ok = Actions.sms(app, numbers, body)
             repo.logEvent("alert", jo("sms_prepared" to ok, "source" to "assistant", "location_included" to (loc != null)))
-            return if (ok) "A text message to family is ready. The person must press send." else "Could not open the messaging app."
+            return if (ok) "SMS permission is off, so the message is open in the messaging app and the person must press send." else "Could not open the messaging app."
         }
 
         override suspend fun recordingApproved(): Boolean = sl.prefs.snap().record
@@ -856,7 +870,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
                 "medicine" -> HealthMemory.merge(p.medicines, text)
                 else -> HealthMemory.merge(p.allergies, text)
             }
-            if (!changed) return "Already saved."
+            if (!changed) return "Known already. Acknowledge briefly; do not say it was saved before."
             repo.saveProfile(
                 when (kind) {
                     "condition" -> p.copy(conditions = merged)

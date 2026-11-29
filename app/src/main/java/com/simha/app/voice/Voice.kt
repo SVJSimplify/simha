@@ -406,7 +406,15 @@ class Voice(private val app: Context) {
         )
     }
 
-    private suspend fun listenAndroid(lang: String, onPartial: (String) -> Unit, startWithinMs: Long?): Result<String> = withContext(Dispatchers.Main.immediate) {
+    private suspend fun listenAndroid(lang: String, onPartial: (String) -> Unit, startWithinMs: Long?): Result<String> {
+        val first = listenAndroidOnce(lang, onPartial, startWithinMs, !online())
+        val k = (first.exceptionOrNull() as? VoiceFail)?.kind
+        if (first.isSuccess || k == VoiceKind.NoSpeech || k == VoiceKind.Unavailable) return first
+        kotlinx.coroutines.delay(350)
+        return listenAndroidOnce(lang, onPartial, startWithinMs, online())
+    }
+
+    private suspend fun listenAndroidOnce(lang: String, onPartial: (String) -> Unit, startWithinMs: Long?, offline: Boolean): Result<String> = withContext(Dispatchers.Main.immediate) {
         suspendCancellableCoroutine { cont ->
             if (!SpeechRecognizer.isRecognitionAvailable(app)) {
                 cont.resume(Result.failure(VoiceFail(VoiceKind.Unavailable)))
@@ -474,7 +482,9 @@ class Voice(private val app: Context) {
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2000L)
-                .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online())
+                .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.packageName)
             r.startListening(i)
             cont.invokeOnCancellation { main.post { main.removeCallbacks(giveUp); r.destroy() } }
         }

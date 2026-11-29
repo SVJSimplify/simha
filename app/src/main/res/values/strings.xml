@@ -297,4 +297,13 @@
     <string name="wl_who_hint">Who will Simha be looking after?</string>
     <string name="talk_tap_mute">Listening. Tap to mute</string>
     <string name="talk_tap_interrupt">Tap to interrupt</string>
+    <string name="kn_allergy">Allergies</string>
+    <string name="kn_condition">Health conditions</string>
+    <string name="kn_medicine">Medicines</string>
+    <string name="kn_person">People</string>
+    <string name="kn_routine">Routine</string>
+    <string name="kn_place">Places</string>
+    <string name="kn_concern">Things to watch</string>
+    <string name="kn_event">Events</string>
+    <string name="kn_fact">About you</string>
 </resources>

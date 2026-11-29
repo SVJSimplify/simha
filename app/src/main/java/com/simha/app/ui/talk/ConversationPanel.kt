@@ -176,11 +176,6 @@ fun ConversationPanel(
                     if (Actions.has(ctx, Manifest.permission.CAMERA)) vm.camera() else camPermLauncher.launch(Manifest.permission.CAMERA)
                 }
             }
-            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            RoundIcon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.v2_close)) {
-                vm.stop()
-                onDone()
-            }
         }
         val problem = when {
             issue == VoiceIssue.Unavailable -> stringResource(R.string.voice_unavailable)

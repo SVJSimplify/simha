@@ -1,5 +1,7 @@
 package com.simha.app.ui
 
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -247,7 +249,12 @@ fun HomeScreen(
 
     TabFrame(
         top = { UpdateBanner() },
-        bottom = { EmergencyButton(stringResource(R.string.m_get_help), onHelp) },
+        bottom = {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                PillButton(stringResource(R.string.r4c_tap_talk), onTalk, Modifier.weight(1.8f).heightIn(min = 72.dp), Icons.Rounded.Mic, Tone.Primary)
+                PillButton(stringResource(R.string.m_get_help), onHelp, Modifier.weight(1f).heightIn(min = 72.dp), Icons.Rounded.Favorite, Tone.Danger)
+            }
+        },
     ) {
         AnimatedEntrance(0, Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -264,8 +271,7 @@ fun HomeScreen(
         }
         AnimatedEntrance(1, Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SimhaOrb(state, onTalk, Modifier.size(220.dp), level)
-                Text(stringResource(R.string.r4c_tap_talk), style = MaterialTheme.typography.bodyLarge, color = c.text2)
+                SimhaOrb(state, onTalk, Modifier.size((androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.2f).coerceIn(120f, 200f).dp), level)
                 StatusChip(
                     if (s.lastCheckinOk > 0) signature else stringResource(R.string.v2_all_good),
                     Icons.Rounded.CheckCircle, c.okContainer, c.success,
@@ -291,6 +297,7 @@ fun HomeScreen(
                 }
             }
         }
+        Reveal(s.running && !wakeMissing) {
         AnimatedEntrance(i++, Modifier.fillMaxWidth()) {
             HeroCard(onClick = onMeds) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -312,6 +319,7 @@ fun HomeScreen(
                 }
             }
         }
+        }
         AnimatedEntrance(i++, Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -325,17 +333,9 @@ fun HomeScreen(
                     }
                     QuickTile(stringResource(R.string.v2_reminders), Icons.Rounded.Alarm, Modifier.weight(1f), onReminders)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    QuickTile(docLabel, Icons.Rounded.LocalHospital, Modifier.weight(1f)) {
-                        if (docPhone == null) onDoctor() else later(doc?.name ?: docLabel) {
-                            failed = vm.sl.repo.placeCall(docPhone, doc?.approved == true, "user_button") == CallResult.Failed
-                        }
-                    }
-                    QuickTile(stringResource(R.string.v2_meds), Icons.Rounded.MedicalServices, Modifier.weight(1f), onMeds)
-                }
             }
         }
-        if (failed) Text(stringResource(R.string.call_failed), style = MaterialTheme.typography.bodyLarge, color = c.emergency)
+        Reveal(failed) { Text(stringResource(R.string.call_failed), style = MaterialTheme.typography.bodyLarge, color = c.emergency) }
     }
 }
 

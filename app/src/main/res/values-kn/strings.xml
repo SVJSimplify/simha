@@ -290,4 +290,13 @@
     <string name="wl_who_hint">ಸಿಂಹಾ ಯಾರನ್ನು ನೋಡಿಕೊಳ್ಳಬೇಕು?</string>
     <string name="talk_tap_mute">ಕೇಳುತ್ತಿದ್ದೇನೆ. ಮ್ಯೂಟ್ ಮಾಡಲು ಒತ್ತಿ</string>
     <string name="talk_tap_interrupt">ಮಧ್ಯೆ ಮಾತನಾಡಲು ಒತ್ತಿ</string>
+    <string name="kn_allergy">ಅಲರ್ಜಿಗಳು</string>
+    <string name="kn_condition">ಆರೋಗ್ಯ ಸಮಸ್ಯೆಗಳು</string>
+    <string name="kn_medicine">ಔಷಧಿಗಳು</string>
+    <string name="kn_person">ಜನರು</string>
+    <string name="kn_routine">ದಿನಚರಿ</string>
+    <string name="kn_place">ಸ್ಥಳಗಳು</string>
+    <string name="kn_concern">ಗಮನಿಸಬೇಕಾದವು</string>
+    <string name="kn_event">ಘಟನೆಗಳು</string>
+    <string name="kn_fact">ನಿಮ್ಮ ಬಗ್ಗೆ</string>
 </resources>

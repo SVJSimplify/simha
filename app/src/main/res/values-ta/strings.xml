@@ -290,4 +290,13 @@
     <string name="wl_who_hint">சிம்ஹா யாரைக் கவனிக்கும்?</string>
     <string name="talk_tap_mute">கேட்கிறேன். ஒலியடக்க அழுத்தவும்</string>
     <string name="talk_tap_interrupt">இடையில் பேச அழுத்தவும்</string>
+    <string name="kn_allergy">ஒவ்வாமைகள்</string>
+    <string name="kn_condition">உடல்நலக் குறைகள்</string>
+    <string name="kn_medicine">மருந்துகள்</string>
+    <string name="kn_person">நபர்கள்</string>
+    <string name="kn_routine">அன்றாட வழக்கம்</string>
+    <string name="kn_place">இடங்கள்</string>
+    <string name="kn_concern">கவனிக்க வேண்டியவை</string>
+    <string name="kn_event">நிகழ்வுகள்</string>
+    <string name="kn_fact">உங்களைப் பற்றி</string>
 </resources>
