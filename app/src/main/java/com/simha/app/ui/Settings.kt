@@ -187,6 +187,7 @@ private fun MePage(vm: MainViewModel, s: Snap) {
 
 @Composable
 private fun PeoplePage(vm: MainViewModel, onContacts: (String) -> Unit) {
+    ShareWithFamilyCard(vm)
     val sl = vm.sl
     val scope = rememberCoroutineScope()
     val contacts by vm.contacts.collectAsState()

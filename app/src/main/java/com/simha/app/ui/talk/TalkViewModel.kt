@@ -119,6 +119,17 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     var recording by mutableStateOf(false)
     var checkinMode = false
     var undoVisibleUntil by mutableLongStateOf(0L)
+    var countdownEnd by mutableLongStateOf(0L)
+    var countdownTotal by mutableStateOf(0)
+    var countdownText by mutableStateOf("")
+    private var countdownCancelled = false
+    private var pendingOffer: com.simha.app.intent.Offer? = null
+
+    fun cancelCountdown() {
+        countdownCancelled = true
+        countdownEnd = 0L
+        sl.voice.cancelListening()
+    }
     val events = MutableSharedFlow<TalkEvent>(extraBufferCapacity = 4)
     val cameraRequest = MutableStateFlow<CompletableDeferred<Bitmap?>?>(null)
 
@@ -480,19 +491,52 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun heardStop(lang: String, seconds: Int): Boolean {
         val end = System.currentTimeMillis() + seconds * 1000L
+        countdownCancelled = false
+        countdownTotal = seconds
+        countdownEnd = end
+        try {
+            return heardStopInner(lang, end)
+        } finally {
+            countdownEnd = 0L
+        }
+    }
+
+    private suspend fun heardStopInner(lang: String, end: Long): Boolean {
         while (currentCoroutineContext().isActive) {
+            if (countdownCancelled) return true
             val left = end - System.currentTimeMillis()
-            if (left <= 0 || !canListen()) return false
+            if (left <= 0) return countdownCancelled
+            if (!canListen()) {
+                kotlinx.coroutines.delay(200)
+                continue
+            }
             mode = TalkMode.Listening
             val r = withTimeoutOrNull(left) { sl.voice.listen(lang) { partial = it } }
             partial = ""
             sl.voice.cancelListening()
+            if (countdownCancelled) return true
             val t = r?.getOrNull()?.lowercase()?.trim() ?: continue
             if (FirstAid.match(t) != null || com.simha.app.intent.Parser.parse(t, java.time.ZonedDateTime.now()) is com.simha.app.intent.Cmd.Help) return false
             val words = t.trim('.', '!', '?', '।', ',').split(' ').filter { it.isNotBlank() }
             return words.size <= 4 && (com.simha.app.care.Slots.isCancel(t) || Reply.isStop(t) || words.any { it in stopWords })
         }
         return false
+    }
+
+    private suspend fun runCountdown(c: com.simha.app.intent.Runner.Countdown, label: String, lang: String) {
+        countdownText = label
+        if (heardStop(lang, c.seconds)) {
+            sayLine(c.stoppedSay, lang)
+            return
+        }
+        val res = try {
+            c.run()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ""
+        }
+        if (res.isNotBlank()) sayLine(res, lang)
     }
 
     private suspend fun runEmergency(lang: String) {
@@ -537,6 +581,49 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             runEmergency(lang)
             events.emit(TalkEvent.OpenEmergency)
         }
+        val po = pendingOffer
+        if (po != null) {
+            val a = com.simha.app.intent.Offer.answer(text)
+            pendingOffer = null
+            if (a != null) {
+                history += Msg.user(text)
+                if (!a) {
+                    val t = lc.getString(R.string.of_skip)
+                    history += Msg.assistant(t)
+                    sayLine(t, lang)
+                    return true
+                }
+                val morning = runCatching { com.simha.app.wake.Wake.ui(getApplication()).morning }.getOrDefault("07:00")
+                var said = false
+                for (cmd in po.commands) {
+                    val o = runCatching { runner.handle(cmd.replace("{morning}", morning), lc, lang) }.getOrNull() ?: continue
+                    if (o.undo) undoVisibleUntil = System.currentTimeMillis() + 10_000
+                    history += Msg.assistant(o.say)
+                    sayLine(o.say, lang)
+                    said = true
+                    o.countdown?.let { runCountdown(it, o.say, lang) }
+                }
+                if (!said) sayLine(lc.getString(R.string.of_skip), lang)
+                return true
+            }
+        }
+        val offer = com.simha.app.intent.Offer.detect(text)
+        if (offer != null && FirstAid.match(text) == null && com.simha.app.intent.Parser.parse(text, java.time.ZonedDateTime.now()) == null) {
+            val q = lc.getString(
+                when (offer) {
+                    com.simha.app.intent.Offer.Sleep -> R.string.of_sleep
+                    com.simha.app.intent.Offer.Awake -> R.string.of_awake
+                    com.simha.app.intent.Offer.Lonely -> R.string.of_lonely
+                    com.simha.app.intent.Offer.Heat -> R.string.of_heat
+                    com.simha.app.intent.Offer.Out -> R.string.of_out
+                },
+            )
+            pendingOffer = offer
+            history += Msg.user(text)
+            history += Msg.assistant(q)
+            sayLine(q, lang)
+            return true
+        }
         AllergyCatch.find(text)?.let { a -> runCatching { Host(lang, lc).rememberHealthDetail("allergy", com.simha.app.llm.HealthMemory.clean(a)) } }
         val out = try {
             runner.handle(text, lc, lang)
@@ -550,20 +637,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             history += Msg.assistant(out.say)
             if (out.undo) undoVisibleUntil = System.currentTimeMillis() + 10_000
             sayLine(out.say, lang)
-            val c = out.countdown
-            if (c != null) {
-                if (heardStop(lang, c.seconds)) sayLine(c.stoppedSay, lang)
-                else {
-                    val res = try {
-                        c.run()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        ""
-                    }
-                    if (res.isNotBlank()) sayLine(res, lang)
-                }
-            }
+            out.countdown?.let { runCountdown(it, out.say, lang) }
             if (out.emergency) {
                 runEmergency(lang)
                 events.emit(TalkEvent.OpenEmergency)

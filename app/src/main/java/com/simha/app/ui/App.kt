@@ -281,13 +281,12 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                 composable("profile") { ProfileScreen(vm) { nav.popBackStack() } }
                 composable("audit") { AuditScreen(vm) { nav.popBackStack() } }
                 composable("cg_setup") {
-                    CaregiverSetupScreen(vm, s) {
+                    FamilyAuthScreen(vm, if (s.setup) null else ({ vm.setRole(""); nav.navigate("onboard") { popUpTo("cg_setup") { inclusive = true } } })) {
                         nav.navigate("cg_home") { popUpTo("cg_setup") { inclusive = true } }
                     }
                 }
                 composable("cg_home") {
-                    CaregiverHomeScreen(vm, s) {
-                        vm.clearPerson()
+                    FamilyHomeScreen(vm, s) {
                         nav.navigate("cg_setup") { popUpTo("cg_home") { inclusive = true } }
                     }
                 }

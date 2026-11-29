@@ -240,6 +240,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 sl.guardian.logDose(medicineId, at, status)
+                sl.family.push()
             } catch (e: IllegalArgumentException) {
                 return@launch
             }

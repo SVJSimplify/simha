@@ -194,7 +194,10 @@ fun OnboardingScreen(vm: MainViewModel, s: Snap, onDone: () -> Unit) {
     LaunchedEffect(Unit) { welcomed = (ctx.simhaStore.data.first()[OBK.WELCOMED] ?: false) || s.name.isNotBlank() }
     val w = welcomed ?: return
     if (!w) {
-        WelcomeScreen(vm.obName, { vm.obName = it }) { n, ph ->
+        WelcomeScreen(vm.obName, { vm.obName = it }, {
+            vm.setRole("caregiver")
+            vm.route.value = "cg_setup"
+        }) { n, ph ->
             vm.saveName(n)
             scope.launch {
                 vm.sl.prefs.edit {

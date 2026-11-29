@@ -52,7 +52,7 @@ import com.simha.app.ui.theme.LocalSimha
 import kotlinx.coroutines.delay
 
 @Composable
-fun WelcomeScreen(name: String, onName: (String) -> Unit, onCommit: (String, String) -> Unit) {
+fun WelcomeScreen(name: String, onName: (String) -> Unit, onFamily: () -> Unit = {}, onCommit: (String, String) -> Unit) {
     val c = LocalSimha.current
     var phone by rememberSaveable { mutableStateOf("") }
     var tried by rememberSaveable { mutableStateOf(false) }
@@ -103,6 +103,8 @@ fun WelcomeScreen(name: String, onName: (String) -> Unit, onCommit: (String, Str
                         if (name.isBlank() || (phone.isNotBlank() && ph == null)) tried = true else done = true
                     })
                     Text(stringResource(R.string.wl_terms), style = MaterialTheme.typography.bodySmall, color = c.text2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+                    PillButton(stringResource(R.string.wl_family), onFamily, Modifier.fillMaxWidth(), Icons.Rounded.Favorite, Tone.Outline)
                 }
             }
         }

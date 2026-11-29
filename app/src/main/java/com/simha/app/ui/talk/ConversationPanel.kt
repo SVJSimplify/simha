@@ -224,6 +224,7 @@ fun ConversationPanel(
                 com.simha.app.ui.PillButton(stringResource(R.string.em_record_stop), { vm.stopRecording() }, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Stop, com.simha.app.ui.Tone.Danger)
             }
         }
+        com.simha.app.ui.Reveal(vm.countdownEnd > 0L) { com.simha.app.ui.CountdownCard(vm.countdownText, vm.countdownEnd, vm.countdownTotal) { vm.cancelCountdown() } }
         if (showUndo) com.simha.app.ui.PillButton(stringResource(R.string.ix_undo), { vm.undo() }, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.AutoMirrored.Rounded.Undo, com.simha.app.ui.Tone.Tonal)
         androidx.compose.animation.AnimatedVisibility(typing) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

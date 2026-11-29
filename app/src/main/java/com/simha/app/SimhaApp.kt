@@ -22,7 +22,14 @@ class ServiceLocator(app: Application) {
     val prefs = Prefs(app)
     val remote = Remote()
     val repo = Repo(app, db.dao(), prefs, remote)
-    val guardian = GuardianRepo(db.guardianDao(), repo, remote).also { g -> repo.signalHook = { g.onEvent(it) } }
+    val guardian = GuardianRepo(db.guardianDao(), repo, remote)
+    val family = com.simha.app.data.FamilyLink(app, remote, prefs, guardian)
+    init {
+        repo.signalHook = {
+            guardian.onEvent(it)
+            family.push()
+        }
+    }
     val graph = com.simha.app.care.MemoryGraph(db.graphDao())
     val agenda = db.agendaDao()
     val voice = Voice(app)
