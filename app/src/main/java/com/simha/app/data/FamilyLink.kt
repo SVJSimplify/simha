@@ -37,6 +37,11 @@ private data class LinkRow(@SerialName("user_id") val userId: String, @SerialNam
 
 class FamilyLink(private val ctx: Context, private val remote: Remote, private val prefs: Prefs, private val guardian: GuardianRepo) {
     private val shared = booleanPreferencesKey("family_shared")
+    private val helpAt = androidx.datastore.preferences.core.longPreferencesKey("family_help_at")
+
+    suspend fun markHelp() {
+        prefs.edit { this[helpAt] = System.currentTimeMillis() }
+    }
 
     private fun iso(ms: Long): String? = if (ms > 0) Instant.ofEpochMilli(ms).toString() else null
 
@@ -115,7 +120,8 @@ class FamilyLink(private val ctx: Context, private val remote: Remote, private v
             val s = prefs.snap()
             val uid = remote.uid()
             val sig = guardian.diaryFor(LocalDate.now(ZoneId.systemDefault()))?.sig
-            val alert = if (s.escalatedFor > 0 && System.currentTimeMillis() - s.escalatedFor < 24 * 3600_000L) "needs_help" else ""
+            val h = maxOf(s.escalatedFor, ctx.simhaStore.data.first()[helpAt] ?: 0L)
+            val alert = if (h > 0 && System.currentTimeMillis() - h < 12 * 3600_000L && h > s.lastCheckinOk) "needs_help" else ""
             remote.sb.from("family_status").upsert(buildJsonObject {
                 put("user_id", uid)
                 put("name", s.name)
@@ -125,7 +131,7 @@ class FamilyLink(private val ctx: Context, private val remote: Remote, private v
                 put("doses_due", sig?.due ?: 0)
                 put("mood", sig?.mood?.toString() ?: "")
                 put("alert", alert)
-                if (alert.isNotEmpty()) iso(s.escalatedFor)?.let { put("alert_at", it) }
+                if (alert.isNotEmpty()) iso(h)?.let { put("alert_at", it) }
                 put("updated_at", Instant.now().toString())
             })
         }

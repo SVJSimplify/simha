@@ -350,4 +350,6 @@
     <string name="sf_share_text">Install Simha, choose I am family, and enter this code: %1$s</string>
     <string name="sf_error">Could not make a code. Check the internet and try again.</string>
     <string name="sf_stop">Stop sharing with family</string>
+    <string name="fw_help">%1$s asked for help. Please call them now.</string>
+    <string name="fw_stale">%1$s has not checked in for a day. A call would help.</string>
 </resources>

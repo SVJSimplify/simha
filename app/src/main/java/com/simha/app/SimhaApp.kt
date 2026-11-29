@@ -1,5 +1,6 @@
 package com.simha.app
 
+import kotlinx.coroutines.launch
 import android.app.Application
 import androidx.room.Room
 import com.simha.app.data.GuardianRepo
@@ -27,6 +28,7 @@ class ServiceLocator(app: Application) {
     init {
         repo.signalHook = {
             guardian.onEvent(it)
+            if (it == "help" || it.startsWith("escalat") || it.startsWith("emergency")) family.markHelp()
             family.push()
         }
     }
@@ -45,6 +47,10 @@ class SimhaApp : Application() {
         super.onCreate()
         sl = ServiceLocator(this)
         Notifier.ensureChannels(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            val s = sl.prefs.snap()
+            if (s.role == "caregiver" && s.personId != null) com.simha.app.monitor.FamilyWatch.schedule(this@SimhaApp)
+        }
         Work.schedule(this)
         com.simha.app.update.UpdateWorker.schedule(this)
     }

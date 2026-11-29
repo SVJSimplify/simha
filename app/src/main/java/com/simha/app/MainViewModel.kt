@@ -176,6 +176,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 this[K.PERSON_NAME] = name
                 this[K.ROLE] = "caregiver"
             }
+            com.simha.app.monitor.FamilyWatch.schedule(getApplication())
         }
     }
 

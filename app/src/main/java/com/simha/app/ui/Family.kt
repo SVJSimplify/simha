@@ -169,6 +169,7 @@ private data class Look(val bg: Color, val fg: Color, val icon: ImageVector, val
 
 @Composable
 fun FamilyHomeScreen(vm: MainViewModel, s: Snap, onSignedOut: () -> Unit) {
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val c = LocalSimha.current
     var st by remember { mutableStateOf<FamilyStatus?>(null) }
@@ -212,6 +213,7 @@ fun FamilyHomeScreen(vm: MainViewModel, s: Snap, onSignedOut: () -> Unit) {
                 PillButton(stringResource(R.string.fh_signout), {
                     scope.launch {
                         vm.sl.family.signOut()
+                        com.simha.app.monitor.FamilyWatch.cancel(ctx)
                         vm.clearPerson()
                         onSignedOut()
                     }

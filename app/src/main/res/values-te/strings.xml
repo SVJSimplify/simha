@@ -343,4 +343,6 @@
     <string name="sf_share_text">సింహా ఇన్‌స్టాల్ చేసి, నేను కుటుంబ సభ్యుడిని ఎంచుకుని, ఈ కోడ్ ఇవ్వండి: %1$s</string>
     <string name="sf_error">కోడ్ తయారు కాలేదు. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.</string>
     <string name="sf_stop">కుటుంబంతో పంచుకోవడం ఆపండి</string>
+    <string name="fw_help">%1$s సహాయం అడిగారు. దయచేసి ఇప్పుడే కాల్ చేయండి.</string>
+    <string name="fw_stale">%1$s ఒక రోజుగా చెక్-ఇన్ చేయలేదు. ఒక కాల్ మంచిది.</string>
 </resources>

@@ -343,4 +343,6 @@
     <string name="sf_share_text">ಸಿಂಹಾ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ನಾನು ಕುಟುಂಬದವನು ಆಯ್ಕೆಮಾಡಿ, ಈ ಕೋಡ್ ನಮೂದಿಸಿ: %1$s</string>
     <string name="sf_error">ಕೋಡ್ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="sf_stop">ಕುಟುಂಬದೊಂದಿಗೆ ಹಂಚುವುದನ್ನು ನಿಲ್ಲಿಸಿ</string>
+    <string name="fw_help">%1$s ಸಹಾಯ ಕೇಳಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಈಗಲೇ ಕರೆ ಮಾಡಿ.</string>
+    <string name="fw_stale">%1$s ಒಂದು ದಿನದಿಂದ ಚೆಕ್-ಇನ್ ಮಾಡಿಲ್ಲ. ಒಂದು ಕರೆ ಒಳ್ಳೆಯದು.</string>
 </resources>

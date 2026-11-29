@@ -343,4 +343,6 @@
     <string name="sf_share_text">सिम्हा इंस्टॉल करें, मैं परिवार से हूँ चुनें, और यह कोड डालें: %1$s</string>
     <string name="sf_error">कोड नहीं बना। इंटरनेट देखकर फिर कोशिश करें।</string>
     <string name="sf_stop">परिवार से साझा करना बंद करें</string>
+    <string name="fw_help">%1$s ने मदद माँगी है। कृपया अभी फ़ोन करें।</string>
+    <string name="fw_stale">%1$s ने एक दिन से चेक-इन नहीं किया। एक फ़ोन अच्छा रहेगा।</string>
 </resources>

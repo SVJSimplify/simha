@@ -112,6 +112,19 @@ object Notifier {
         return post(ctx, ID_ALERT, n)
     }
 
+    fun family(ctx: Context, name: String, text: String): Boolean {
+        val n = NotificationCompat.Builder(ctx, CH_ALERT)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(name)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(open(ctx, null, 15))
+            .build()
+        return post(ctx, 77, n)
+    }
+
     fun reminder(ctx: Context, text: String): Boolean {
         val n = NotificationCompat.Builder(ctx, CH_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
