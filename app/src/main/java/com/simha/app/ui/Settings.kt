@@ -1,5 +1,7 @@
 package com.simha.app.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
@@ -383,5 +385,28 @@ private fun AboutPage(vm: MainViewModel, s: Snap) {
     SectionTitle(stringResource(R.string.r3_updates))
     UpdateBanner()
     SecondaryButton(stringResource(R.string.r3_check_updates), { UpdateState.checkNow() })
+    SectionTitle(stringResource(R.string.v2_theme))
+    HuePicker(s.hue) { vm.setHue(it) }
     SwitchRow(stringResource(R.string.night), s.night, { vm.setNight(it) })
+}
+
+@Composable
+fun HuePicker(cur: String, onPick: (String) -> Unit) {
+    val names = mapOf("dusk" to R.string.v2_hue_dusk, "ocean" to R.string.v2_hue_ocean, "lotus" to R.string.v2_hue_lotus, "sand" to R.string.v2_hue_sand)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        com.simha.app.ui.theme.Hues.forEach { h ->
+            val on = h.id == cur
+            val sc by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0.86f, androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 300f), label = "hueS")
+            val ring by androidx.compose.animation.animateColorAsState(if (on) LocalSimha.current.text else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(320), label = "hueR")
+            Column(Modifier.pressClick({ onPick(h.id) }).padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    Modifier.size(64.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(androidx.compose.foundation.shape.CircleShape)
+                        .border(3.dp, ring, androidx.compose.foundation.shape.CircleShape).padding(6.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color(h.primary)),
+                    contentAlignment = Alignment.BottomEnd,
+                ) { Box(Modifier.size(20.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color(h.accent))) }
+                Text(stringResource(names.getValue(h.id)), style = MaterialTheme.typography.bodySmall, fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal)
+            }
+        }
+    }
 }

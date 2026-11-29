@@ -273,4 +273,21 @@
     <string name="v2_ready_sub">हो सकता है सिंहा लॉक स्क्रीन पर आपको जगा न पाए।</string>
     <string name="v2_taken_of">आज %2$d में से %1$d ली</string>
     <string name="v2_calls_ok">कॉल की अनुमति</string>
+    <string name="v2_theme">रंग</string>
+    <string name="v2_hue_dusk">साँझ</string>
+    <string name="v2_hue_ocean">सागर</string>
+    <string name="v2_hue_lotus">कमल</string>
+    <string name="v2_hue_sand">रेत</string>
+    <string name="wl_title">सिम्हा में आपका स्वागत है</string>
+    <string name="wl_sub">एक शांत साथी जो सुनता है, याद दिलाता है और ध्यान रखता है। आइए आपका खाता बनाएँ।</string>
+    <string name="wl_p1">आपकी बातें इसी फ़ोन में रहती हैं</string>
+    <string name="wl_p2">परिवार को तभी फ़ोन होगा जब आप अनुमति दें</string>
+    <string name="wl_p3">याद दिलाना बिना इंटरनेट के भी चलता है</string>
+    <string name="wl_phone">आपका मोबाइल नंबर (वैकल्पिक)</string>
+    <string name="wl_slide">शुरू करने के लिए खिसकाएँ</string>
+    <string name="wl_terms">शुरू करके आप सहमत हैं कि सिम्हा आपकी स्वास्थ्य जानकारी इसी फ़ोन पर रखे।</string>
+    <string name="wl_done">स्वागत है, %1$s</string>
+    <string name="wl_who_hint">सिम्हा किसका ध्यान रखेगा?</string>
+    <string name="talk_tap_mute">सुन रहा हूँ। म्यूट करने के लिए दबाएँ</string>
+    <string name="talk_tap_interrupt">बीच में बोलने के लिए दबाएँ</string>
 </resources>

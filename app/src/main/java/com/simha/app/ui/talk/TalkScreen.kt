@@ -1,5 +1,9 @@
 package com.simha.app.ui.talk
 
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.Icons
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,15 +52,24 @@ fun TalkScreen(
                 vm = vm,
             )
             if (checkin || !vm.configured) {
-                if (vm.checkedIn) {
-                    Body(stringResource(R.string.ci_thanks), color = MaterialTheme.colorScheme.tertiary)
-                } else {
-                    BigButton(stringResource(R.string.ci_fine), { vm.fine() }, kind = Kind.Success)
-                    BigButton(stringResource(R.string.ci_help), { vm.help() }, kind = Kind.Emergency)
+                androidx.compose.animation.AnimatedContent(vm.checkedIn, transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(400, 100)) + androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(400, 100), 0.95f)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)) }, label = "ci") { ok ->
+                    if (ok) {
+                        com.simha.app.ui.HeroCard {
+                            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                com.simha.app.ui.TickMark(true, com.simha.app.ui.theme.LocalSimha.current.success, size = 36.dp)
+                                Body(stringResource(R.string.ci_thanks))
+                            }
+                        }
+                    } else {
+                        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            com.simha.app.ui.PillButton(stringResource(R.string.ci_fine), { vm.fine() }, Modifier.weight(1f), androidx.compose.material.icons.Icons.Rounded.Check, com.simha.app.ui.Tone.Primary)
+                            com.simha.app.ui.PillButton(stringResource(R.string.ci_help), { vm.help() }, Modifier.weight(1f), androidx.compose.material.icons.Icons.Rounded.Favorite, com.simha.app.ui.Tone.Danger)
+                        }
+                    }
                 }
             }
             if (!checkin) {
-                BigButton(stringResource(R.string.help), { vm.stop(); onEmergency() }, kind = Kind.Emergency)
+                com.simha.app.ui.PillButton(stringResource(R.string.help), { vm.stop(); onEmergency() }, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Favorite, com.simha.app.ui.Tone.Danger)
             }
         }
     }

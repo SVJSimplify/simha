@@ -36,6 +36,7 @@ data class Snap(
     val personName: String = "",
     val running: Boolean = true,
     val perms: String = "",
+    val hue: String = "dusk",
 )
 
 object K {
@@ -58,6 +59,7 @@ object K {
     val PERSON_NAME = stringPreferencesKey("person_name")
     val RUNNING = booleanPreferencesKey("running")
     val PERMS = stringPreferencesKey("perms")
+    val HUE = stringPreferencesKey("hue")
 }
 
 class Prefs(private val c: Context) {
@@ -82,6 +84,7 @@ class Prefs(private val c: Context) {
             personName = p[K.PERSON_NAME] ?: "",
             running = p[K.RUNNING] ?: true,
             perms = p[K.PERMS] ?: "",
+            hue = p[K.HUE] ?: "dusk",
         )
     }
 
@@ -97,4 +100,6 @@ object OBK {
     val HELPER = booleanPreferencesKey("ob_helper")
     val ANSWERED = stringPreferencesKey("ob_answered")
     val HOSPITAL = stringPreferencesKey("hospital_name")
+    val WELCOMED = booleanPreferencesKey("ob_welcomed")
+    val PHONE = stringPreferencesKey("own_phone")
 }

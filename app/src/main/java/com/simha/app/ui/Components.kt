@@ -129,7 +129,7 @@ fun animMs(): Int {
 
 val EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-const val NavMs = 250
+const val NavMs = 420
 
 fun Modifier.pressScale(src: InteractionSource, enabled: Boolean = true): Modifier = composed {
     val pressed by src.collectIsPressedAsState()
@@ -459,8 +459,8 @@ fun SimhaSwitch(on: Boolean) {
     val c = LocalSimha.current
     val still = animMs() == 0
     val x by animateDpAsState(if (on) 28.dp else 4.dp, if (still) snap() else spring(dampingRatio = 0.75f, stiffness = 700f), label = "thumb")
-    val track by androidx.compose.animation.animateColorAsState(if (on) c.primary else c.border, tween(if (still) 0 else 200), label = "track")
-    val thumb by androidx.compose.animation.animateColorAsState(if (on) c.onPrimary else c.surface, tween(if (still) 0 else 200), label = "thumbC")
+    val track by androidx.compose.animation.animateColorAsState(if (on) c.primary else c.border, tween(if (still) 0 else 320), label = "track")
+    val thumb by androidx.compose.animation.animateColorAsState(if (on) c.onPrimary else c.surface, tween(if (still) 0 else 320), label = "thumbC")
     Box(Modifier.size(58.dp, 34.dp).clip(RoundedCornerShape(999.dp)).background(track)) {
         Box(Modifier.offset(x = x, y = 4.dp).size(26.dp).clip(CircleShape).background(thumb))
     }
@@ -472,7 +472,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
     val c = LocalSimha.current
     val shape = RoundedCornerShape(999.dp)
     val still = animMs() == 0
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 200), label = "chipBg")
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 320), label = "chipBg")
     Row(
         modifier
             .heightIn(min = l.target)
@@ -515,11 +515,19 @@ fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit, hint: String
     val c = LocalSimha.current
     val shape = RoundedCornerShape(22.dp)
     val still = animMs() == 0
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 200), label = "optBg")
-    val edge by androidx.compose.animation.animateColorAsState(if (selected) c.primary else c.border, tween(if (still) 0 else 200), label = "optEdge")
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 320), label = "optBg")
+    val edge by androidx.compose.animation.animateColorAsState(if (selected) c.primary else c.border, tween(if (still) 0 else 320), label = "optEdge")
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(selected) {
+        if (selected && !still) {
+            pop.animateTo(1.03f, tween(120))
+            pop.animateTo(1f, androidx.compose.animation.core.spring(0.45f, 380f))
+        }
+    }
     Row(
         Modifier
             .fillMaxWidth()
+            .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             .heightIn(min = l.primaryH)
             .pressClick(onClick, role = Role.RadioButton)
             .semantics { this.selected = selected }
@@ -538,7 +546,9 @@ fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit, hint: String
             Modifier.size(28.dp).clip(CircleShape).background(if (selected) c.primary else Color.Transparent).border(2.dp, if (selected) c.primary else c.border, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (selected) Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(18.dp), tint = c.onPrimary)
+            androidx.compose.animation.AnimatedVisibility(selected, enter = androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(0.5f, 400f)) + androidx.compose.animation.fadeIn(tween(200)), exit = androidx.compose.animation.scaleOut(tween(160)) + androidx.compose.animation.fadeOut(tween(160))) {
+                Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(18.dp), tint = c.onPrimary)
+            }
         }
     }
 }

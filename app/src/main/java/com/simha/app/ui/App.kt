@@ -112,7 +112,7 @@ fun SimhaRoot(vm: MainViewModel, wsc: WindowWidthSizeClass) {
         }
     }
     CompositionLocalProvider(LocalContext provides lctx, LocalConfiguration provides lcfg) {
-        SimhaTheme(dark = s.night || isSystemInDarkTheme(), lang = s.lang) {
+        SimhaTheme(dark = s.night || isSystemInDarkTheme(), lang = s.lang, hue = s.hue) {
             ProvideLayout(wsc, s.lang) {
                 AppNav(vm, s)
             }
@@ -166,7 +166,7 @@ private fun BottomBar(route: String?, onSelect: (String) -> Unit) {
 private fun AppNav(vm: MainViewModel, s: Snap) {
     val nav = rememberNavController()
     val ms = animMs()
-    val px = with(LocalDensity.current) { 24.dp.roundToPx() }
+    val px = with(LocalDensity.current) { 56.dp.roundToPx() }
     val start = remember {
         when {
             s.role == "caregiver" -> if (s.personId != null) "cg_home" else "cg_setup"
@@ -206,12 +206,12 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                 modifier = Modifier.background(c.page),
                 enterTransition = {
                     if (ms == 0) EnterTransition.None
-                    else if (tabSwitch()) fadeIn(tween(160, delayMillis = 90, easing = ease))
+                    else if (tabSwitch()) fadeIn(tween(320, delayMillis = 140, easing = ease)) + androidx.compose.animation.scaleIn(tween(380, delayMillis = 140, easing = ease), initialScale = 0.97f)
                     else fadeIn(tween(NavMs, easing = ease)) + slideInHorizontally(tween(NavMs, easing = ease)) { px }
                 },
                 exitTransition = {
                     if (ms == 0) ExitTransition.None
-                    else if (tabSwitch()) fadeOut(tween(90, easing = ease))
+                    else if (tabSwitch()) fadeOut(tween(160, easing = ease))
                     else fadeOut(tween(NavMs, easing = ease)) + slideOutHorizontally(tween(NavMs, easing = ease)) { -px }
                 },
                 popEnterTransition = {
@@ -238,6 +238,7 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                         onMeds = { nav.navigate("meds") },
                         onFixWake = { nav.navigate("set/checkins") },
                         onReminders = { nav.navigate("reminders") },
+                        onProfile = { nav.navigate("profile") },
                     )
                 }
                 composable("health") {

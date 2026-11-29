@@ -1,5 +1,20 @@
 package com.simha.app.ui
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Contacts
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.key
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
 import android.content.Context
 import android.os.Build
 import android.content.Intent
@@ -94,8 +109,8 @@ private fun Modifier.fadeUp(i: Int): Modifier = composed {
         if (ms == 0) {
             a.snapTo(1f)
         } else {
-            delay(i * 40L)
-            a.animateTo(1f, tween(300, easing = Emph))
+            delay(i * 60L)
+            a.animateTo(1f, tween(420, easing = Emph))
         }
     }
     graphicsLayer {
@@ -175,9 +190,26 @@ fun OnboardingScreen(vm: MainViewModel, s: Snap, onDone: () -> Unit) {
         if (ready) vm.sl.prefs.edit { this[OBK.STEP] = vm.obStep }
     }
     if (!ready) return
+    var welcomed by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(Unit) { welcomed = (ctx.simhaStore.data.first()[OBK.WELCOMED] ?: false) || s.name.isNotBlank() }
+    val w = welcomed ?: return
+    if (!w) {
+        WelcomeScreen(vm.obName, { vm.obName = it }) { n, ph ->
+            vm.saveName(n)
+            scope.launch {
+                vm.sl.prefs.edit {
+                    this[OBK.WELCOMED] = true
+                    if (ph.isNotBlank()) this[OBK.PHONE] = ph
+                }
+                vm.sl.repo.audit("account_created", jo("phone" to ph.isNotBlank()))
+            }
+            welcomed = true
+        }
+        return
+    }
     val go: (Int) -> Unit = { vm.obStep = it }
     val ms = animMs()
-    val slide = with(LocalDensity.current) { 24.dp.roundToPx() }
+    val slide = with(LocalDensity.current) { 48.dp.roundToPx() }
     AnimatedContent(
         targetState = vm.obStep,
         transitionSpec = {
@@ -185,8 +217,8 @@ fun OnboardingScreen(vm: MainViewModel, s: Snap, onDone: () -> Unit) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
                 val d = if (targetState > initialState) 1 else -1
-                (fadeIn(tween(250, easing = Emph)) + slideInHorizontally(tween(250, easing = Emph)) { d * slide }) togetherWith
-                    (fadeOut(tween(150)) + slideOutHorizontally(tween(250, easing = Emph)) { -d * slide })
+                (fadeIn(tween(380, delayMillis = 60, easing = Emph)) + slideInHorizontally(tween(420, easing = Emph)) { d * slide }) togetherWith
+                    (fadeOut(tween(200)) + slideOutHorizontally(tween(420, easing = Emph)) { -d * slide })
             }
         },
         label = "ob",
@@ -226,7 +258,7 @@ private fun Progress(step: Int) {
 }
 
 @Composable
-private fun ChoiceCard(title: String, desc: String, onClick: () -> Unit) {
+private fun ChoiceCard(title: String, desc: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     val l = LocalLayout.current
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -237,9 +269,15 @@ private fun ChoiceCard(title: String, desc: String, onClick: () -> Unit) {
             .heightIn(min = l.target)
             .pressClick(onClick),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Body(desc)
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                IconTile(icon, LocalSimha.current.fill, LocalSimha.current.onFill)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, color = LocalSimha.current.text)
+                    Caption(desc)
+                }
+                Icon(androidx.compose.material.icons.Icons.Rounded.ChevronRight, null, Modifier.size(28.dp), tint = LocalSimha.current.text2)
+            }
         }
     }
 }
@@ -249,9 +287,17 @@ private fun StepWho(onChoose: (Boolean) -> Unit, onInvite: () -> Unit) {
     val title = stringResource(R.string.o_who_title)
     ScreenFrame(title, title, null) {
         Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(0) } }
-        Up(1) { ChoiceCard(stringResource(R.string.o_who_self), stringResource(R.string.o_who_self_d)) { onChoose(false) } }
-        Up(2) { ChoiceCard(stringResource(R.string.o_who_other), stringResource(R.string.o_who_other_d)) { onChoose(true) } }
-        if (com.simha.app.data.Repo.CAREGIVER_ENABLED) Up(3) { TextLink(stringResource(R.string.o_who_invite), onInvite) }
+        Up(1) {
+            HeroCard {
+                Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
+                    com.simha.app.ui.home.SimhaOrb(com.simha.app.ui.home.OrbState.Idle, {}, Modifier.size(130.dp))
+                }
+                Text(stringResource(R.string.wl_who_hint), style = MaterialTheme.typography.bodyLarge, color = LocalSimha.current.text2)
+            }
+        }
+        Up(2) { ChoiceCard(stringResource(R.string.o_who_self), stringResource(R.string.o_who_self_d), androidx.compose.material.icons.Icons.Rounded.Person) { onChoose(false) } }
+        Up(3) { ChoiceCard(stringResource(R.string.o_who_other), stringResource(R.string.o_who_other_d), androidx.compose.material.icons.Icons.Rounded.Group) { onChoose(true) } }
+        if (com.simha.app.data.Repo.CAREGIVER_ENABLED) Up(4) { TextLink(stringResource(R.string.o_who_invite), onInvite) }
     }
 }
 
@@ -264,10 +310,7 @@ private fun StepName(vm: MainViewModel, s: Snap, h: Boolean, back: () -> Unit, n
     ScreenFrame(title, title, back) {
         Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(1) } }
         langs.forEachIndexed { i, (code, res) ->
-            Up(1 + i) {
-                if (s.lang == code) PrimaryButton(stringResource(res), { vm.setLanguage(code) })
-                else SecondaryButton(stringResource(res), { vm.setLanguage(code) })
-            }
+            Up(1 + i) { OptionRow(stringResource(res), s.lang == code, { vm.setLanguage(code) }) }
         }
         Up(6) { Body(title) }
         Up(7) {
@@ -305,11 +348,22 @@ private fun StepContacts(vm: MainViewModel, h: Boolean, back: () -> Unit, next: 
     var tried by rememberSaveable { mutableStateOf(false) }
     var nextTried by rememberSaveable { mutableStateOf(false) }
     val pick = rememberPicker { n, p ->
-        label = n
-        phone = p
-        picked = true
-        tried = false
-        if (form == null) form = "family"
+        val ph0 = indianPhone(p)
+        if (n.isNotBlank() && ph0 != null) {
+            vm.addContact(n.trim(), ph0, form ?: "family")
+            form = null
+            picked = false
+            label = ""
+            phone = ""
+            tried = false
+            nextTried = false
+        } else {
+            label = n
+            phone = p
+            picked = true
+            tried = false
+            if (form == null) form = "family"
+        }
     }
     val open: (String) -> Unit = {
         form = it
@@ -321,21 +375,28 @@ private fun StepContacts(vm: MainViewModel, h: Boolean, back: () -> Unit, next: 
     ScreenFrame(title, "$title. $body", back) {
         Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(2) } }
         Up(1) { Body(body) }
-        list.forEach { c -> ContactCard(c) { vm.removeContact(c.id) } }
-        val f = form
+        list.forEach { c ->
+            key(c.id) {
+                var shown by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { shown = true }
+                AnimatedVisibility(shown, enter = fadeIn(tween(380)) + expandVertically(tween(380, easing = Emph)) + scaleIn(tween(380), 0.96f)) {
+                    ContactCard(c) { vm.removeContact(c.id) }
+                }
+            }
+        }
+        AnimatedContent(form, transitionSpec = { (fadeIn(tween(340, 80)) + expandVertically(tween(380, easing = Emph))) togetherWith (fadeOut(tween(180)) + shrinkVertically(tween(320, easing = Emph))) }, label = "cform") { f ->
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (f == null) {
             Up(2) { SecondaryButton(stringResource(R.string.o_add_family), { open("family") }) }
             Up(3) { SecondaryButton(stringResource(R.string.o_add_neighbour), { open("neighbor") }) }
             Up(4) { SecondaryButton(stringResource(R.string.o_add_doctor), { open("doctor") }) }
-            Up(5) { SecondaryButton(stringResource(R.string.ob2_pick), pick) }
+            Up(5) { PillButton(stringResource(R.string.ob2_pick), pick, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Contacts, Tone.Tonal) }
         } else {
             val ph = indianPhone(phone)
             Card {
                 Body(roleLabel(f))
                 if (picked) {
-                    listOf("family", "neighbor", "doctor").forEach { r ->
-                        if (f == r) PrimaryButton(roleLabel(r), { form = r }) else SecondaryButton(roleLabel(r), { form = r })
-                    }
+                    listOf("family", "neighbor", "doctor").forEach { r -> OptionRow(roleLabel(r), f == r, { form = r }) }
                 }
                 LabeledField(
                     stringResource(R.string.o_label),
@@ -369,7 +430,11 @@ private fun StepContacts(vm: MainViewModel, h: Boolean, back: () -> Unit, next: 
                 TextLink(stringResource(R.string.o_cancel)) { form = null }
             }
         }
-        if (nextTried && list.isEmpty()) Body(stringResource(R.string.o_err_contact), color = MaterialTheme.colorScheme.error)
+        }
+        }
+        AnimatedVisibility(nextTried && list.isEmpty(), enter = fadeIn(tween(300)) + expandVertically(tween(300)), exit = fadeOut(tween(200)) + shrinkVertically(tween(260))) {
+            Body(stringResource(R.string.o_err_contact), color = MaterialTheme.colorScheme.error)
+        }
         Up(6) {
             PrimaryButton(stringResource(R.string.next), {
                 if (list.isEmpty()) nextTried = true else next()
@@ -574,10 +639,43 @@ private fun StepPerms(vm: MainViewModel, h: Boolean, callsOk: Boolean, back: () 
     val title = stringResource(R.string.r4d_perm_title)
     val sub = stringResource(R.string.r4d_perm_sub)
     val allOk = done == rows.size
+    val allowAll: () -> Unit = {
+        pending = false
+        walking = false
+        if (missingRuntime.isNotEmpty()) {
+            all = true
+            visited = (seen + rows.filter { it.runtime != null }.map { it.key }).joinToString(",")
+            launcher.launch(missingRuntime)
+        } else {
+            walking = true
+        }
+    }
     ScreenFrame(title, "$title. $sub", back) {
         Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(7) } }
         Up(1) { Body(sub) }
-        Up(2) { Caption(stringResource(R.string.r4d_perm_progress, done, rows.size)) }
+        Up(2) {
+            AnimatedContent(allOk, transitionSpec = { (fadeIn(tween(360)) + scaleIn(tween(360), 0.96f)) togetherWith fadeOut(tween(200)) }, label = "allok") { ok ->
+                if (ok) {
+                    HeroCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            TickMark(true, LocalSimha.current.success, size = 36.dp)
+                            Text(stringResource(R.string.hub_all_done), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        }
+                    }
+                } else {
+                    HeroCard {
+                        Text(stringResource(R.string.hub_all), style = MaterialTheme.typography.titleMedium)
+                        Caption(stringResource(R.string.hub_confirm_body))
+                        val pf by animateFloatAsState(if (rows.isEmpty()) 0f else done.toFloat() / rows.size, tween(500, easing = Emph), label = "permP")
+                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(LocalSimha.current.surface2)) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(pf).clip(RoundedCornerShape(999.dp)).background(LocalSimha.current.accent))
+                        }
+                        Caption(stringResource(R.string.r4d_perm_progress, done, rows.size))
+                        PillButton(stringResource(R.string.hub_all), allowAll, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Fingerprint, Tone.Gold)
+                    }
+                }
+            }
+        }
         rows.forEachIndexed { i, r ->
             val ok = state[r.key] == true
             Up(3 + i) {
@@ -599,17 +697,7 @@ private fun StepPerms(vm: MainViewModel, h: Boolean, callsOk: Boolean, back: () 
             if (allOk) {
                 PrimaryButton(stringResource(R.string.next), next)
             } else {
-                PrimaryButton(stringResource(R.string.perm_allow), {
-                    pending = false
-                    walking = false
-                    if (missingRuntime.isNotEmpty()) {
-                        all = true
-                        visited = (seen + rows.filter { it.runtime != null }.map { it.key }).joinToString(",")
-                        launcher.launch(missingRuntime)
-                    } else {
-                        walking = true
-                    }
-                })
+                SecondaryButton(stringResource(R.string.perm_allow), allowAll)
             }
         }
         if (!allOk) {
@@ -644,10 +732,9 @@ private fun PermRow(r: PRow, ok: Boolean, onClick: () -> Unit) {
                 Caption(stringResource(r.short))
             }
             Spacer(Modifier.width(12.dp))
-            if (ok) {
-                Text("✓", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.tertiary)
-            } else {
-                Text(stringResource(R.string.perm_allow), style = MaterialTheme.typography.labelLarge, color = c.primary)
+            AnimatedContent(ok, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(360), 0.6f)) togetherWith fadeOut(tween(160)) }, label = "permOk") { g ->
+                if (g) TickMark(true, c.success, size = 30.dp)
+                else Text(stringResource(R.string.perm_allow), style = MaterialTheme.typography.labelLarge, color = c.primary)
             }
         }
     }
@@ -683,13 +770,17 @@ private fun StepApprovals(
             onAnswer(kind, false)
             vm.setApproval(kind, false)
         }
-        Up(2) { if (a == true) PrimaryButton(stringResource(R.string.yes), yes) else SecondaryButton(stringResource(R.string.yes), yes) }
-        Up(3) { if (a == false) PrimaryButton(stringResource(R.string.no), no) else SecondaryButton(stringResource(R.string.no), no) }
-        if (a != null) {
-            Body(stringResource(if (a) R.string.ap_yes_ok else R.string.ap_no_ok))
-            PrimaryButton(stringResource(R.string.next), {
-                if (idx < 2) vm.obApproval = idx + 1 else next()
-            })
+        Up(2) { OptionRow(stringResource(R.string.yes), a == true, yes) }
+        Up(3) { OptionRow(stringResource(R.string.no), a == false, no) }
+        AnimatedVisibility(a != null, enter = fadeIn(tween(360, 80)) + expandVertically(tween(400, easing = Emph)), exit = fadeOut(tween(200)) + shrinkVertically(tween(300))) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AnimatedContent(a, transitionSpec = { fadeIn(tween(300, 60)) togetherWith fadeOut(tween(160)) }, label = "apNote") { v ->
+                    Body(stringResource(if (v == true) R.string.ap_yes_ok else R.string.ap_no_ok))
+                }
+                PrimaryButton(stringResource(R.string.next), {
+                    if (idx < 2) vm.obApproval = idx + 1 else next()
+                })
+            }
         }
     }
 }
@@ -727,22 +818,31 @@ private fun StepPractice(vm: MainViewModel, s: Snap, back: () -> Unit, onDone: (
         Up(1) { Card { Body(stringResource(R.string.ci_q)) } }
         if (issue == VoiceIssue.Unavailable) Body(stringResource(R.string.voice_unavailable))
         if (issue == VoiceIssue.LangMissing) Body(stringResource(R.string.voice_lang_missing))
-        if (!done) {
-            PrimaryButton(stringResource(R.string.ci_fine), {
-                vm.checkinOk()
-                done = true
-            })
-            EmergencyButton(stringResource(R.string.ci_help), {
-                helpNote = true
-                done = true
-            })
-        } else {
-            if (helpNote) Body(stringResource(R.string.practice_help_note))
-            Body(stringResource(R.string.practice_done), color = MaterialTheme.colorScheme.tertiary)
-            PrimaryButton(stringResource(R.string.finish), {
-                vm.finishOnboarding()
-                onDone()
-            })
+        AnimatedContent(done, transitionSpec = { (fadeIn(tween(420, 120)) + scaleIn(tween(420, 120), 0.95f)) togetherWith (fadeOut(tween(200)) + scaleOut(tween(200), 0.97f)) }, label = "practice") { d ->
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!d) {
+                    PrimaryButton(stringResource(R.string.ci_fine), {
+                        vm.checkinOk()
+                        done = true
+                    })
+                    EmergencyButton(stringResource(R.string.ci_help), {
+                        helpNote = true
+                        done = true
+                    })
+                } else {
+                    HeroCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            TickMark(true, LocalSimha.current.success, size = 40.dp)
+                            Text(stringResource(R.string.practice_done), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        }
+                        if (helpNote) Caption(stringResource(R.string.practice_help_note))
+                    }
+                    PrimaryButton(stringResource(R.string.finish), {
+                        vm.finishOnboarding()
+                        onDone()
+                    })
+                }
+            }
         }
     }
 }

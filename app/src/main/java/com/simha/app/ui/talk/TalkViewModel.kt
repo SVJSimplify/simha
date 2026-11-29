@@ -79,6 +79,35 @@ sealed interface TalkEvent {
     data object Done : TalkEvent
 }
 
+object AllergyCatch {
+    private val pats = listOf(
+        Regex("allergic to ([^.,!?]{2,40})", RegexOption.IGNORE_CASE),
+        Regex("allergy to ([^.,!?]{2,40})", RegexOption.IGNORE_CASE),
+        Regex("([\\p{L} ]{2,30}?) allergy", RegexOption.IGNORE_CASE),
+        Regex("(\\S{2,30}) से एलर्जी"),
+        Regex("(\\S{2,30}) (?:అలెర్జీ|అలర్జీ)"),
+        Regex("(\\S{2,30}) ಅಲರ್ಜಿ"),
+        Regex("(\\S{2,30}) (?:ஒவ்வாமை|அலர்ஜி)"),
+    )
+    private val junk = setOf("i", "my", "an", "a", "have", "no", "any", "food", "mujhe", "मुझे", "कोई")
+
+    fun find(t: String): String? {
+        for (p in pats) {
+            val v = p.find(t)?.groupValues?.get(1)?.trim()?.removePrefix("an ")?.removePrefix("a ")?.trim() ?: continue
+            if (v.length >= 2 && v.lowercase() !in junk && !v.lowercase().startsWith("no ")) return v
+        }
+        return null
+    }
+}
+
+object RecentTalk {
+    const val KEEP_MS = 30 * 60_000L
+    var at = 0L
+    var history: List<JsonObject> = emptyList()
+    var lines: List<ChatLine> = emptyList()
+    fun fresh(now: Long = System.currentTimeMillis()) = lines.isNotEmpty() && now - at < KEEP_MS
+}
+
 class TalkViewModel(app: Application) : AndroidViewModel(app) {
     private val sl = (app as SimhaApp).sl
     val lines = mutableStateListOf<ChatLine>()
@@ -126,6 +155,11 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reset() {
+        if (lines.any { it.fromUser }) {
+            RecentTalk.at = System.currentTimeMillis()
+            RecentTalk.history = history.toList().takeLast(16)
+            RecentTalk.lines = lines.toList().takeLast(16)
+        }
         reviewNow()
         stop()
         care.reset()
@@ -154,7 +188,13 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
         this.unwell = unwell
         checkinMode = reason == WakeReason.Checkin
         refreshConfig()
-        restart(null, true)
+        val resume = RecentTalk.fresh() && !unwell
+        if (resume) {
+            history.addAll(RecentTalk.history)
+            lines.addAll(RecentTalk.lines)
+            reviewed = lines.size
+        }
+        restart(null, !(resume && reason == null))
     }
 
     fun tapMic() {
@@ -162,6 +202,23 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
         Wake.noteReply()
         refreshConfig()
         restart(null, false)
+    }
+
+    fun micButton() {
+        when (mode) {
+            TalkMode.Listening -> {
+                gen++
+                job?.cancel()
+                sl.voice.cancelListening()
+                partial = ""
+                mode = TalkMode.Idle
+            }
+            TalkMode.Speaking, TalkMode.Thinking -> {
+                stop()
+                tapMic()
+            }
+            TalkMode.Idle -> tapMic()
+        }
     }
 
     fun submitText(t: String) {
@@ -481,6 +538,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             runEmergency(lang)
             events.emit(TalkEvent.OpenEmergency)
         }
+        AllergyCatch.find(text)?.let { a -> runCatching { Host(lang, lc).rememberHealthDetail("allergy", a) } }
         val out = try {
             runner.handle(text, lc, lang)
         } catch (e: CancellationException) {

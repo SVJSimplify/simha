@@ -273,4 +273,21 @@
     <string name="v2_ready_sub">பூட்டுத் திரையில் சிம்ஹா உங்களை எழுப்ப முடியாமல் போகலாம்.</string>
     <string name="v2_taken_of">இன்று %2$d இல் %1$d எடுத்தீர்கள்</string>
     <string name="v2_calls_ok">அழைப்பு அனுமதி உண்டு</string>
+    <string name="v2_theme">நிறங்கள்</string>
+    <string name="v2_hue_dusk">அந்தி</string>
+    <string name="v2_hue_ocean">கடல்</string>
+    <string name="v2_hue_lotus">தாமரை</string>
+    <string name="v2_hue_sand">மணல்</string>
+    <string name="wl_title">சிம்ஹாவுக்கு வரவேற்கிறோம்</string>
+    <string name="wl_sub">கேட்கும், நினைவூட்டும், கவனிக்கும் அமைதியான துணை. உங்கள் கணக்கை அமைப்போம்.</string>
+    <string name="wl_p1">உங்கள் பேச்சு இந்த போனிலேயே இருக்கும்</string>
+    <string name="wl_p2">நீங்கள் அனுமதித்தால் மட்டுமே குடும்பத்தை அழைக்கும்</string>
+    <string name="wl_p3">இணையம் இல்லாமலும் நினைவூட்டும்</string>
+    <string name="wl_phone">உங்கள் மொபைல் எண் (விருப்பம்)</string>
+    <string name="wl_slide">தொடங்க நகர்த்தவும்</string>
+    <string name="wl_terms">தொடங்குவதன் மூலம் உங்கள் உடல்நலக் குறிப்புகளை இந்த போனில் வைக்க ஒப்புக்கொள்கிறீர்கள்.</string>
+    <string name="wl_done">வரவேற்கிறோம், %1$s</string>
+    <string name="wl_who_hint">சிம்ஹா யாரைக் கவனிக்கும்?</string>
+    <string name="talk_tap_mute">கேட்கிறேன். ஒலியடக்க அழுத்தவும்</string>
+    <string name="talk_tap_interrupt">இடையில் பேச அழுத்தவும்</string>
 </resources>

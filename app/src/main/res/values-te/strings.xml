@@ -273,4 +273,21 @@
     <string name="v2_ready_sub">లాక్ స్క్రీన్‌పై సింహ మిమ్మల్ని లేపలేకపోవచ్చు.</string>
     <string name="v2_taken_of">ఈరోజు %2$d లో %1$d వేసుకున్నారు</string>
     <string name="v2_calls_ok">కాల్స్ అనుమతి ఉంది</string>
+    <string name="v2_theme">రంగులు</string>
+    <string name="v2_hue_dusk">సంధ్య</string>
+    <string name="v2_hue_ocean">సముద్రం</string>
+    <string name="v2_hue_lotus">కమలం</string>
+    <string name="v2_hue_sand">ఇసుక</string>
+    <string name="wl_title">సింహాకు స్వాగతం</string>
+    <string name="wl_sub">వినే, గుర్తుచేసే, కాపాడే ప్రశాంతమైన తోడు. మీ ఖాతాను తయారు చేద్దాం.</string>
+    <string name="wl_p1">మీ మాటలు ఈ ఫోన్‌లోనే ఉంటాయి</string>
+    <string name="wl_p2">మీరు అనుమతిస్తేనే కుటుంబానికి కాల్ వెళ్తుంది</string>
+    <string name="wl_p3">ఇంటర్నెట్ లేకున్నా గుర్తుచేస్తుంది</string>
+    <string name="wl_phone">మీ మొబైల్ నంబర్ (ఐచ్ఛికం)</string>
+    <string name="wl_slide">ప్రారంభించడానికి జరపండి</string>
+    <string name="wl_terms">ప్రారంభించడం ద్వారా మీ ఆరోగ్య వివరాలు ఈ ఫోన్‌లో ఉంచడానికి మీరు అంగీకరిస్తున్నారు.</string>
+    <string name="wl_done">స్వాగతం, %1$s</string>
+    <string name="wl_who_hint">సింహా ఎవరిని చూసుకుంటుంది?</string>
+    <string name="talk_tap_mute">వింటున్నాను. మ్యూట్ చేయడానికి నొక్కండి</string>
+    <string name="talk_tap_interrupt">మధ్యలో మాట్లాడటానికి నొక్కండి</string>
 </resources>

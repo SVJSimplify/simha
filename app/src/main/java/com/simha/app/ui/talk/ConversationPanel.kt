@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.PhotoCamera
@@ -157,7 +158,7 @@ fun ConversationPanel(
         TalkMode.Speaking -> OrbState.Speaking
     }
     fun mic() {
-        if (Actions.has(ctx, Manifest.permission.RECORD_AUDIO)) vm.tapMic() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        if (Actions.has(ctx, Manifest.permission.RECORD_AUDIO)) vm.micButton() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
 
     val sc = LocalSimha.current
@@ -165,8 +166,8 @@ fun ConversationPanel(
     val lastSimha = vm.lines.lastOrNull { !it.fromUser }?.text
     val lastUser = vm.lines.lastOrNull { it.fromUser }?.text
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -213,7 +214,8 @@ fun ConversationPanel(
                 )
             } else Box(Modifier.height(1.dp))
         }
-        SimhaOrb(orb, { if (!vm.recording) mic() }, Modifier.padding(top = 8.dp).size(240.dp), level)
+        val orbSize = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.24f).coerceIn(140f, 240f).dp
+        SimhaOrb(orb, { if (!vm.recording) mic() }, Modifier.padding(top = 4.dp).size(orbSize), level)
         com.simha.app.ui.Waveform(level, vm.mode == TalkMode.Listening || vm.mode == TalkMode.Speaking)
         if (vm.mode == TalkMode.Thinking) com.simha.app.ui.ThinkingText(stringResource(R.string.talk_thinking))
         when {
@@ -250,15 +252,16 @@ fun ConversationPanel(
             com.simha.app.ui.PillButton(
                 stringResource(
                     when (vm.mode) {
-                        TalkMode.Listening -> R.string.talk_listening
-                        TalkMode.Speaking -> R.string.talk_speaking
-                        TalkMode.Thinking -> R.string.talk_thinking
+                        TalkMode.Listening -> R.string.talk_tap_mute
+                        TalkMode.Speaking -> R.string.talk_tap_interrupt
+                        TalkMode.Thinking -> R.string.talk_tap_interrupt
                         TalkMode.Idle -> R.string.talk_mic
                     }
                 ),
-                { if (vm.mode == TalkMode.Speaking || vm.mode == TalkMode.Thinking) vm.stop() else mic() },
+                { mic() },
                 Modifier.weight(1f),
-                if (vm.mode == TalkMode.Speaking || vm.mode == TalkMode.Thinking) androidx.compose.material.icons.Icons.Rounded.Stop else androidx.compose.material.icons.Icons.Rounded.Mic,
+                when (vm.mode) { TalkMode.Listening -> androidx.compose.material.icons.Icons.Rounded.MicOff; TalkMode.Idle -> androidx.compose.material.icons.Icons.Rounded.Mic; else -> androidx.compose.material.icons.Icons.Rounded.Stop },
+                if (vm.mode == TalkMode.Listening) com.simha.app.ui.Tone.Tonal else com.simha.app.ui.Tone.Primary,
                 enabled = !vm.recording,
             )
         }

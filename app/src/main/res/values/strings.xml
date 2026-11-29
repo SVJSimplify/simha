@@ -280,4 +280,21 @@
     <string name="v2_ready_sub">Simha may not be able to wake you over the lock screen.</string>
     <string name="v2_taken_of">%1$d of %2$d taken today</string>
     <string name="v2_calls_ok">Calls allowed</string>
+    <string name="v2_theme">Colours</string>
+    <string name="v2_hue_dusk">Dusk</string>
+    <string name="v2_hue_ocean">Ocean</string>
+    <string name="v2_hue_lotus">Lotus</string>
+    <string name="v2_hue_sand">Sand</string>
+    <string name="wl_title">Welcome to Simha</string>
+    <string name="wl_sub">A calm companion that listens, reminds and keeps watch. Let us set up your account.</string>
+    <string name="wl_p1">Your words stay on this phone</string>
+    <string name="wl_p2">Family is called only when you allow it</string>
+    <string name="wl_p3">Reminders work without internet</string>
+    <string name="wl_phone">Your mobile number (optional)</string>
+    <string name="wl_slide">Slide to begin</string>
+    <string name="wl_terms">By beginning, you agree that Simha may keep your health notes on this phone.</string>
+    <string name="wl_done">Welcome, %1$s</string>
+    <string name="wl_who_hint">Who will Simha be looking after?</string>
+    <string name="talk_tap_mute">Listening. Tap to mute</string>
+    <string name="talk_tap_interrupt">Tap to interrupt</string>
 </resources>

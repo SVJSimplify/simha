@@ -335,7 +335,7 @@ class Voice(private val app: Context) {
         val first = listenAndroid(lang, onPartial, null)
         var text = first.getOrElse { return first }
         repeat(3) {
-            val wait = if (Patience.incomplete(text)) 4500L else 2200L
+            val wait = if (Patience.incomplete(text)) 6000L else 3200L
             val base = text
             val more = listenAndroid(lang, { p -> onPartial("$base $p") }, wait).getOrNull()?.trim()
             if (more.isNullOrEmpty()) return Result.success(text)
@@ -471,8 +471,8 @@ class Voice(private val app: Context) {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Langs.tag(lang))
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
-                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
                 .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2000L)
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online())
             r.startListening(i)

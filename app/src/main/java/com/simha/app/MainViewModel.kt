@@ -98,6 +98,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun setHue(id: String) {
+        viewModelScope.launch { sl.prefs.edit { this[K.HUE] = id } }
+    }
+
     fun setNight(on: Boolean) {
         viewModelScope.launch { sl.prefs.edit { this[K.NIGHT] = on } }
     }

@@ -124,8 +124,8 @@ private fun typography(h: FontFamily, b: FontFamily) = Typography(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SimhaTheme(dark: Boolean, lang: String = "en", content: @Composable () -> Unit) {
-    val c = if (dark) DarkSimha else LightSimha
+fun SimhaTheme(dark: Boolean, lang: String = "en", hue: String = "dusk", content: @Composable () -> Unit) {
+    val c = remember(hue, dark) { simhaColors(hue, dark) }
     val type = remember(lang) { typography(simhaFont(lang), bodyFont(lang)) }
     CompositionLocalProvider(
         LocalSimha provides c,

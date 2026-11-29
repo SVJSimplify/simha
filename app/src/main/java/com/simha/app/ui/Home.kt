@@ -146,6 +146,7 @@ fun HomeScreen(
     onMeds: () -> Unit,
     onFixWake: () -> Unit,
     onReminders: () -> Unit = {},
+    onProfile: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val c = LocalSimha.current
@@ -255,7 +256,7 @@ fun HomeScreen(
                     BlurInText(greet, MaterialTheme.typography.headlineLarge)
                 }
                 if (s.name.isNotBlank()) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(52.dp).pressClick(onProfile).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
                         Text(s.name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = c.onFill)
                     }
                 }

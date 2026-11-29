@@ -273,4 +273,21 @@
     <string name="v2_ready_sub">ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸಿಂಹ ನಿಮ್ಮನ್ನು ಎಬ್ಬಿಸಲು ಆಗದಿರಬಹುದು.</string>
     <string name="v2_taken_of">ಇಂದು %2$d ರಲ್ಲಿ %1$d ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ</string>
     <string name="v2_calls_ok">ಕರೆ ಅನುಮತಿ ಇದೆ</string>
+    <string name="v2_theme">ಬಣ್ಣಗಳು</string>
+    <string name="v2_hue_dusk">ಮುಸ್ಸಂಜೆ</string>
+    <string name="v2_hue_ocean">ಸಾಗರ</string>
+    <string name="v2_hue_lotus">ಕಮಲ</string>
+    <string name="v2_hue_sand">ಮರಳು</string>
+    <string name="wl_title">ಸಿಂಹಾಗೆ ಸ್ವಾಗತ</string>
+    <string name="wl_sub">ಕೇಳುವ, ನೆನಪಿಸುವ, ಕಾಯುವ ಶಾಂತ ಜೊತೆಗಾರ. ನಿಮ್ಮ ಖಾತೆಯನ್ನು ರಚಿಸೋಣ.</string>
+    <string name="wl_p1">ನಿಮ್ಮ ಮಾತುಗಳು ಈ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ</string>
+    <string name="wl_p2">ನೀವು ಅನುಮತಿಸಿದಾಗ ಮಾತ್ರ ಕುಟುಂಬಕ್ಕೆ ಕರೆ</string>
+    <string name="wl_p3">ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆಯೂ ನೆನಪಿಸುತ್ತದೆ</string>
+    <string name="wl_phone">ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)</string>
+    <string name="wl_slide">ಆರಂಭಿಸಲು ಸರಿಸಿ</string>
+    <string name="wl_terms">ಆರಂಭಿಸುವ ಮೂಲಕ ನಿಮ್ಮ ಆರೋಗ್ಯ ಮಾಹಿತಿಯನ್ನು ಈ ಫೋನ್‌ನಲ್ಲಿ ಇಡಲು ಒಪ್ಪುತ್ತೀರಿ.</string>
+    <string name="wl_done">ಸ್ವಾಗತ, %1$s</string>
+    <string name="wl_who_hint">ಸಿಂಹಾ ಯಾರನ್ನು ನೋಡಿಕೊಳ್ಳಬೇಕು?</string>
+    <string name="talk_tap_mute">ಕೇಳುತ್ತಿದ್ದೇನೆ. ಮ್ಯೂಟ್ ಮಾಡಲು ಒತ್ತಿ</string>
+    <string name="talk_tap_interrupt">ಮಧ್ಯೆ ಮಾತನಾಡಲು ಒತ್ತಿ</string>
 </resources>
