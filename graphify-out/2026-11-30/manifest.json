@@ -91,9 +91,9 @@
     "semantic_hash": "3cad05ae5cda31bafa7b2c375647615e"
   },
   "app/src/main/java/com/simha/app/llm/SimhaTools.kt": {
-    "mtime": 1796060628.34639,
-    "seen": 1796060681.958995,
-    "ast_hash": "eede04682e4ed90065ba685011656376",
+    "mtime": 1796061804.9049327,
+    "seen": 1796061870.6385524,
+    "ast_hash": "15541c120e66ef012f771520397c8dfe",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/logic/Plans.kt": {
@@ -187,9 +187,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/talk/TalkViewModel.kt": {
-    "mtime": 1796060628.3507917,
-    "seen": 1796060681.9593225,
-    "ast_hash": "c140a7108f29ce65133402c3d90c0e15",
+    "mtime": 1796061804.9205563,
+    "seen": 1796061870.6388912,
+    "ast_hash": "326c843659aedf37d8a70e5b6c5e2ac2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/theme/Color.kt": {
@@ -217,9 +217,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/LlmToolsTest.kt": {
-    "mtime": 1796060628.3507917,
-    "seen": 1796060681.9594424,
-    "ast_hash": "01baed65975eeb13dcbe98c41a7fffb3",
+    "mtime": 1796061804.9049327,
+    "seen": 1796061870.6391068,
+    "ast_hash": "46fadf1112901a1c9a876e801c75846d",
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/PlansTest.kt": {
@@ -367,9 +367,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/llm/Guardian.kt": {
-    "mtime": 1796060628.3507917,
-    "seen": 1796060681.9589655,
-    "ast_hash": "41cc1352c1f986780d42ba6a108efd13",
+    "mtime": 1796061832.5039055,
+    "seen": 1796061870.6385012,
+    "ast_hash": "f129a475a787aad519fbdc4daaa249b7",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/llm/Scam.kt": {
@@ -643,9 +643,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/care/ToolIndex.kt": {
-    "mtime": 1796060628.3507917,
-    "seen": 1796060681.9586272,
-    "ast_hash": "65e627b0dee26e4cff2a083edfcf400b",
+    "mtime": 1796061804.9049327,
+    "seen": 1796061870.6383736,
+    "ast_hash": "8de9f2a34f4e22441b6fb23cf907131c",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Knows.kt": {
