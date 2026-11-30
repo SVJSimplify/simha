@@ -52,6 +52,8 @@ object Agent {
             val sb = StringBuilder()
             var used = 0
             var buf = ""
+            var firstSaid = false
+            val hold = mutableListOf<String>()
             val msgs = JsonArray(listOf(Msg.system(system())) + History.trim(history))
             val defs = if (last) JsonArray(emptyList()) else active?.let { SimhaTools.definitionsFor(it) } ?: SimhaTools.definitions
             val r = api.chat(msgs, defs) { d ->
@@ -61,14 +63,15 @@ object Agent {
                     val (done, rest) = SentenceSplitter.split(buf + sp.substring(used))
                     used = sp.length
                     buf = rest
-                    done.forEach(say)
+                    done.forEach { if (!firstSaid) { firstSaid = true; say(it) } else hold += it }
                 }
             }
             val raw = r.content ?: sb.toString()
             val calls = if (last) emptyList() else r.toolCalls.ifEmpty { TextTools.parse(raw, SimhaTools.allNames) }
             val spoken = Speakable.of(raw)
             if (spoken.length > used) buf += spoken.substring(used)
-            if (buf.isNotBlank()) say(buf.trim())
+            val tail = (hold + buf.trim()).filter { it.isNotBlank() }.joinToString(" ")
+            if (tail.isNotBlank()) say(tail)
             val text = Speakable.clean(spoken)
             if (calls.isEmpty()) {
                 val t = text.ifBlank { codeReply() ?: "" }
