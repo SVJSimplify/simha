@@ -202,4 +202,34 @@ class SarvamHealthTest {
         }
         assertEquals(EpState.Timeout, s)
     }
+
+    @Test
+    fun endsInSteadyBackgroundNoise() {
+        val e = Endpointer()
+        repeat(8) { e.feed(900.0) }
+        repeat(30) { e.feed(5000.0) }
+        var s = EpState.Waiting
+        var n = 0
+        while (s == EpState.Waiting && n < 200) { s = e.feed(900.0); n++ }
+        assertEquals(EpState.Done, s)
+    }
+
+    @Test
+    fun endsWhenNoiseStartsAfterSpeech() {
+        val e = Endpointer()
+        repeat(8) { e.feed(50.0) }
+        repeat(30) { e.feed(3000.0) }
+        var s = EpState.Waiting
+        var n = 0
+        while (s == EpState.Waiting && n < 200) { s = e.feed(600.0); n++ }
+        assertEquals(EpState.Done, s)
+    }
+
+    @Test
+    fun speakingRightAwayStillCounts() {
+        val e = Endpointer()
+        repeat(8) { e.feed(if (it < 2) 80.0 else 3000.0) }
+        repeat(20) { assertEquals(EpState.Waiting, e.feed(3000.0)) }
+        assertTrue(e.heardSpeech)
+    }
 }

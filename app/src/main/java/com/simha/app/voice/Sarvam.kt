@@ -149,11 +149,13 @@ class Endpointer(
     private val noSpeechMs: Int = 7000,
     private val maxMs: Int = 25000,
     private val minThreshold: Double = 350.0,
-    private val maxThreshold: Double = 1500.0,
+    private val floorRatio: Double = 3.0,
+    private val dropRatio: Double = 0.25,
 ) {
     private var frames = 0
-    private var floorSum = 0.0
+    private var floor = Double.MAX_VALUE
     private var threshold = minThreshold
+    private var peak = 0.0
     private var speechFrames = 0
     private var silentRun = 0
 
@@ -162,15 +164,22 @@ class Endpointer(
     fun feed(rms: Double): EpState {
         frames++
         if (frames <= calibrateFrames) {
-            floorSum += rms
-            if (frames == calibrateFrames) threshold = (floorSum / calibrateFrames * 2.5).coerceIn(minThreshold, maxThreshold)
+            floor = minOf(floor, rms)
+            if (frames == calibrateFrames) threshold = maxOf(minThreshold, floor * floorRatio)
             return EpState.Waiting
         }
-        if (rms > threshold) {
+        peak *= 0.998
+        val quiet = maxOf(threshold, if (heardSpeech) peak * dropRatio else 0.0)
+        if (rms > quiet) {
             speechFrames++
             silentRun = 0
+            peak = maxOf(peak, rms)
         } else {
             silentRun++
+            if (rms < threshold) {
+                floor = floor * 0.95 + rms * 0.05
+                threshold = maxOf(minThreshold, floor * floorRatio)
+            }
         }
         val elapsed = frames * frameMs
         if (!heardSpeech) return if (elapsed >= noSpeechMs) EpState.Timeout else EpState.Waiting
