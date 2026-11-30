@@ -7,7 +7,7 @@
     <string name="o_who_other_d">నేను వారి కోసం సింహాను సెట్ చేస్తున్నాను</string>
     <string name="o_who_invite">నా దగ్గర ఆహ్వాన కోడ్ ఉంది</string>
     <string name="o_name_title_self">మీ పేరు ఏమిటి?</string>
-    <string name="o_name_title_other">సింహా ఎవరిని పిలవాలి?</string>
+    <string name="o_name_title_other">వారి పేరు ఏమిటి?</string>
     <string name="o_name_label_self">మీ పేరు</string>
     <string name="o_name_label_other">వారి పేరు</string>
     <string name="o_err_name">దయచేసి పేరు రాయండి</string>

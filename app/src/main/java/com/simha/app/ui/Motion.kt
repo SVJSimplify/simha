@@ -31,12 +31,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import com.simha.app.data.vibrateFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +76,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.simha.app.ui.theme.LocalSimha
 import com.simha.app.ui.theme.SimhaRadius
+import com.simha.app.ui.theme.SquircleShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -123,7 +132,7 @@ fun SlideToConfirm(text: String, icon: Int, onConfirm: () -> Unit, modifier: Mod
         modifier
             .fillMaxWidth()
             .height(h)
-            .clip(RoundedCornerShape(SimhaRadius))
+            .clip(SquircleShape(SimhaRadius))
             .background(c.fill)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
@@ -152,7 +161,7 @@ fun SlideToConfirm(text: String, icon: Int, onConfirm: () -> Unit, modifier: Mod
                 .padding(pad)
                 .offset { IntOffset(x.value.roundToInt(), 0) }
                 .size(thumb)
-                .clip(RoundedCornerShape(SimhaRadius - pad))
+                .clip(SquircleShape(SimhaRadius - pad))
                 .background(c.primary)
                 .draggable(
                     rememberDraggableState { dx -> scope.launch { x.snapTo((x.value + dx).coerceIn(0f, maxPx)) } },
@@ -281,7 +290,7 @@ fun TakenRow(label: String, onTaken: () -> Unit, modifier: Modifier = Modifier) 
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.size(24.dp).clip(CircleShape).background(if (done) c.success else c.fill), contentAlignment = Alignment.Center) {
-            TickMark(done, Color.White, size = 20.dp)
+            TickMark(done, c.onSuccess, size = 20.dp)
         }
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
     }
@@ -317,4 +326,99 @@ fun <T> Swap(target: T, modifier: Modifier = Modifier, content: @Composable (T) 
         },
         label = "swap",
     ) { content(it) }
+}
+
+enum class Moment { None, Small, Medium }
+
+const val BreatheMs = 1000L
+
+@Composable
+fun rememberCompletionHaptic(): (Moment) -> Unit {
+    val ctx = LocalContext.current.applicationContext
+    val on by remember(ctx) { ctx.vibrateFlow() }.collectAsState(initial = true)
+    val haptic = LocalHapticFeedback.current
+    return remember<(Moment) -> Unit>(on, haptic) {
+        { m ->
+            if (on) {
+                when (m) {
+                    Moment.Small -> haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    Moment.Medium -> haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    Moment.None -> Unit
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Completion(line: String, moment: Moment = Moment.Small, modifier: Modifier = Modifier, onSettled: () -> Unit = {}) {
+    val c = LocalSimha.current
+    val buzz = rememberCompletionHaptic()
+    val settled by rememberUpdatedState(onSettled)
+    val tickMs = if (animMs() == 0) 0L else 520L
+    var drawn by remember { mutableStateOf(false) }
+    LaunchedEffect(moment) {
+        if (moment == Moment.None) {
+            settled()
+        } else {
+            drawn = true
+            buzz(moment)
+            delay(tickMs + BreatheMs)
+            settled()
+        }
+    }
+    if (moment == Moment.None) return
+    val big = moment == Moment.Medium
+    Row(
+        modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(if (big) 16.dp else 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (big) {
+            Box(Modifier.size(56.dp).clip(CircleShape).background(c.okContainer), contentAlignment = Alignment.Center) {
+                TickMark(drawn, c.success, size = 36.dp)
+            }
+            BlurInText(line, MaterialTheme.typography.titleMedium, Modifier.weight(1f), c.text)
+        } else {
+            TickMark(drawn, c.success, size = 28.dp)
+            Text(line, style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+fun CompletionThen(done: Boolean, line: String, moment: Moment = Moment.Small, modifier: Modifier = Modifier, next: @Composable () -> Unit) {
+    var settled by remember(done) { mutableStateOf(false) }
+    if (!done) return
+    if (settled) next() else Completion(line, moment, modifier) { settled = true }
+}
+
+@Composable
+fun <T> SequencedReveal(
+    items: List<T>,
+    modifier: Modifier = Modifier,
+    gapMs: Int = 150,
+    itemKey: ((T) -> Any)? = null,
+    content: @Composable (T) -> Unit,
+) {
+    val still = animMs() == 0
+    var shown by remember { mutableIntStateOf(if (still) items.size else 0) }
+    LaunchedEffect(items.size, still) {
+        if (shown > items.size) shown = items.size
+        if (still) {
+            shown = items.size
+        } else {
+            while (shown < items.size) {
+                if (shown > 0) delay(gapMs.toLong())
+                shown++
+            }
+        }
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        items.take(shown).forEachIndexed { i, item ->
+            key(itemKey?.invoke(item) ?: i) {
+                AnimatedEntrance(0, Modifier.fillMaxWidth()) { content(item) }
+            }
+        }
+    }
 }

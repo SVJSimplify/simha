@@ -12,6 +12,7 @@ import com.simha.app.agenda.Recur
 import com.simha.app.agenda.Rule
 import com.simha.app.care.Clock
 import com.simha.app.care.Slots
+import com.simha.app.care.StockFlow
 import com.simha.app.data.CallResult
 import com.simha.app.llm.ContactInfo
 import com.simha.app.llm.ContactMatch
@@ -39,15 +40,23 @@ class Runner(private val app: Context, private val sl: ServiceLocator) {
 
     private var pending: Cmd? = null
     private var pendingAt = 0L
+    private val stock = StockFlow(app, sl)
 
     fun clear() {
         pending = null
+        stock.clear()
     }
 
     fun hasPending(): Boolean = pending != null && System.currentTimeMillis() - pendingAt < 120_000
 
     suspend fun handle(text: String, lc: Context, lang: String): Out? {
         val now = ZonedDateTime.now()
+        if (!Slots.isCancel(text) || stock.active()) {
+            stock.handle(text, lc) { dueMeds(now).isNotEmpty() }?.let {
+                pending = null
+                return Out(it)
+            }
+        }
         val p = pending
         if (p != null && hasPending()) {
             if (Slots.isCancel(text)) {

@@ -69,6 +69,11 @@ data class Medicine(
     val times: List<String> = emptyList(),
     val stock: Int? = null,
     val active: Boolean = true,
+    val refillLeadDays: Int? = null,
+    val asNeeded: Boolean? = null,
+    val refillStage: Int = 0,
+    val lastRefillNotice: Long = 0L,
+    val stockAt: Long = 0L,
 )
 
 data class DoseLog(

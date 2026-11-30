@@ -25,6 +25,7 @@ data class FamilyStatus(
     @SerialName("doses_due") val dosesDue: Int = 0,
     val mood: String = "",
     val alert: String = "",
+    val refill: String = "",
     @SerialName("alert_at") val alertAt: String? = null,
     @SerialName("updated_at") val updatedAt: String? = null,
 )
@@ -111,6 +112,23 @@ class FamilyLink(private val ctx: Context, private val remote: Remote, private v
         remote.sb.from("caregivers").delete { filter { eq("user_id", uid) } }
         remote.sb.from("family_status").delete { filter { eq("user_id", uid) } }
         prefs.edit { this[shared] = false }
+    }
+
+    suspend fun pushRefill(soon: List<String>, done: List<String>): Boolean {
+        val on = ctx.simhaStore.data.first()[shared] ?: false
+        if (!on) return false
+        return runCatching {
+            val uid = remote.uid()
+            val line = listOfNotNull(
+                soon.takeIf { it.isNotEmpty() }?.let { "soon:" + it.joinToString(", ") },
+                done.takeIf { it.isNotEmpty() }?.let { "done:" + it.joinToString(", ") },
+            ).joinToString(";")
+            remote.sb.from("family_status").upsert(buildJsonObject {
+                put("user_id", uid)
+                put("refill", line)
+                put("updated_at", Instant.now().toString())
+            })
+        }.isSuccess
     }
 
     suspend fun push() {

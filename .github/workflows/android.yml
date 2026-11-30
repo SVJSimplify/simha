@@ -40,6 +40,31 @@ jobs:
       - name: Unit tests
         run: gradle :app:testDebugUnitTest
 
+      - name: Screenshots verify
+        if: hashFiles('app/src/test/snapshots/images/*.png') != ''
+        run: gradle :app:verifyPaparazziDebug
+
+      - name: Screenshots record (first run, no goldens yet)
+        if: hashFiles('app/src/test/snapshots/images/*.png') == ''
+        continue-on-error: true
+        run: gradle :app:recordPaparazziDebug
+
+      - name: Upload goldens
+        if: hashFiles('app/src/test/snapshots/images/*.png') == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: paparazzi-goldens
+          path: app/src/test/snapshots/images
+          if-no-files-found: warn
+
+      - name: Upload screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paparazzi-failures
+          path: app/build/paparazzi/failures
+          if-no-files-found: ignore
+
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -76,4 +101,20 @@ jobs:
 
             ${{ github.event.head_commit.message }}
           prerelease: true
+          files: app/build/outputs/apk/release/simha-build-${{ github.run_number }}.apk
+
+      - name: Publish beta release
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: beta-${{ github.run_number }}
+          name: Simha beta ${{ github.run_number }} (versionCode ${{ github.run_number }})
+          body: |
+            versionCode: ${{ github.run_number }}
+            versionName: 0.1.${{ github.run_number }}
+            channel: beta
+
+            ${{ github.event.head_commit.message }}
+          prerelease: true
+          make_latest: false
           files: app/build/outputs/apk/release/simha-build-${{ github.run_number }}.apk

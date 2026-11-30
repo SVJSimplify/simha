@@ -26,7 +26,7 @@ object Emergency {
             intArrayOf(AudioManager.STREAM_ALARM, AudioManager.STREAM_MUSIC).forEach { am.setStreamVolume(it, am.getStreamMaxVolume(it), 0) }
         }
         val all = runCatching { sl.repo.contactsNow() }.getOrDefault(emptyList())
-        val family = all.filter { it.role in Repo.FAMILY_ROLES }.ifEmpty { all.filter { it.approved && it.role != "doctor" } }
+        val family = all.filter { it.role in Repo.FAMILY_ROLES }.ifEmpty { all.filter { it.approved && it.role != "doctor" && it.role != "chemist" } }
         val me = runCatching { sl.prefs.snap().name }.getOrDefault("").ifBlank { "Simha user" }
         runCatching { sl.repo.audit("emergency_flow_start", jo("family" to family.size)) }
         if (family.isEmpty()) {

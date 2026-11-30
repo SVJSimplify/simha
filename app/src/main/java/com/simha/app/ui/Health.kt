@@ -35,6 +35,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -120,6 +123,12 @@ fun HealthScreen(
                 }
             }
         }
+        val activeMeds = remember(meds) { meds.filter { it.active } }
+        if (activeMeds.isNotEmpty()) {
+            SequencedReveal(activeMeds, itemKey = { it.id }) { m ->
+                HealthMedicineCard(m) { n -> vm.saveMedicine(m.copy(stock = n, stockAt = System.currentTimeMillis(), refillStage = 0)) }
+            }
+        }
         AnimatedEntrance(2, Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 72.dp).pressClick(onUnwell).clip(RoundedCornerShape(24.dp)).background(c.dangerContainer).padding(16.dp),
@@ -161,6 +170,44 @@ fun HealthScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HealthMedicineCard(m: com.simha.app.data.Medicine, onBought: (Int) -> Unit) {
+    val st = remember(m) { com.simha.app.care.Refill.stateOf(m) }
+    val days = st.daysLeft
+    val chip = when {
+        st.stock == null -> ""
+        st.finished -> stringResource(R.string.rf_finished)
+        days == null -> stringResource(R.string.rf_count_left, st.stock)
+        days <= 0 -> stringResource(R.string.rf_days_left_0)
+        days == 1 -> stringResource(R.string.rf_days_left_1)
+        else -> stringResource(R.string.rf_days_left, days)
+    }
+    val low = st.stock != null && (st.low || (days != null && days < 3))
+    var asking by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf("") }
+    var saved by remember { mutableStateOf<Int?>(null) }
+    MedicineCard(m.name, m.dose, chip, low) {
+        val s = saved
+        if (s != null) {
+            Completion(stringResource(R.string.rf_saved, m.name, s)) { saved = null }
+        } else if (asking) {
+            LabeledField(stringResource(R.string.rf_ask_count, m.name), text, { v -> text = v.filter { it.isDigit() }.take(4) }, keyboard = KeyboardType.Number)
+            val n = text.toIntOrNull()
+            PillButton(stringResource(R.string.save), {
+                if (n != null) {
+                    onBought(n)
+                    saved = n
+                    asking = false
+                    text = ""
+                }
+            }, Modifier.fillMaxWidth().heightIn(min = 56.dp), Icons.Rounded.Check, Tone.Primary, enabled = n != null)
+            PillButton(stringResource(R.string.rf_cancel), { asking = false; text = "" }, Modifier.fillMaxWidth().heightIn(min = 56.dp), tone = Tone.Outline)
+        } else {
+            PillButton(stringResource(R.string.rf_bought_more), { asking = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp), tone = Tone.Tonal)
         }
     }
 }

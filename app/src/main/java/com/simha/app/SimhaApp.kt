@@ -19,7 +19,7 @@ import com.simha.app.voice.Recorder
 import com.simha.app.voice.Voice
 
 class ServiceLocator(app: Application) {
-    val db: SimhaDb = Room.databaseBuilder(app, SimhaDb::class.java, "simha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, com.simha.app.data.MIGRATION_4_5).build()
+    val db: SimhaDb = Room.databaseBuilder(app, SimhaDb::class.java, "simha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, com.simha.app.data.MIGRATION_4_5, com.simha.app.data.MIGRATION_5_6).build()
     val prefs = Prefs(app)
     val remote = Remote()
     val repo = Repo(app, db.dao(), prefs, remote)

@@ -112,7 +112,7 @@ object Notifier {
         return post(ctx, ID_ALERT, n)
     }
 
-    fun family(ctx: Context, name: String, text: String): Boolean {
+    fun family(ctx: Context, name: String, text: String, id: Int = 77): Boolean {
         val n = NotificationCompat.Builder(ctx, CH_ALERT)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(name)
@@ -122,7 +122,7 @@ object Notifier {
             .setAutoCancel(true)
             .setContentIntent(open(ctx, null, 15))
             .build()
-        return post(ctx, 77, n)
+        return post(ctx, id, n)
     }
 
     fun reminder(ctx: Context, text: String): Boolean {

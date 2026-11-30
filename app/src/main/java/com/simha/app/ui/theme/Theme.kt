@@ -74,7 +74,7 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
         secondaryContainer = c.fill,
         onSecondaryContainer = c.text,
         tertiary = c.success,
-        onTertiary = c.page,
+        onTertiary = c.onSuccess,
         background = c.page,
         onBackground = c.text,
         surface = c.surface,
@@ -84,7 +84,7 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
         outline = c.border,
         outlineVariant = c.border,
         error = c.emergency,
-        onError = Color.White,
+        onError = c.onEmergency,
     )
 } else {
     lightColorScheme(
@@ -97,7 +97,7 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
         secondaryContainer = c.fill,
         onSecondaryContainer = c.text,
         tertiary = c.success,
-        onTertiary = Color.White,
+        onTertiary = c.onSuccess,
         background = c.page,
         onBackground = c.text,
         surface = c.surface,
@@ -107,7 +107,7 @@ private fun scheme(c: SimhaColors, dark: Boolean) = if (dark) {
         outline = c.border,
         outlineVariant = c.border,
         error = c.emergency,
-        onError = Color.White,
+        onError = c.onEmergency,
     )
 }
 
@@ -118,8 +118,8 @@ private fun typography(h: FontFamily, b: FontFamily) = Typography(
     bodyLarge = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 28.sp),
     bodyMedium = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 28.sp),
     labelLarge = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
-    bodySmall = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 17.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
-    labelSmall = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 17.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
+    bodySmall = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 26.sp),
+    labelSmall = TextStyle(fontFamily = b, fontFeatureSettings = "tnum", fontSize = 20.sp, fontWeight = FontWeight.Normal, lineHeight = 26.sp),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

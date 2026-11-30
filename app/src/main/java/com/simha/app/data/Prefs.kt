@@ -37,6 +37,7 @@ data class Snap(
     val running: Boolean = true,
     val perms: String = "",
     val hue: String = "dusk",
+    val vibrate: Boolean = true,
 )
 
 object K {
@@ -60,6 +61,7 @@ object K {
     val RUNNING = booleanPreferencesKey("running")
     val PERMS = stringPreferencesKey("perms")
     val HUE = stringPreferencesKey("hue")
+    val BETA = booleanPreferencesKey("beta_channel")
 }
 
 class Prefs(private val c: Context) {
@@ -85,6 +87,7 @@ class Prefs(private val c: Context) {
             running = p[K.RUNNING] ?: true,
             perms = p[K.PERMS] ?: "",
             hue = p[K.HUE] ?: "dusk",
+            vibrate = p[K.VIBRATE] ?: true,
         )
     }
 
@@ -93,6 +96,12 @@ class Prefs(private val c: Context) {
     suspend fun edit(block: MutablePreferences.() -> Unit) {
         c.simhaStore.edit { it.block() }
     }
+}
+
+fun Context.vibrateFlow(): Flow<Boolean> = simhaStore.data.map { it[K.VIBRATE] ?: true }
+
+suspend fun Context.setVibrate(on: Boolean) {
+    simhaStore.edit { it[K.VIBRATE] = on }
 }
 
 object OBK {

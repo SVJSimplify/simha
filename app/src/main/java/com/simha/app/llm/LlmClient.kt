@@ -23,7 +23,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-data class LlmConfig(val baseUrl: String = "", val apiKey: String = "", val model: String = "") {
+data class LlmConfig(val baseUrl: String = "", val apiKey: String = "", val model: String = "", val wiki: Boolean = false) {
     val configured: Boolean get() = baseUrl.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank()
 }
 
@@ -115,7 +115,7 @@ class LlmClient(
             socketTimeoutMillis = 60_000
         }
     },
-) {
+) : Completer {
     private fun url(c: LlmConfig) = c.baseUrl.trim().trimEnd('/') + "/chat/completions"
 
     private fun body(c: LlmConfig, messages: JsonArray, tools: JsonArray?, stream: Boolean): String = buildJsonObject {
@@ -126,6 +126,7 @@ class LlmClient(
             put("tool_choice", "auto")
         }
         put("max_tokens", 500)
+        if (c.wiki) put("wiki_grounding", true)
         if (stream) put("stream", true)
     }.toString()
 
@@ -135,7 +136,7 @@ class LlmClient(
         contentType(ContentType.Application.Json)
     }
 
-    suspend fun complete(c: LlmConfig, messages: JsonArray, tools: JsonArray?): ParsedReply {
+    override suspend fun complete(c: LlmConfig, messages: JsonArray, tools: JsonArray?): ParsedReply {
         try {
             val r = http.post(url(c)) {
                 auth(c)

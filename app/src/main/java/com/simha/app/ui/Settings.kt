@@ -55,6 +55,10 @@ import com.simha.app.WakeReq
 import com.simha.app.data.CaregiverRow
 import com.simha.app.data.Repo
 import com.simha.app.data.Snap
+import com.simha.app.data.setVibrate
+import kotlinx.coroutines.flow.map
+import com.simha.app.data.simhaStore
+import androidx.datastore.preferences.core.edit
 import com.simha.app.ui.home.Oem
 import com.simha.app.ui.meds.TimeDialog
 import com.simha.app.ui.meds.showTime
@@ -178,6 +182,14 @@ private fun MePage(vm: MainViewModel, s: Snap) {
     LabeledField(stringResource(R.string.o_name_label_self), name, { name = it; saved = false })
     PrimaryButton(stringResource(R.string.save), { vm.saveName(name.trim()); saved = true }, enabled = name.isNotBlank())
     Reveal(saved) { Body(stringResource(R.string.saved), color = LocalSimha.current.success) }
+    val vctx = LocalContext.current
+    val vscope = rememberCoroutineScope()
+    SwitchRow(
+        stringResource(R.string.d6_vibration),
+        s.vibrate,
+        { on -> vscope.launch { vctx.applicationContext.setVibrate(on) } },
+        stringResource(R.string.d6_vibration_hint),
+    )
     SectionTitle(stringResource(R.string.set_language))
     listOf("en" to R.string.lang_en, "hi" to R.string.lang_hi, "te" to R.string.lang_te, "kn" to R.string.lang_kn, "ta" to R.string.lang_ta)
         .forEach { (code, res) ->
@@ -393,6 +405,22 @@ private fun AboutPage(vm: MainViewModel, s: Snap) {
     SectionTitle(stringResource(R.string.v2_theme))
     HuePicker(s.hue) { vm.setHue(it) }
     SwitchRow(stringResource(R.string.night), s.night, { vm.setNight(it) })
+    BetaRow()
+}
+
+@Composable
+private fun BetaRow() {
+    val appCtx = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val on by remember(appCtx) {
+        appCtx.simhaStore.data.map { it[com.simha.app.data.K.BETA] ?: false }
+    }.collectAsState(false)
+    SwitchRow(stringResource(R.string.infra_beta), on, { v ->
+        scope.launch {
+            appCtx.simhaStore.edit { it[com.simha.app.data.K.BETA] = v }
+            UpdateState.checkNow()
+        }
+    }, stringResource(R.string.infra_beta_hint))
 }
 
 @Composable

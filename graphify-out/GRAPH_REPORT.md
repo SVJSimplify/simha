@@ -1,23 +1,23 @@
 # Graph Report - Simha  (2026-11-30)
 
 ## Corpus Check
-- 126 files · ~97,902 words
+- 141 files · ~107,527 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 103 file(s) not represented in the graph (top: .xml 91, .ttf 9, (none) 1)
-- WARNING: 103 of 245 files seen (42%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 103 of 260 files seen (40%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2595 nodes · 7749 edges · 168 communities (64 shown, 104 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 448 edges (avg confidence: 0.83)
+- 2856 nodes · 8569 edges · 211 communities (71 shown, 140 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 448 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0db6189a`
+- Built from commit: `a98b25b9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Body
+- Host
 - ContactInfo
 - TalkViewModel
 - Actions
@@ -26,406 +26,445 @@
 - jo
 - .decide
 - with
-- UpdateWorker.kt
+- FamilyWatch.kt
 - Wake.kt
 - GuardianRepo
 - Cmd
-- App.kt
-- ConversationPanel.kt
-- Query
+- Test
+- FallMachine
+- jo
 - MainActivity.kt
-- Screens.kt
-- WakeWord.kt
+- FadeWords
+- MainViewModel.kt
 - SarvamConfig
 - Sig
 - Models.kt
-- .stream
+- Refill
 - Theme.kt
 - .execute
-- WakeMathTest
+- Weather.kt
 - Situation
-- MainViewModel
-- ActivityService.kt
-- .learn
+- .parse
+- Squircle.kt
+- Onboarding.kt
 - Perm
 - Voice.kt
-- .wrapped
-- Updater.kt
+- UpdateState.kt
+- CareEngine
 - FakeHost
 - Reviewer.kt
+- Runner.kt
 - MsgRecorder
 - .aux
-- zoneid
+- Scam
 - .next
-- .finish
+- .learn
 - TalkViewModel.kt
-- Voice.kt
-- SimhaApp.kt
-- UpdateInstallReceiver.kt
+- MainViewModel
+- Wake.kt
+- ActivityService.kt
 - .intake
+- HealthHost
 - LlmToolsTest.kt
-- .run
 - SafeArea.kt
 - Open
+- Cards.kt
 - WakeReq
 - .envelope
-- ServiceLocator
-- UpdateState.kt
+- FallDetector.kt
+- LlmStore
 - GNode
-- CareEngine
-- .uid
+- Agenda.kt
 - .addMemory
-- Motion.kt
+- Components.kt
 - Hub
-- WakeReason
+- Form
 - DoseLog
 - .run
-- Runner.kt
 - Oem
-- Wake.kt
-- Onboarding.kt
-- HomeScreen
-- .pollFamily
-- Home.kt
-- .resolve
-- parseTime
-- Caption
-- .retrieve
-- RecPhase
-- TextTools.kt
-- RobustTest
-- HealthMemory
-- Family.kt
-- AgendaStore
-- AlarmReceiver.kt
-- NodeType
-- MainViewModel.kt
-- CareTest
-- .remember
+- coroutinescope
 - Emergency.kt
-- .conversation
-- Components.kt
-- GraphDao
-- .respond
-- Tone
-- Test
-- RecognitionListener
-- CaregiverStats.kt
-- Offer
-- Context
-- PermissionsHub.kt
 - Composable
-- MedicalIdScreen
-- Host
-- StepName
-- ConversationPanel
-- .toSig
-- .handle
+- ScreenshotTest
+- .pollFamily
+- .chat
+- .resolve
+- PermissionsHub.kt
+- LlmToolsTest.kt
+- RecPhase
+- Db.kt
+- Body
+- .aux
+- StringsCompleteTest.kt
+- AgendaStore
+- Weather.kt
+- NodeType
+- LlmParse.kt
+- CareTest
+- TaskType
+- RobustTest
+- Kind
+- MainViewModel.kt
+- FillerGate
+- .onCreate
+- .listenSarvam
+- .show
+- .run
+- UtteranceProgressListener
+- Medicine
+- TextTools.kt
+- RecognitionListener
+- FamilyLink.kt
+- Offer
+- RefillTimingTest
+- ContactMatch
+- Notifier
+- LocaleCtx
+- AppNav
+- .pick
+- WakeReason
+- .check
+- localdate
+- UpdateInstallReceiver.kt
+- ChipTone
+- iconOf
+- Answer
+- LlmConfig
+- JsonArray
+- Voice.kt
 
 ## God Nodes (most connected - your core abstractions)
 1. `MainViewModel` - 81 edges
-2. `jo()` - 67 edges
-3. `FakeHost` - 51 edges
+2. `jo()` - 73 edges
+3. `Wake` - 51 edges
 4. `Repo` - 51 edges
-5. `Wake` - 49 edges
+5. `FakeHost` - 51 edges
 6. `AgendaTest` - 45 edges
 7. `TalkViewModel` - 43 edges
 8. `ToolHost` - 39 edges
-9. `LlmToolsTest` - 37 edges
-10. `Caption()` - 35 edges
+9. `Body()` - 38 edges
+10. `Caption()` - 37 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `SimhaRoot()` --calls--> `ProvideLayout()`  [INFERRED]
-  app/src/main/java/com/simha/app/ui/App.kt → app/src/main/java/com/simha/app/ui/Components.kt
-- `AppNav()` --calls--> `AuditScreen()`  [INFERRED]
-  app/src/main/java/com/simha/app/ui/App.kt → app/src/main/java/com/simha/app/ui/Caregiver.kt
 - `AppNav()` --calls--> `animMs()`  [INFERRED]
   app/src/main/java/com/simha/app/ui/App.kt → app/src/main/java/com/simha/app/ui/Components.kt
-- `AppNav()` --calls--> `OnboardingScreen()`  [INFERRED]
-  app/src/main/java/com/simha/app/ui/App.kt → app/src/main/java/com/simha/app/ui/Onboarding.kt
-- `AppNav()` --calls--> `ContactsScreen()`  [INFERRED]
-  app/src/main/java/com/simha/app/ui/App.kt → app/src/main/java/com/simha/app/ui/Screens.kt
+- `HomeScreen()` --calls--> `animMs()`  [INFERRED]
+  app/src/main/java/com/simha/app/ui/Home.kt → app/src/main/java/com/simha/app/ui/Components.kt
+- `UndoHost()` --calls--> `animMs()`  [INFERRED]
+  app/src/main/java/com/simha/app/ui/Kit.kt → app/src/main/java/com/simha/app/ui/Components.kt
+- `fadeUp()` --calls--> `animMs()`  [INFERRED]
+  app/src/main/java/com/simha/app/ui/Onboarding.kt → app/src/main/java/com/simha/app/ui/Components.kt
+- `OnboardingScreen()` --calls--> `animMs()`  [INFERRED]
+  app/src/main/java/com/simha/app/ui/Onboarding.kt → app/src/main/java/com/simha/app/ui/Components.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (168 total, 104 thin omitted)
+## Communities (211 total, 140 thin omitted)
 
-### Community 0 - "Body"
-Cohesion: 0.13
-Nodes (29): Body(), ButtonCore(), Chip(), ChipGroup(), EmergencyButton(), Grid(), LabeledField(), NavRow() (+21 more)
+### Community 3 - "TalkViewModel"
+Cohesion: 0.11
+Nodes (7): ConversationPanel(), RoundIcon(), TalkScreen(), ChatLine, RecentTalk, TalkViewModel, UiMsg
 
 ### Community 5 - "MedicalProfile"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (7): ContactLine, Guardian, GuardianContext, Known, MedLine, MedicalProfile, OpeningFillerTest
 
 ### Community 6 - "PlansTest"
-Cohesion: 0.07
-Nodes (25): Ago, Days, Hours, Minutes, Never, Now, Answer, Fine (+17 more)
+Cohesion: 0.09
+Nodes (20): Ago, Days, Hours, Minutes, Never, Now, EmergencyPlan, Step (+12 more)
+
+### Community 7 - "jo"
+Cohesion: 0.12
+Nodes (3): FamilyLink, Remote, safe()
 
 ### Community 8 - ".decide"
 Cohesion: 0.17
 Nodes (9): Approvals, Decision, AlertFamily, EscalateCallFamily, None, PromptCheckin, Rules, RulesEngine (+1 more)
 
 ### Community 9 - "with"
-Cohesion: 0.06
-Nodes (33): runs-on, steps, concurrency, cancel-in-progress, group, env, KEYSTORE_BASE64, VERSION_CODE (+25 more)
+Cohesion: 0.05
+Nodes (36): runs-on, steps, concurrency, cancel-in-progress, group, env, KEYSTORE_BASE64, VERSION_CODE (+28 more)
 
-### Community 10 - "UpdateWorker.kt"
-Cohesion: 0.06
-Nodes (8): FamilyWatch, FamilyWatchWorker, Notifier, ActivityWorker, ReminderWorker, SyncWorker, Work, UpdateWorker
+### Community 10 - "FamilyWatch.kt"
+Cohesion: 0.13
+Nodes (6): forLang(), FamilyWatchWorker, ActivityWorker, ReminderWorker, SyncWorker, UpdateWorker
 
 ### Community 14 - "Cmd"
 Cohesion: 0.07
-Nodes (29): Rule, Cmd, Alarm, AlarmCancel, AlarmList, Back, Battery, Bright (+21 more)
+Nodes (28): Cmd, Alarm, AlarmCancel, AlarmList, Back, Battery, Bright, Call (+20 more)
 
-### Community 16 - "ConversationPanel.kt"
-Cohesion: 0.09
-Nodes (3): TimeUtil, iconOf(), WakeWord
+### Community 15 - "Test"
+Cohesion: 0.19
+Nodes (8): Completer, Helper, PhotoResult, Failed, Ok, FakeCompleter, FakeHostForHelper, HelperTest
 
-### Community 17 - "Query"
-Cohesion: 0.14
-Nodes (4): GuardianDao, MedicineEntity, SimhaDao, WeeklySignalEntity
+### Community 16 - "FallMachine"
+Cohesion: 0.29
+Nodes (6): FallMachine, Phase, Free, Idle, Impact, FallMachineTest
 
-### Community 19 - "Screens.kt"
-Cohesion: 0.17
-Nodes (3): OBK, openMaps(), PickPhone
-
-### Community 20 - "WakeWord.kt"
-Cohesion: 0.13
-Nodes (3): WakeWordEngine, RecognitionListener, WakeWordPrefs
+### Community 20 - "MainViewModel.kt"
+Cohesion: 0.06
+Nodes (11): K, Prefs, setVibrate(), vibrateFlow(), toUi(), UiKeys, UiSettings, WakeWord (+3 more)
 
 ### Community 21 - "SarvamConfig"
-Cohesion: 0.25
+Cohesion: 0.20
 Nodes (4): SarvamConfig, Sarvam, SarvamException, SarvamClient
 
 ### Community 22 - "Sig"
-Cohesion: 0.21
+Cohesion: 0.20
 Nodes (4): Rollup, Sig, Signal, SignalTest
 
 ### Community 23 - "Models.kt"
-Cohesion: 0.26
-Nodes (13): FamilyStatus, InviteRow, LinkRow, AuditRow, CallRow, CaregiverRow, DailySignalRow, EventRow (+5 more)
+Cohesion: 0.16
+Nodes (19): AuditRow, CallRow, CaregiverRow, DailySignalRow, Diary, EventRow, FamilyMessage, RecordingRow (+11 more)
 
-### Community 25 - ".stream"
-Cohesion: 0.23
-Nodes (7): LlmClient, Caps, LlmConfig, LlmException, LlmParse, StreamAcc, CallAcc
+### Community 25 - "Refill"
+Cohesion: 0.13
+Nodes (4): Refill, RefillItem, RefillState, RefillTest
 
 ### Community 26 - "Theme.kt"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (11): SimhaColors, Hue, hueOf(), simhaColors(), anek(), baloo(), bodyFont(), scheme() (+3 more)
-
-### Community 29 - ".execute"
-Cohesion: 0.04
-Nodes (3): SimhaTools, ToolHost, HealthHost
-
-### Community 30 - "WakeMathTest"
-Cohesion: 0.11
-Nodes (11): Weather, WeatherReport, Slot, SlotKind, Checkin, Evening, Heat, Medicine (+3 more)
 
 ### Community 31 - "Situation"
 Cohesion: 0.07
-Nodes (23): Scam, Sig, ScamReport, FirstAid, Guide, Situation, Allergy, Anaphylaxis (+15 more)
+Nodes (21): DiaryMerge, FirstAid, Guide, Situation, Allergy, Anaphylaxis, Bleeding, Breathless (+13 more)
 
-### Community 33 - "ActivityService.kt"
+### Community 32 - ".parse"
+Cohesion: 0.14
+Nodes (7): Counts, StockCmd, Bought, Delta, Have, Lex, CountsTest
+
+### Community 33 - "Squircle.kt"
 Cohesion: 0.12
-Nodes (7): FallDetector, FallMachine, Phase, Free, Idle, Impact, FallMachineTest
+Nodes (8): Tone, Danger, Gold, Outline, Primary, Tonal, rad(), squirclePath()
 
-### Community 34 - ".learn"
+### Community 34 - "Onboarding.kt"
+Cohesion: 0.05
+Nodes (6): OBK, tabSwitch(), openMaps(), hoursText(), minutesText(), permRes()
+
+### Community 35 - "Perm"
+Cohesion: 0.18
+Nodes (12): Perm, Battery, CallPhone, Camera, FullScreen, Mic, Notifications, Overlay (+4 more)
+
+### Community 36 - "Voice.kt"
+Cohesion: 0.15
+Nodes (3): Recorder, SpeakItem, Voice
+
+### Community 40 - "FakeHost"
+Cohesion: 0.16
+Nodes (3): ToolCall, FakeHost, LlmToolsTest
+
+### Community 41 - "Reviewer.kt"
+Cohesion: 0.16
+Nodes (8): GraphText, Review, ReviewConcern, Reviewer, ReviewLink, ReviewNode, ReviewParse, Langs
+
+### Community 42 - "Runner.kt"
+Cohesion: 0.14
+Nodes (4): CallResult, Called, Dialer, Failed
+
+### Community 45 - "Scam"
+Cohesion: 0.50
+Nodes (3): Scam, Sig, ScamReport
+
+### Community 47 - ".learn"
 Cohesion: 0.20
 Nodes (3): NightState, Routine, RoutineTest
 
-### Community 35 - "Perm"
-Cohesion: 0.20
-Nodes (10): Perm, Battery, CallPhone, Camera, FullScreen, Mic, Notifications, Overlay (+2 more)
-
-### Community 36 - "Voice.kt"
-Cohesion: 0.10
-Nodes (4): Langs, Patience, SpeakItem, Voice
-
-### Community 37 - ".wrapped"
-Cohesion: 0.19
-Nodes (3): LocaleCtx, LocalizedContext, SimhaRoot()
-
-### Community 39 - "Updater.kt"
-Cohesion: 0.29
-Nodes (3): UpdateException, UpdateInfo, Updater
-
-### Community 41 - "Reviewer.kt"
-Cohesion: 0.21
-Nodes (6): Review, ReviewConcern, Reviewer, ReviewLink, ReviewNode, ReviewParse
-
 ### Community 48 - "TalkViewModel.kt"
 Cohesion: 0.12
-Nodes (12): CallResult, Called, Dialer, Failed, TalkEvent, Done, OpenEmergency, TalkMode (+4 more)
+Nodes (9): AllergyCatch, TalkEvent, Done, OpenEmergency, TalkMode, Idle, Listening, Speaking (+1 more)
 
-### Community 49 - "Voice.kt"
-Cohesion: 0.12
-Nodes (5): Recorder, VoiceIssue, LangMissing, None, Unavailable
+### Community 49 - "MainViewModel"
+Cohesion: 0.09
+Nodes (13): MainViewModel, doseStatusText(), showTime(), TimeDialog(), TimeTag(), ChoiceCard(), fadeUp(), OnboardingScreen() (+5 more)
 
-### Community 50 - "SimhaApp.kt"
-Cohesion: 0.14
-Nodes (5): LlmStore, AgentCall, AgentNotConfiguredException, SarvamVoiceAgent, VoiceAgent
+### Community 50 - "Wake.kt"
+Cohesion: 0.10
+Nodes (5): Escalation, AgentCall, AgentNotConfiguredException, SarvamVoiceAgent, VoiceAgent
 
 ### Community 52 - ".intake"
 Cohesion: 0.18
 Nodes (9): CareFacts, Checks, Flag, MealSkipped, MoodLow, PainUp, SleepShort, WaterHigh (+1 more)
 
-### Community 54 - "LlmToolsTest.kt"
-Cohesion: 0.12
-Nodes (5): EpState, Done, Timeout, Waiting, Wav
+### Community 54 - "HealthHost"
+Cohesion: 0.13
+Nodes (3): HealthMemory, HealthHost, SarvamHealthTest
 
-### Community 55 - ".run"
-Cohesion: 0.11
-Nodes (10): Agent, ChatApi, History, Msg, ParsedReply, SentenceSplitter, ToolCall, ChatApi (+2 more)
+### Community 55 - "LlmToolsTest.kt"
+Cohesion: 0.25
+Nodes (6): LlmClient, Caps, LlmException, ParsedReply, StreamAcc, CallAcc
 
 ### Community 56 - "SafeArea.kt"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (4): Location, SafeArea, LocationListener, SafeMath
 
 ### Community 57 - "Open"
 Cohesion: 0.15
 Nodes (13): Open, AskMedicines, Checkin, Evening, Fall, Family, FamilyGeneric, Heat (+5 more)
 
-### Community 59 - "WakeReq"
-Cohesion: 0.25
-Nodes (8): WakeReq, Autostart, Battery, Exact, FullScreen, Mic, Notifications, Overlay
+### Community 58 - "Cards.kt"
+Cohesion: 0.15
+Nodes (8): CardSurface(), ConsentCard(), DoctorCard(), InfoChip(), MedicineCard(), SlotsRow(), SimhaShape(), SquircleShape
 
-### Community 61 - "ServiceLocator"
-Cohesion: 0.12
-Nodes (7): ContactEntity, FactEntity, OutboxEntity, ProfileEntity, SimhaDb, Remote, ServiceLocator
+### Community 59 - "WakeReq"
+Cohesion: 0.21
+Nodes (9): WakeReady, WakeReq, Autostart, Battery, Exact, FullScreen, Mic, Notifications (+1 more)
 
 ### Community 64 - "GNode"
-Cohesion: 0.16
-Nodes (4): GEdge, GNode, GraphRank, GraphText
+Cohesion: 0.15
+Nodes (5): GEdge, GNode, GraphDao, GraphRank, MemoryGraph
 
-### Community 65 - "CareEngine"
-Cohesion: 0.06
-Nodes (15): AgendaDao, AgendaItem, CareEngine, CareStore, Form, FormStack, Step, Ask (+7 more)
+### Community 65 - "Agenda.kt"
+Cohesion: 0.20
+Nodes (3): AgendaDao, AgendaItem, Rule
 
 ### Community 67 - ".addMemory"
-Cohesion: 0.23
-Nodes (4): Memory, Fact, Facts, FactsResult
+Cohesion: 0.36
+Nodes (3): Fact, Facts, FactsResult
 
-### Community 68 - "Motion.kt"
-Cohesion: 0.06
-Nodes (5): OrbState, Idle, Listening, Speaking, Thinking
+### Community 68 - "Components.kt"
+Cohesion: 0.04
+Nodes (34): Stroke, BottomBar(), AnimatedEntrance(), animMs(), Chip(), ChipGroup(), Grid(), pressClick() (+26 more)
 
 ### Community 69 - "Hub"
 Cohesion: 0.11
 Nodes (18): Hub, Access, Alarm, Battery, Call, Cam, Contacts, Dnd (+10 more)
 
-### Community 70 - "WakeReason"
-Cohesion: 0.22
-Nodes (9): WakeReason, Checkin, Evening, Fall, FamilyMessage, Heat, Medicine, Morning (+1 more)
+### Community 70 - "Form"
+Cohesion: 0.27
+Nodes (5): Form, FormStack, Step, Ask, Done
 
 ### Community 71 - "DoseLog"
-Cohesion: 0.22
-Nodes (7): DoseLog, Medicine, DoseSlots, DueDose, nextDose(), todayDoses(), MedScheduleTest
+Cohesion: 0.24
+Nodes (6): DoseLog, DoseSlots, DueDose, nextDose(), todayDoses(), MedScheduleTest
 
 ### Community 72 - ".run"
 Cohesion: 0.07
 Nodes (12): Runner, Countdown, Out, Journal, Phone, Res, Failed, Missing (+4 more)
 
-### Community 77 - "Wake.kt"
-Cohesion: 0.11
-Nodes (6): forLang(), ActivityService, SimhaApp, toUi(), UiSettings, Escalation
-
-### Community 82 - "Onboarding.kt"
-Cohesion: 0.07
-Nodes (3): openMaps(), PermText, permText()
-
-### Community 83 - "HomeScreen"
-Cohesion: 0.13
-Nodes (25): AppNav(), tabSwitch(), agoText(), AnimatedEntrance(), PillButton(), TabFrame(), agoLabel(), agoMs() (+17 more)
+### Community 83 - "Composable"
+Cohesion: 0.22
+Nodes (7): TodayItem, TodayState, Hairline(), ListRow(), QuickTile(), SmallPill(), todayText()
 
 ### Community 85 - ".pollFamily"
 Cohesion: 0.25
 Nodes (3): WakeAudio, RoutineStore, WakeStore
 
-### Community 88 - "parseTime"
-Cohesion: 0.24
-Nodes (4): isDuplicateMemory(), nextOccurrence(), parseTime(), ScheduleTest
+### Community 86 - ".chat"
+Cohesion: 0.29
+Nodes (3): ChatApi, ChatApi, ChatApi
 
-### Community 90 - "Caption"
-Cohesion: 0.18
-Nodes (19): Snap, AuditScreen(), CaregiverHomeScreen(), CaregiverSetupScreen(), eventLabel(), shortTime(), SignalDetail(), VoiceMessageCard() (+11 more)
+### Community 91 - "LlmToolsTest.kt"
+Cohesion: 0.19
+Nodes (3): Agent, ChatApi, Msg
 
 ### Community 92 - "RecPhase"
 Cohesion: 0.50
 Nodes (4): RecPhase, Idle, Ready, Recording
 
+### Community 93 - "Db.kt"
+Cohesion: 0.09
+Nodes (10): ContactEntity, DailySignalEntity, FactEntity, GuardianDao, MedicineEntity, OutboxEntity, ProfileEntity, SimhaDao (+2 more)
+
+### Community 94 - "Body"
+Cohesion: 0.07
+Nodes (76): Snap, AppNav(), AuditScreen(), CaregiverHomeScreen(), CaregiverSetupScreen(), eventLabel(), shortTime(), SignalDetail() (+68 more)
+
 ### Community 104 - "NodeType"
-Cohesion: 0.18
-Nodes (11): NodeType, Allergy, Concern, Condition, Event, Fact, Medicine, Person (+3 more)
+Cohesion: 0.20
+Nodes (10): NodeType, Allergy, Concern, Condition, Event, Fact, Medicine, Person (+2 more)
 
-### Community 105 - "MainViewModel.kt"
-Cohesion: 0.11
-Nodes (3): K, Prefs, UiKeys
+### Community 105 - "LlmParse.kt"
+Cohesion: 0.27
+Nodes (3): History, LlmParse, SentenceSplitter
 
-### Community 109 - ".remember"
-Cohesion: 0.12
-Nodes (24): Stroke, BottomBar(), animMs(), OptionRow(), pressClick(), pressScale(), SimhaSwitch(), CountdownCard() (+16 more)
+### Community 109 - "TaskType"
+Cohesion: 0.14
+Nodes (8): Slots, TaskType, Intake, Medicine, Reminder, Symptom, ToolIndex, Entry
 
-### Community 115 - ".conversation"
+### Community 120 - "Kind"
+Cohesion: 0.40
+Nodes (5): Kind, Emergency, Primary, Secondary, Success
+
+### Community 130 - ".listenSarvam"
 Cohesion: 0.21
-Nodes (3): ChatLine, RecentTalk, UiMsg
+Nodes (6): Endpointer, EpState, Done, Timeout, Waiting, Wav
 
-### Community 120 - "Components.kt"
-Cohesion: 0.08
-Nodes (8): Kind, Emergency, Primary, Secondary, Success, Layout, ProvideLayout(), rememberLayout()
+### Community 138 - ".run"
+Cohesion: 0.28
+Nodes (4): RefillStore, Offer, RefillWatch, ServiceLocator
 
-### Community 128 - "Tone"
-Cohesion: 0.33
-Nodes (6): Tone, Danger, Gold, Outline, Primary, Tonal
+### Community 141 - "Medicine"
+Cohesion: 0.42
+Nodes (6): StockFlow, St, AskCount, AskName, Confirm, Medicine
 
 ### Community 144 - "RecognitionListener"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (6): RecognitionListener, VoiceFail, VoiceKind, Failed, NoSpeech, Unavailable
 
-### Community 146 - "CaregiverStats.kt"
-Cohesion: 0.26
-Nodes (8): Diary, Weekly, dayOf(), DayStats, dayStats(), WeekStats, weekStats(), CaregiverStatsTest
+### Community 145 - "FamilyLink.kt"
+Cohesion: 0.46
+Nodes (3): FamilyStatus, InviteRow, LinkRow
 
 ### Community 149 - "Offer"
 Cohesion: 0.18
 Nodes (7): Offer, Awake, Heat, Lonely, Out, Sleep, OffersTest
 
-### Community 152 - "Composable"
+### Community 165 - "AppNav"
+Cohesion: 0.23
+Nodes (4): SimhaRoot(), Layout, ProvideLayout(), rememberLayout()
+
+### Community 170 - "WakeReason"
 Cohesion: 0.22
-Nodes (6): TodayItem, TodayState, Hairline(), ListRow(), QuickTile(), todayText()
+Nodes (9): WakeReason, Checkin, Evening, Fall, FamilyMessage, Heat, Medicine, Morning (+1 more)
 
-### Community 153 - "MedicalIdScreen"
-Cohesion: 0.24
-Nodes (5): roleLabel(), line(), MedicalIdNotif, MedicalIdScreen(), medLine()
+### Community 172 - ".check"
+Cohesion: 0.23
+Nodes (3): UpdateException, UpdateInfo, Updater
 
-### Community 155 - "StepName"
-Cohesion: 0.44
-Nodes (6): ChoiceCard(), OnboardingScreen(), Progress(), StepName(), StepWho(), Up()
+### Community 173 - "localdate"
+Cohesion: 0.13
+Nodes (11): isDuplicateMemory(), nextOccurrence(), parseTime(), Slot, SlotKind, Checkin, Evening, Heat (+3 more)
 
-### Community 156 - "ConversationPanel"
+### Community 176 - "ChipTone"
+Cohesion: 0.50
+Nodes (4): ChipTone, Neutral, Ok, Warm
+
+### Community 178 - "Answer"
+Cohesion: 0.31
+Nodes (5): Answer, Fine, Help, Unknown, Reply
+
+### Community 193 - "LlmConfig"
 Cohesion: 0.28
-Nodes (3): ConversationPanel(), FadeWords(), RoundIcon()
+Nodes (3): Grounding, HelperText, LlmConfig
+
+### Community 194 - "JsonArray"
+Cohesion: 0.32
+Nodes (3): ChatApi, ChatApi, ChatApi
+
+### Community 202 - "Voice.kt"
+Cohesion: 0.12
+Nodes (4): VoiceIssue, LangMissing, None, Unavailable
 
 ## Knowledge Gaps
-- **165 isolated node(s):** `Sleep`, `Awake`, `Lonely`, `Heat`, `Out` (+160 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 492 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **104 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **171 isolated node(s):** `Primary`, `Emergency`, `Secondary`, `Success`, `Primary` (+166 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 532 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **140 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `jo()` connect `jo` to `TalkViewModel`, `Actions`, `Wake.kt`, `GuardianRepo`, `Query`, `Screens.kt`, `Models.kt`, `Host`, `StepName`, `.execute`, `.handle`, `MainViewModel`, `ActivityService.kt`, `Reviewer.kt`, `Monitor.kt`, `.aux`, `TalkViewModel.kt`, `LlmToolsTest.kt`, `SafeArea.kt`, `CareEngine`, `.uid`, `.addMemory`, `Runner.kt`, `Wake.kt`, `Onboarding.kt`, `Caption`, `MainViewModel.kt`, `Emergency.kt`, `.conversation`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Why does `jo()` connect `jo` to `Host`, `ContactInfo`, `TalkViewModel`, `Actions`, `jo`, `.run`, `FamilyWatch.kt`, `Wake.kt`, `Medicine`, `GuardianRepo`, `MainViewModel.kt`, `Models.kt`, `.execute`, `.openEmergencyScreen`, `Onboarding.kt`, `CareEngine`, `Reviewer.kt`, `CareEngine.kt`, `TalkViewModel.kt`, `MainViewModel`, `Wake.kt`, `SafeArea.kt`, `FallDetector.kt`, `.addMemory`, `.addMedicine`, `Emergency.kt`, `Db.kt`, `Body`, `.aux`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 26 inferred relationships involving `jo()` (e.g. with `.addMemory()` and `.deleteMedicine()`) actually correct?**
   _`jo()` has 26 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Sleep`, `Awake`, `Lonely` to the rest of the system?**
-  _165 weakly-connected nodes found - possible missing edges._
-- **Should `Body` be split into smaller, more focused modules?**
-  _Cohesion score 0.12682926829268293 - nodes in this community are weakly interconnected._
-- **Why does `Wake` connect `Wake.kt` to `ActivityService.kt`, `MedicalProfile`, `AlarmReceiver.kt`, `MainViewModel.kt`, `Runner.kt`, `Monitor.kt`, `.aux`, `Wake.kt`, `TalkViewModel.kt`, `Onboarding.kt`, `.conversation`, `.pollFamily`, `LlmToolsTest.kt`, `SafeArea.kt`, `Components.kt`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **What connects `Primary`, `Emergency`, `Secondary` to the rest of the system?**
+  _171 weakly-connected nodes found - possible missing edges._
+- **Should `Host` be split into smaller, more focused modules?**
+  _Cohesion score 0.07389162561576355 - nodes in this community are weakly interconnected._
+- **Why does `ServiceLocator` connect `.run` to `MainViewModel.kt`, `Voice.kt`, `CareEngine`, `.run`, `Reviewer.kt`, `Runner.kt`, `CareEngine.kt`, `jo`, `Medicine`, `GuardianRepo`, `jo`, `Emergency.kt`, `MainViewModel.kt`, `LlmToolsTest.kt`, `Refill`, `Db.kt`, `LlmStore`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `ContactInfo` be split into smaller, more focused modules?**
-  _Cohesion score 0.13768115942028986 - nodes in this community are weakly interconnected._
-- **Why does `Repo` connect `jo` to `.uid`, `MainViewModel.kt`, `Monitor.kt`, `GuardianRepo`, `Emergency.kt`, `TalkViewModel.kt`, `Query`, `SimhaApp.kt`, `Onboarding.kt`, `Screens.kt`, `Voice.kt`, `Home.kt`, `SafeArea.kt`, `ServiceLocator`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _Cohesion score 0.14761904761904762 - nodes in this community are weakly interconnected._
+- **Why does `Runner` connect `.run` to `Onboarding.kt`, `Runner.kt`, `.run`, `Medicine`, `Cmd`, `Body`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._

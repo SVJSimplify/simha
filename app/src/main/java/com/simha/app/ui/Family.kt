@@ -165,6 +165,12 @@ private fun agoMs(iso: String?): Long? = iso?.let { runCatching { Instant.parse(
 @Composable
 private fun agoLabel(iso: String?): String = agoText(TimeUtil.ago(System.currentTimeMillis(), agoMs(iso)))
 
+object FamilyRefill {
+    fun names(line: String, key: String): List<String> =
+        line.split(";").map { it.trim() }.firstOrNull { it.startsWith("$key:") }
+            ?.substringAfter(":")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+}
+
 private data class Look(val bg: Color, val fg: Color, val icon: ImageVector, val text: String)
 
 @Composable
@@ -235,6 +241,24 @@ fun FamilyHomeScreen(vm: MainViewModel, s: Snap, onSignedOut: () -> Unit) {
                 ) {
                     androidx.compose.material3.Icon(l.icon, null, Modifier.padding(4.dp), tint = l.fg)
                     Text(l.text, style = MaterialTheme.typography.titleMedium, color = c.text, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+        val refillRaw = v?.refill.orEmpty()
+        val refillDone = FamilyRefill.names(refillRaw, "done")
+        val refillSoon = FamilyRefill.names(refillRaw, "soon")
+        val refillLine = listOfNotNull(
+            refillDone.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.rf_fam_done, it.joinToString(", ")) },
+            refillSoon.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.rf_fam_soon, it.joinToString(", ")) },
+        ).joinToString(" ")
+        if (refillLine.isNotBlank()) {
+            AnimatedEntrance(2, Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface2).padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    androidx.compose.material3.Icon(Icons.Rounded.Medication, null, tint = c.onGoldContainer)
+                    Text(refillLine, style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.weight(1f))
                 }
             }
         }

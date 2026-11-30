@@ -76,8 +76,8 @@ fun ContactCard(c: ContactEntity, onRemove: () -> Unit) {
 
 @Composable
 fun ContactsScreen(vm: MainViewModel, s: Snap, group: String, onBack: () -> Unit) {
-    val roles = if (group == "doctor") Repo.CLINIC_ROLES else Repo.FAMILY_ROLES
-    val addable = if (group == "doctor") listOf("doctor") else listOf("family", "neighbor")
+    val roles = if (group == "doctor") Repo.CLINIC_ROLES + "chemist" else Repo.FAMILY_ROLES
+    val addable = if (group == "doctor") listOf("doctor", "chemist") else listOf("family", "neighbor")
     val all by vm.contacts.collectAsState()
     val prof by vm.profile.collectAsState()
     val list = all.filter { it.role in roles }

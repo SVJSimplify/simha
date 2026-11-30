@@ -1,5 +1,6 @@
 package com.simha.app.data
 
+import com.simha.app.care.Refill
 import com.simha.app.logic.Fact
 import com.simha.app.logic.Facts
 import com.simha.app.logic.Sig
@@ -30,7 +31,7 @@ class GuardianRepo(
     private val gate = Mutex()
     private var cleaned: LocalDate? = null
 
-    private fun MedicineEntity.toModel() = Medicine(id, name, dose, times.split(",").filter { it.isNotBlank() }, stock, active)
+    private fun MedicineEntity.toModel() = Medicine(id, name, dose, times.split(",").filter { it.isNotBlank() }, stock, active, refillLeadDays, asNeeded, refillStage, lastRefillNotice, stockAt)
 
     private fun DailySignalEntity.toDiary() = Diary(LocalDate.parse(day), Signal.decode(t), updatedAt)
 
@@ -53,12 +54,36 @@ class GuardianRepo(
     suspend fun saveMedicine(m: Medicine) {
         require(m.name.isNotBlank()) { "Medicine name is required" }
         val times = m.times.map { it.trim() }.filter { it.isNotEmpty() }
-        dao.upsertMedicine(MedicineEntity(m.id, m.name.trim(), m.dose.trim(), times.joinToString(","), m.stock, m.active, System.currentTimeMillis()))
+        val old = dao.medicinesNow().firstOrNull { it.id == m.id }
+        val now = System.currentTimeMillis()
+        val raised = (m.stock ?: -1) > (old?.stock ?: -1)
+        dao.upsertMedicine(
+            MedicineEntity(
+                m.id, m.name.trim(), m.dose.trim(), times.joinToString(","), m.stock, m.active, old?.createdAt ?: now,
+                Refill.lead(m.refillLeadDays ?: old?.refillLeadDays),
+                m.asNeeded ?: old?.asNeeded ?: false,
+                if (raised) Refill.STAGE_NONE else old?.refillStage ?: Refill.STAGE_NONE,
+                old?.lastRefillNotice ?: 0L,
+                if (m.stock != old?.stock) now else old?.stockAt ?: 0L,
+            )
+        )
         repo.enqueue(
             "upsert", "medicines",
             jo("id" to m.id, "name" to m.name.trim(), "dose" to m.dose.trim(), "times" to JsonArray(times.map { JsonPrimitive(it) }), "stock" to m.stock, "active" to m.active),
         )
         repo.audit("medicine_saved", jo("id" to m.id))
+    }
+
+    suspend fun setRefillNotice(id: String, stage: Int, at: Long) = dao.setRefillNotice(id, stage, at)
+
+    suspend fun confirmStock(id: String) = dao.setStockAt(id, System.currentTimeMillis())
+
+    private suspend fun consume(id: String) {
+        gate.withLock {
+            val m = dao.medicinesNow().firstOrNull { it.id == id } ?: return@withLock
+            val s = m.stock ?: return@withLock
+            dao.upsertMedicine(m.copy(stock = Refill.consume(s, Refill.pillsPerDose(m.dose))))
+        }
     }
 
     suspend fun deleteMedicine(id: String) {
@@ -92,8 +117,10 @@ class GuardianRepo(
         require(status in DOSE_STATUS) { "Invalid dose status $status" }
         val now = System.currentTimeMillis()
         val day = Instant.ofEpochMilli(scheduledAt).atZone(zone()).toLocalDate()
+        var wasTaken = false
         val due = dao.medicinesNow().filter { it.active }.sumOf { m -> maxOf(m.times.split(",").count { it.isNotBlank() }, 1) }
         edit(day) { s, d ->
+            wasTaken = d.any { it.medicineId == medicineId && it.scheduledAt == scheduledAt && it.status == "taken" }
             val l = d.filter { !(it.medicineId == medicineId && it.scheduledAt == scheduledAt) } + DoseLog("$medicineId@$scheduledAt", medicineId, scheduledAt, status, now)
             s.copy(
                 taken = l.count { it.status == "taken" },
@@ -102,6 +129,7 @@ class GuardianRepo(
             ) to l
         }
         repo.audit("dose_logged", jo("status" to status, "medicine_id" to medicineId))
+        if (status == "taken" && !wasTaken && medicineId != null) consume(medicineId)
     }
 
     fun doses(sinceMillis: Long): Flow<List<DoseLog>> =

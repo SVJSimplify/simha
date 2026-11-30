@@ -1,5 +1,6 @@
 package com.simha.app.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -85,6 +86,11 @@ data class MedicineEntity(
     val stock: Int?,
     val active: Boolean,
     val createdAt: Long,
+    @ColumnInfo(defaultValue = "2") val refillLeadDays: Int = 2,
+    @ColumnInfo(defaultValue = "0") val asNeeded: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val refillStage: Int = 0,
+    @ColumnInfo(defaultValue = "0") val lastRefillNotice: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val stockAt: Long = 0L,
 )
 
 @Entity(tableName = "daily_signal")
@@ -123,6 +129,12 @@ interface GuardianDao {
 
     @Query("SELECT * FROM medicines")
     suspend fun medicinesNow(): List<MedicineEntity>
+
+    @Query("UPDATE medicines SET refillStage = :stage, lastRefillNotice = :at WHERE id = :id")
+    suspend fun setRefillNotice(id: String, stage: Int, at: Long)
+
+    @Query("UPDATE medicines SET stockAt = :at WHERE id = :id")
+    suspend fun setStockAt(id: String, at: Long)
 
     @Query("SELECT * FROM daily_signal WHERE day = :day")
     suspend fun signal(day: String): DailySignalEntity?
@@ -201,6 +213,16 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `medicines` ADD COLUMN `refillLeadDays` INTEGER NOT NULL DEFAULT 2")
+        db.execSQL("ALTER TABLE `medicines` ADD COLUMN `asNeeded` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `medicines` ADD COLUMN `refillStage` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `medicines` ADD COLUMN `lastRefillNotice` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `medicines` ADD COLUMN `stockAt` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [
         ContactEntity::class, ProfileEntity::class, OutboxEntity::class,
@@ -208,7 +230,7 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         com.simha.app.care.GNode::class, com.simha.app.care.GEdge::class,
         com.simha.app.agenda.AgendaItem::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 abstract class SimhaDb : RoomDatabase() {

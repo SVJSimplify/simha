@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -95,7 +94,9 @@ import com.simha.app.R
 import com.simha.app.SimhaApp
 import com.simha.app.logic.Ago
 import com.simha.app.ui.theme.LocalSimha
+import com.simha.app.ui.theme.SimhaPill
 import com.simha.app.ui.theme.SimhaRadius
+import com.simha.app.ui.theme.SquircleShape
 import kotlinx.coroutines.launch
 
 data class Layout(val columns: Int, val pad: Dp, val target: Dp, val primaryH: Dp)
@@ -253,7 +254,7 @@ private fun ButtonCore(
         if (animMs() == 0) snap() else spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
         label = "morph",
     )
-    val shape = RoundedCornerShape(r)
+    val shape = SquircleShape(r)
     Row(
         modifier
             .fillMaxWidth()
@@ -287,7 +288,7 @@ fun PillButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
         Tone.Tonal -> ButtonCore(text, onClick, modifier, null, enabled, c.fill, c.onFill, null, vector)
         Tone.Gold -> ButtonCore(text, onClick, modifier, null, enabled, c.accent, c.onGold, null, vector)
         Tone.Outline -> ButtonCore(text, onClick, modifier, null, enabled, Color.Transparent, c.text, c.border, vector)
-        Tone.Danger -> ButtonCore(text, onClick, modifier, null, enabled, c.emergency, Color.White, null, vector)
+        Tone.Danger -> ButtonCore(text, onClick, modifier, null, enabled, c.emergency, c.onEmergency, null, vector)
     }
 }
 
@@ -308,7 +309,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
 @Composable
 fun EmergencyButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalSimha.current
-    ButtonCore(text, onClick, modifier, null, true, c.emergency, Color.White, null)
+    ButtonCore(text, onClick, modifier, null, true, c.emergency, c.onEmergency, null)
 }
 
 @Composable
@@ -342,8 +343,8 @@ fun BigButton(
     when (kind) {
         Kind.Primary -> PrimaryButton(text, onClick, modifier, icon, enabled)
         Kind.Secondary -> SecondaryButton(text, onClick, modifier, icon, enabled)
-        Kind.Emergency -> ButtonCore(text, onClick, modifier, icon, enabled, c.emergency, Color.White, null)
-        Kind.Success -> ButtonCore(text, onClick, modifier, icon, enabled, c.success, Color.White, null)
+        Kind.Emergency -> ButtonCore(text, onClick, modifier, icon, enabled, c.emergency, c.onEmergency, null)
+        Kind.Success -> ButtonCore(text, onClick, modifier, icon, enabled, c.success, c.onSuccess, null)
     }
 }
 
@@ -373,7 +374,7 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
     Surface(
         color = c.surface,
         contentColor = c.text,
-        shape = RoundedCornerShape(SimhaRadius),
+        shape = SquircleShape(SimhaRadius),
         border = BorderStroke(1.dp, c.border),
         modifier = modifier.fillMaxWidth().animateContentSize(),
     ) {
@@ -409,7 +410,7 @@ fun LabeledField(
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
             singleLine = singleLine,
             minLines = if (singleLine) 1 else 3,
-            shape = RoundedCornerShape(20.dp),
+            shape = SquircleShape(20.dp),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = c.text,
@@ -461,7 +462,7 @@ fun SimhaSwitch(on: Boolean) {
     val x by animateDpAsState(if (on) 28.dp else 4.dp, if (still) snap() else spring(dampingRatio = 0.75f, stiffness = 700f), label = "thumb")
     val track by androidx.compose.animation.animateColorAsState(if (on) c.primary else c.border, tween(if (still) 0 else 320), label = "track")
     val thumb by androidx.compose.animation.animateColorAsState(if (on) c.onPrimary else c.surface, tween(if (still) 0 else 320), label = "thumbC")
-    Box(Modifier.size(58.dp, 34.dp).clip(RoundedCornerShape(999.dp)).background(track)) {
+    Box(Modifier.size(58.dp, 34.dp).clip(SimhaPill).background(track)) {
         Box(Modifier.offset(x = x, y = 4.dp).size(26.dp).clip(CircleShape).background(thumb))
     }
 }
@@ -470,7 +471,7 @@ fun SimhaSwitch(on: Boolean) {
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val l = LocalLayout.current
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(999.dp)
+    val shape = SimhaPill
     val still = animMs() == 0
     val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 320), label = "chipBg")
     Row(
@@ -513,7 +514,7 @@ fun ChipGroup(items: List<String>, selected: Int, onSelect: (Int) -> Unit, perRo
 fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit, hint: String? = null) {
     val l = LocalLayout.current
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = SquircleShape(22.dp)
     val still = animMs() == 0
     val bg by androidx.compose.animation.animateColorAsState(if (selected) c.fill else c.surface, tween(if (still) 0 else 320), label = "optBg")
     val edge by androidx.compose.animation.animateColorAsState(if (selected) c.primary else c.border, tween(if (still) 0 else 320), label = "optEdge")
@@ -602,7 +603,7 @@ fun TabFrame(
 fun NavRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, hint: String? = null, icon: Int? = null, tint: Color = Color.Unspecified) {
     val l = LocalLayout.current
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(SimhaRadius)
+    val shape = SquircleShape(SimhaRadius)
     Row(
         modifier
             .fillMaxWidth()
@@ -616,7 +617,7 @@ fun NavRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, hin
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (icon != null) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(c.fill), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(SquircleShape(14.dp)).background(c.fill), contentAlignment = Alignment.Center) {
                 Icon(painterResource(icon), null, Modifier.size(24.dp), tint = if (tint == Color.Unspecified) c.onFill else tint)
             }
         }
@@ -643,6 +644,7 @@ fun roleLabel(role: String): String = stringResource(
         "family" -> R.string.role_family
         "neighbor" -> R.string.role_neighbor
         "doctor" -> R.string.role_doctor
+        "chemist" -> R.string.role_chemist
         else -> R.string.role_hospital
     }
 )

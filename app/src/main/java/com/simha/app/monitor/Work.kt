@@ -22,6 +22,7 @@ class ActivityWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val sl = (applicationContext as SimhaApp).sl
         sl.repo.flush()
         runCatching { sl.guardian.maintain() }
+        runCatching { com.simha.app.care.RefillWatch.run(applicationContext) }
         if (System.currentTimeMillis() - com.simha.app.care.CareStore.lastMaint(applicationContext) > 86_400_000L) {
             runCatching { sl.graph.maintain() }
             com.simha.app.care.CareStore.maintained(applicationContext)

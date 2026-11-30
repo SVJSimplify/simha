@@ -19,7 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.simha.app.ui.theme.SimhaPill
+import com.simha.app.ui.theme.SimhaShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
@@ -42,14 +43,13 @@ import androidx.compose.ui.unit.dp
 import com.simha.app.R
 import com.simha.app.phone.Journal
 import com.simha.app.ui.theme.LocalSimha
-import com.simha.app.ui.theme.SimhaRadius
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 @Composable
 fun IconTile(icon: ImageVector, bg: Color, fg: Color, size: Dp = 52.dp, radius: Dp = 18.dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(radius)).background(bg), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(SimhaShape(radius)).background(bg), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(size * 0.5f), tint = fg)
     }
 }
@@ -57,7 +57,7 @@ fun IconTile(icon: ImageVector, bg: Color, fg: Color, size: Dp = 52.dp, radius: 
 @Composable
 fun StatusChip(text: String, icon: ImageVector, bg: Color, fg: Color) {
     Row(
-        Modifier.clip(RoundedCornerShape(999.dp)).background(bg).padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.clip(SimhaPill).background(bg).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -69,7 +69,7 @@ fun StatusChip(text: String, icon: ImageVector, bg: Color, fg: Color) {
 @Composable
 fun HeroCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(SimhaRadius)
+    val shape = SimhaShape()
     Column(
         modifier
             .fillMaxWidth()
@@ -86,7 +86,7 @@ fun HeroCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, conte
 @Composable
 fun Group(content: @Composable ColumnScope.() -> Unit) {
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(SimhaRadius)
+    val shape = SimhaShape()
     Column(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.border, shape), content = content)
 }
 
@@ -139,7 +139,7 @@ fun UndoHost(modifier: Modifier = Modifier) {
         exit = if (still) fadeOut() else slideOutVertically { it * 2 } + fadeOut(),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp).clip(RoundedCornerShape(18.dp)).background(c.snack).padding(start = 16.dp, end = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp).clip(SimhaShape(18.dp)).background(c.snack).padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(m?.text.orEmpty(), style = MaterialTheme.typography.bodyLarge, color = c.onSnack, modifier = Modifier.weight(1f).padding(vertical = 14.dp))

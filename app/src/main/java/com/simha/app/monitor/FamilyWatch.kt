@@ -14,12 +14,14 @@ import com.simha.app.R
 import com.simha.app.SimhaApp
 import com.simha.app.data.simhaStore
 import com.simha.app.forLang
+import com.simha.app.ui.FamilyRefill
 import kotlinx.coroutines.flow.first
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
 object FamilyWatch {
     private val LAST = stringPreferencesKey("family_watch_last")
+    private val LAST_REFILL = stringPreferencesKey("family_watch_refill")
 
     fun state(alert: String, alertAt: String?, lastOk: String?, now: Long): String {
         if (alert.isNotBlank()) return "help:" + (alertAt ?: "")
@@ -46,12 +48,25 @@ object FamilyWatch {
         val st = sl.family.status(id).getOrNull() ?: return
         val now = System.currentTimeMillis()
         val cur = state(st.alert, st.alertAt, st.lastCheckinOk, now)
-        val prev = ctx.simhaStore.data.first()[LAST]
+        val store = ctx.simhaStore.data.first()
+        val prev = store[LAST]
+        val refill = st.refill.trim()
+        val prevRefill = store[LAST_REFILL].orEmpty()
+        val lc = ctx.forLang(s.lang)
+        val name = st.name.ifBlank { s.personName }.ifBlank { lc.getString(R.string.fh_loved_one) }
+        if (refill != prevRefill) {
+            ctx.simhaStore.edit { it[LAST_REFILL] = refill }
+            if (refill.isNotBlank()) {
+                val done = FamilyRefill.names(refill, "done")
+                val soon = FamilyRefill.names(refill, "soon")
+                val text = if (done.isNotEmpty()) lc.getString(R.string.rf_fam_done, done.joinToString(", "))
+                else lc.getString(R.string.rf_fam_soon, soon.joinToString(", "))
+                if (done.isNotEmpty() || soon.isNotEmpty()) Notifier.family(lc, name, text, 78)
+            }
+        }
         if (cur == prev) return
         ctx.simhaStore.edit { it[LAST] = cur }
         if (cur == "ok") return
-        val lc = ctx.forLang(s.lang)
-        val name = st.name.ifBlank { s.personName }.ifBlank { lc.getString(R.string.fh_loved_one) }
         val text = lc.getString(if (cur.startsWith("help")) R.string.fw_help else R.string.fw_stale, name)
         Notifier.family(lc, name, text)
     }

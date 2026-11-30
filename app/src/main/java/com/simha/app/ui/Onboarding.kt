@@ -58,7 +58,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.simha.app.ui.theme.SimhaPill
+import com.simha.app.ui.theme.SimhaShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,14 +91,13 @@ import com.simha.app.data.simhaStore
 import com.simha.app.ui.meds.MedicineForm
 import com.simha.app.ui.meds.showTime
 import com.simha.app.ui.theme.LocalSimha
-import com.simha.app.ui.theme.SimhaRadius
 import com.simha.app.logic.Answer
 import com.simha.app.logic.Reply
 import com.simha.app.voice.VoiceIssue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-const val OB_STEPS = 9
+const val OB_STEPS = 10
 
 private val Emph = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
@@ -243,13 +243,14 @@ fun OnboardingScreen(vm: MainViewModel, s: Snap, onDone: () -> Unit) {
             3 -> StepClinic(vm, helper, { go(2) }) { go(4) }
             4 -> StepHealth(vm, helper, { go(3) }) { go(5) }
             5 -> StepMeds(vm, helper, { go(4) }) { go(6) }
-            6 -> StepApprovals(vm, helper, answers, { k, v ->
+            6 -> StepChemist(vm, { go(5) }) { go(7) }
+            7 -> StepApprovals(vm, helper, answers, { k, v ->
                 val m = answers + (k to v)
                 answers = m
                 scope.launch { vm.sl.prefs.edit { this[OBK.ANSWERED] = m.entries.joinToString(",") { e -> e.key + ":" + (if (e.value) "1" else "0") } } }
-            }, { go(5) }) { go(7) }
-            7 -> StepPerms(vm, helper, (answers["call_family"] == true || answers["call_hospital"] == true), { go(6) }) { go(8) }
-            else -> StepPractice(vm, s, { go(7) }, onDone)
+            }, { go(6) }) { go(8) }
+            8 -> StepPerms(vm, helper, (answers["call_family"] == true || answers["call_hospital"] == true), { go(7) }) { go(9) }
+            else -> StepPractice(vm, s, { go(8) }, onDone)
         }
     }
 }
@@ -264,7 +265,7 @@ private fun Progress(step: Int) {
 private fun ChoiceCard(title: String, desc: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     val l = LocalLayout.current
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = SimhaShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
@@ -545,6 +546,92 @@ private fun StepMeds(vm: MainViewModel, h: Boolean, back: () -> Unit, next: () -
     }
 }
 
+@Composable
+private fun StepChemist(vm: MainViewModel, back: () -> Unit, next: () -> Unit) {
+    val title = stringResource(R.string.ob_chem_title)
+    val body = stringResource(R.string.ob_chem_body)
+    val all by vm.contacts.collectAsState()
+    val chem = all.firstOrNull { it.role == "chemist" }
+    var form by rememberSaveable { mutableStateOf(false) }
+    var added by rememberSaveable { mutableStateOf(false) }
+    var label by rememberSaveable { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf("") }
+    var tried by rememberSaveable { mutableStateOf(false) }
+    val save: (String, String) -> Unit = { n, ph ->
+        vm.addContact(n.trim(), ph, "chemist")
+        form = false
+        added = true
+        label = ""
+        phone = ""
+        tried = false
+    }
+    val pick = rememberPicker { n, p ->
+        val ph0 = indianPhone(p)
+        if (n.isNotBlank() && ph0 != null) {
+            save(n, ph0)
+        } else {
+            label = n
+            phone = p
+            form = true
+            tried = false
+        }
+    }
+    ScreenFrame(title, "$title. $body", back) {
+        Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(6) } }
+        Up(1) { Body(body) }
+        if (chem != null) {
+            Up(2) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (added) Completion(stringResource(R.string.ob_chem_saved), Moment.Small)
+                    Card {
+                        Body(chem.name)
+                        Caption(chem.phone)
+                        SecondaryButton(stringResource(R.string.remove), {
+                            vm.removeContact(chem.id)
+                            added = false
+                        })
+                    }
+                }
+            }
+            Up(3) { PrimaryButton(stringResource(R.string.next), next) }
+        } else if (!form) {
+            Up(2) { SecondaryButton(stringResource(R.string.ob_chem_add), { form = true }) }
+            Up(3) { SecondaryButton(stringResource(R.string.skip), next) }
+        } else {
+            val ph = indianPhone(phone)
+            Up(2) {
+                Card {
+                    LabeledField(
+                        stringResource(R.string.ob_chem_label),
+                        label,
+                        { label = it },
+                        required = true,
+                        error = if (tried && label.isBlank()) stringResource(R.string.o_err_label) else null,
+                    )
+                    LabeledField(
+                        stringResource(R.string.o_phone),
+                        phone,
+                        { phone = it },
+                        required = true,
+                        error = if (tried && ph == null) stringResource(R.string.o_err_phone) else null,
+                        keyboard = KeyboardType.Phone,
+                    )
+                    PrimaryButton(stringResource(R.string.o_add), {
+                        if (label.isBlank() || ph == null) tried = true else save(label, ph)
+                    })
+                    SecondaryButton(stringResource(R.string.ob2_pick), pick)
+                    TextLink(stringResource(R.string.o_cancel)) {
+                        form = false
+                        label = ""
+                        phone = ""
+                        tried = false
+                    }
+                }
+            }
+        }
+    }
+}
+
 private class PRow(
     val key: String,
     val icon: Int,
@@ -654,7 +741,7 @@ private fun StepPerms(vm: MainViewModel, h: Boolean, callsOk: Boolean, back: () 
         }
     }
     ScreenFrame(title, "$title. $sub", back) {
-        Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(7) } }
+        Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(8) } }
         Up(1) { Body(sub) }
         Up(2) {
             AnimatedContent(allOk, transitionSpec = { (fadeIn(tween(360)) + scaleIn(tween(360), 0.96f)) togetherWith fadeOut(tween(200)) }, label = "allok") { ok ->
@@ -670,8 +757,8 @@ private fun StepPerms(vm: MainViewModel, h: Boolean, callsOk: Boolean, back: () 
                         Text(stringResource(R.string.hub_all), style = MaterialTheme.typography.titleMedium)
                         Caption(stringResource(R.string.hub_confirm_body))
                         val pf by animateFloatAsState(if (rows.isEmpty()) 0f else done.toFloat() / rows.size, tween(500, easing = Emph), label = "permP")
-                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(LocalSimha.current.surface2)) {
-                            Box(Modifier.fillMaxHeight().fillMaxWidth(pf).clip(RoundedCornerShape(999.dp)).background(LocalSimha.current.accent))
+                        Box(Modifier.fillMaxWidth().height(6.dp).clip(SimhaPill).background(LocalSimha.current.surface2)) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(pf).clip(SimhaPill).background(LocalSimha.current.accent))
                         }
                         Caption(stringResource(R.string.r4d_perm_progress, done, rows.size))
                         PillButton(stringResource(R.string.hub_all), allowAll, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Fingerprint, Tone.Gold)
@@ -719,7 +806,7 @@ private fun PermRow(r: PRow, ok: Boolean, onClick: () -> Unit) {
     val l = LocalLayout.current
     val c = LocalSimha.current
     Surface(
-        shape = RoundedCornerShape(SimhaRadius),
+        shape = SimhaShape(),
         color = c.surface,
         border = BorderStroke(1.dp, c.border),
         modifier = Modifier
@@ -763,7 +850,7 @@ private fun StepApprovals(
     val a = answers[kind]
     val q = stringResource(questions[idx])
     ScreenFrame(stringResource(R.string.ob6_title), q, { if (idx > 0) vm.obApproval = idx - 1 else back() }) {
-        Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(6) } }
+        Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(7) } }
         Up(1) { Body(q) }
         val yes: () -> Unit = {
             onAnswer(kind, true)
@@ -817,7 +904,7 @@ private fun StepPractice(vm: MainViewModel, s: Snap, back: () -> Unit, onDone: (
         }
     }
     ScreenFrame(title, greet, back) {
-        Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(8) } }
+        Up(0) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Progress(9) } }
         Up(1) { Card { Body(stringResource(R.string.ci_q)) } }
         if (issue == VoiceIssue.Unavailable) Body(stringResource(R.string.voice_unavailable))
         if (issue == VoiceIssue.LangMissing) Body(stringResource(R.string.voice_lang_missing))
@@ -833,17 +920,16 @@ private fun StepPractice(vm: MainViewModel, s: Snap, back: () -> Unit, onDone: (
                         done = true
                     })
                 } else {
-                    HeroCard {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            TickMark(true, LocalSimha.current.success, size = 40.dp)
-                            Text(stringResource(R.string.practice_done), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    CompletionThen(true, stringResource(R.string.ob_done_line, vm.obName.ifBlank { s.name }), if (helpNote) Moment.None else Moment.Medium) {
+                        HeroCard {
+                            Caption(stringResource(R.string.practice_done))
+                            if (helpNote) Caption(stringResource(R.string.practice_help_note))
                         }
-                        if (helpNote) Caption(stringResource(R.string.practice_help_note))
+                        PrimaryButton(stringResource(R.string.finish), {
+                            vm.finishOnboarding()
+                            onDone()
+                        })
                     }
-                    PrimaryButton(stringResource(R.string.finish), {
-                        vm.finishOnboarding()
-                        onDone()
-                    })
                 }
             }
         }

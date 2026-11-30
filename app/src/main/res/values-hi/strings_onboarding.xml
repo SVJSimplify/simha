@@ -7,7 +7,7 @@
     <string name="o_who_other_d">मैं उनके लिए सिम्हा सेट कर रहा हूँ।</string>
     <string name="o_who_invite">मेरे पास आमंत्रण कोड है</string>
     <string name="o_name_title_self">आपका नाम क्या है?</string>
-    <string name="o_name_title_other">सिम्हा किसे बुलाए?</string>
+    <string name="o_name_title_other">उनका नाम क्या है?</string>
     <string name="o_name_label_self">आपका नाम</string>
     <string name="o_name_label_other">उनका नाम</string>
     <string name="o_err_name">कृपया नाम लिखें।</string>

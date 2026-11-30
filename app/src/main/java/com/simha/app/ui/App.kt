@@ -92,6 +92,7 @@ import com.simha.app.ui.meds.MedicalIdScreen
 import com.simha.app.ui.meds.MedicinesScreen
 import com.simha.app.ui.talk.TalkScreen
 import com.simha.app.ui.theme.LocalSimha
+import com.simha.app.ui.theme.SimhaPill
 import com.simha.app.ui.theme.SimhaRadius
 import com.simha.app.ui.theme.SimhaTheme
 
@@ -151,7 +152,7 @@ private fun BottomBar(route: String?, onSelect: (String) -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.border).align(Alignment.TopCenter))
-        Row(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+        Row(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
             items.forEach { (r, ic, label) ->
                 val on = route == r
                 val pill by animateColorAsState(if (on) c.fill else Color.Transparent, if (still) snap() else spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium), label = "pill")
@@ -160,16 +161,16 @@ private fun BottomBar(route: String?, onSelect: (String) -> Unit) {
                 Column(
                     Modifier
                         .weight(1f)
-                        .heightIn(min = 72.dp)
+                        .heightIn(min = maxOf(72.dp, LocalLayout.current.primaryH))
                         .pressClick({ onSelect(r) }, role = Role.Tab)
                         .semantics { selected = on },
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
-                    Box(Modifier.width(pw).height(36.dp).clip(RoundedCornerShape(999.dp)).background(pill), contentAlignment = Alignment.Center) {
+                    Box(Modifier.width(pw).height(36.dp).clip(SimhaPill).background(pill), contentAlignment = Alignment.Center) {
                         Icon(if (on) ic.first else ic.second, null, Modifier.size(28.dp), tint = tint)
                     }
-                    Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = if (on) c.text else c.text2, textAlign = TextAlign.Center, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+                    Text(stringResource(label), style = MaterialTheme.typography.bodySmall, maxLines = 2, modifier = Modifier.padding(horizontal = 2.dp), color = if (on) c.text else c.text2, textAlign = TextAlign.Center, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
         }

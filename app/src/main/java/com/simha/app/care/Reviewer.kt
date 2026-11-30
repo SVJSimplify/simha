@@ -62,7 +62,7 @@ object ReviewParse {
 
 object Reviewer {
     private fun prompt(lang: String) = """
-You review one conversation between Simha, a caring voice companion, and the elderly person it looks after.
+You review one conversation between Simha, a caring personal health assistant, and the person it looks after.
 Return only JSON, no other text, with this shape:
 {"nodes":[{"type":"person|condition|allergy|medicine|routine|place|event|fact","label":"short"}],
  "links":[{"a":{"type":"...","label":"..."},"rel":"daughter_of|lives_in|takes|treats|causes|worse_when|likes|visits|has","b":{"type":"...","label":"..."}}],

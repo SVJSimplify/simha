@@ -7,7 +7,7 @@
     <string name="o_who_other_d">I am setting up Simha for them</string>
     <string name="o_who_invite">I have an invite code</string>
     <string name="o_name_title_self">What is your name?</string>
-    <string name="o_name_title_other">Who should Simha call?</string>
+    <string name="o_name_title_other">What is their name?</string>
     <string name="o_name_label_self">Your name</string>
     <string name="o_name_label_other">Their name</string>
     <string name="o_err_name">Please enter a name</string>

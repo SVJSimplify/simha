@@ -7,7 +7,7 @@
     <string name="o_who_other_d">நான் அவருக்காக சிம்ஹாவை அமைக்கிறேன்</string>
     <string name="o_who_invite">என்னிடம் அழைப்புக் குறியீடு உள்ளது</string>
     <string name="o_name_title_self">உங்கள் பெயர் என்ன?</string>
-    <string name="o_name_title_other">சிம்ஹா யாரை அழைக்க வேண்டும்?</string>
+    <string name="o_name_title_other">அவர் பெயர் என்ன?</string>
     <string name="o_name_label_self">உங்கள் பெயர்</string>
     <string name="o_name_label_other">அவரது பெயர்</string>
     <string name="o_err_name">தயவுசெய்து பெயரை எழுதுங்கள்</string>

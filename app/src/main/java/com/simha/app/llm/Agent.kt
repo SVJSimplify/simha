@@ -29,18 +29,26 @@ object Agent {
         tools: List<String>? = null,
         codeReply: () -> String? = { null },
         codeAsks: () -> Boolean = { false },
+        replyPrefix: String? = null,
     ): String {
         val active = tools?.toMutableSet()
         var spokeAny = false
+        var prefixUsed = false
+        var prefixStep = false
         val say: (String) -> Unit = { s ->
             val c = Speakable.clean(s)
             if (c.length >= 2) {
                 spokeAny = true
-                onSentence(c)
+                if (replyPrefix != null && !prefixUsed) {
+                    prefixUsed = true
+                    prefixStep = true
+                    onSentence(replyPrefix + " " + c)
+                } else onSentence(c)
             }
         }
         for (step in 0..MAX_STEPS) {
             val last = step == MAX_STEPS
+            prefixStep = false
             val sb = StringBuilder()
             var used = 0
             var buf = ""
@@ -67,7 +75,7 @@ object Agent {
                 if (t.isBlank() && last) throw LlmException("No answer")
                 if (text.isBlank() && t.isNotBlank()) say(t)
                 history += Msg.assistant(t)
-                return t
+                return if (prefixStep && replyPrefix != null) replyPrefix + " " + t else t
             }
             history += Msg.assistantCalls(text.ifBlank { null }, calls)
             onToolStart()
@@ -83,7 +91,7 @@ object Agent {
                 if (t != null) {
                     if (codeAsks() || !spokeAny) say(t)
                     history += Msg.assistant(t)
-                    return t
+                    return if (prefixStep && replyPrefix != null) replyPrefix + " " + t else t
                 }
             }
         }

@@ -695,7 +695,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun respond(lang: String, lc: android.content.Context): Boolean {
         mode = TalkMode.Thinking
-        val cfg = sl.llmStore.config()
+        val cfg = com.simha.app.llm.Grounding.configFor(sl.llmStore.config(), lastUser)
         val snap = sl.prefs.snap()
         val system: suspend () -> String = { Guardian.systemPrompt(guardianContext(sl.prefs.snap(), lang)) }
         val api = object : ChatApi {
@@ -727,6 +727,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
                 tools = toolSet,
                 codeReply = { care.reply() },
                 codeAsks = { care.asked },
+                replyPrefix = com.simha.app.llm.Grounding.prefixFor(cfg, lastUser, lc.getString(R.string.wiki_prefix)),
             )
             if (care.urgent) events.emit(TalkEvent.OpenEmergency)
             if (reply.isNotBlank()) lines += ChatLine(false, reply)
@@ -909,13 +910,10 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             if (!Actions.has(app, android.Manifest.permission.CAMERA)) return "Camera permission is not allowed."
             val bmp = requestPhoto() ?: return "No photo was taken."
             val cfg = sl.llmStore.config()
-            val msgs = JsonArray(
-                listOf(
-                    Msg.system("Describe the photo briefly and plainly for an elderly person. Do not diagnose."),
-                    Msg.userWithImage(question, encode(bmp)),
-                )
-            )
-            return sl.llm.complete(cfg, msgs, null).content ?: "The model gave no description."
+            return when (val r = com.simha.app.llm.Helper(sl.llm).readPhoto(cfg, question, encode(bmp))) {
+                is com.simha.app.llm.PhotoResult.Ok -> r.text
+                com.simha.app.llm.PhotoResult.Failed -> lc.getString(R.string.ai_photo_fail)
+            }
         }
 
         override suspend fun setReminder(text: String, minutes: Int): String {

@@ -9,6 +9,8 @@ import android.provider.Settings
 import com.simha.app.BuildConfig
 import com.simha.app.LocaleCtx
 import com.simha.app.R
+import com.simha.app.data.K
+import com.simha.app.data.simhaStore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
@@ -23,6 +25,7 @@ import io.ktor.http.isSuccess
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -39,9 +42,9 @@ data class UpdateInfo(val versionCode: Int, val versionName: String, val apkUrl:
 class UpdateException(message: String) : Exception(message)
 
 object Updater {
-    const val RELEASES_URL = "https://api.github.com/repos/SVJSimplify/simha/releases?per_page=5"
+    const val RELEASES_URL = "https://api.github.com/repos/SVJSimplify/simha/releases?per_page=30"
     const val ACTION_RESULT = "com.simha.app.update.INSTALL_RESULT"
-    private val TAG = Regex("^build-(\\d+)$")
+    private val TAG = Regex("^(build|beta)-(\\d+)$")
 
     private val http by lazy {
         HttpClient(OkHttp) {
@@ -56,6 +59,7 @@ object Updater {
     suspend fun check(base: Context): Result<UpdateInfo?> = withContext(Dispatchers.IO) {
         val ctx = LocaleCtx.wrapped(base)
         try {
+            val beta = runCatching { base.applicationContext.simhaStore.data.first()[K.BETA] ?: false }.getOrDefault(false)
             val resp = http.get(RELEASES_URL) {
                 header("Accept", "application/vnd.github+json")
                 header("X-GitHub-Api-Version", "2022-11-28")
@@ -71,7 +75,7 @@ object Updater {
             if (!st.isSuccess()) throw UpdateException(ctx.getString(R.string.upd_err_http, st.value))
             val arr = Json.parseToJsonElement(resp.bodyAsText()) as? JsonArray
                 ?: throw UpdateException(ctx.getString(R.string.upd_err_parse))
-            Result.success(pick(arr))
+            Result.success(pick(arr, allowBeta = beta))
         } catch (e: UpdateException) {
             Result.failure(e)
         } catch (e: CancellationException) {
@@ -83,12 +87,14 @@ object Updater {
         }
     }
 
-    internal fun pick(arr: JsonArray, current: Int = BuildConfig.VERSION_CODE): UpdateInfo? {
+    internal fun pick(arr: JsonArray, current: Int = BuildConfig.VERSION_CODE, allowBeta: Boolean = false): UpdateInfo? {
         var best: UpdateInfo? = null
         for (el in arr) {
             val o = el as? JsonObject ?: continue
             val tag = o["tag_name"]?.jsonPrimitive?.contentOrNull ?: continue
-            val n = TAG.matchEntire(tag)?.groupValues?.get(1)?.toIntOrNull() ?: continue
+            val m = TAG.matchEntire(tag) ?: continue
+            if (m.groupValues[1] == "beta" && !allowBeta) continue
+            val n = m.groupValues[2].toIntOrNull() ?: continue
             val asset = o["assets"]?.jsonArray?.map { it.jsonObject }
                 ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk", true) == true }
                 ?: continue

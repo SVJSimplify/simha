@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.simha.app.ui.theme.SimhaShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +45,6 @@ import com.simha.app.ui.SectionTitle
 import com.simha.app.ui.SwitchRow
 import com.simha.app.ui.TextLink
 import com.simha.app.ui.theme.LocalSimha
-import com.simha.app.ui.theme.SimhaRadius
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.ZoneId
@@ -78,7 +77,7 @@ fun TimeDialog(initial: String, onPick: (String) -> Unit, onDismiss: () -> Unit)
 @Composable
 private fun TimeTag(text: String) {
     val c = LocalSimha.current
-    val shape = RoundedCornerShape(SimhaRadius)
+    val shape = SimhaShape()
     Text(
         showTime(text),
         style = MaterialTheme.typography.bodyLarge,
