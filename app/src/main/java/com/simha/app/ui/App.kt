@@ -67,6 +67,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
+import android.app.Activity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -111,8 +115,18 @@ fun SimhaRoot(vm: MainViewModel, wsc: WindowWidthSizeClass) {
             it.setLayoutDirection(l)
         }
     }
+    val dark = s.night || isSystemInDarkTheme()
+    val view = LocalView.current
+    SideEffect {
+        (view.context as? Activity)?.window?.let { w ->
+            WindowCompat.getInsetsController(w, view).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
     CompositionLocalProvider(LocalContext provides lctx, LocalConfiguration provides lcfg) {
-        SimhaTheme(dark = s.night || isSystemInDarkTheme(), lang = s.lang, hue = s.hue) {
+        SimhaTheme(dark = dark, lang = s.lang, hue = s.hue) {
             ProvideLayout(wsc, s.lang) {
                 AppNav(vm, s)
             }

@@ -31,15 +31,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/MainViewModel.kt": {
-    "mtime": 1795929769.6680236,
-    "seen": 1795930677.8982253,
-    "ast_hash": "962d646dd9098263441ae8802e64a83d",
+    "mtime": 1795937355.234457,
+    "seen": 1796050192.0137727,
+    "ast_hash": "537a3dfb612c4d6b3ab752f1e7cdc4a8",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/SimhaApp.kt": {
-    "mtime": 1795874654.5993462,
-    "seen": 1795930677.8982282,
-    "ast_hash": "38e2f3d7e9d297a7f3ac22adca5aaea0",
+    "mtime": 1795937367.3033328,
+    "seen": 1796050192.0137796,
+    "ast_hash": "8d0490ecca6e72e42f269a1fa5cd1ef6",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/data/Db.kt": {
@@ -91,9 +91,9 @@
     "semantic_hash": "3cad05ae5cda31bafa7b2c375647615e"
   },
   "app/src/main/java/com/simha/app/llm/SimhaTools.kt": {
-    "mtime": 1795873414.0960007,
-    "seen": 1795930677.8983078,
-    "ast_hash": "e1a37569d199e7edcd1e1cc21cadf2c5",
+    "mtime": 1795934253.049496,
+    "seen": 1796050192.0139754,
+    "ast_hash": "e29edbab7322d97ba62dc65048740ba1",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/logic/Plans.kt": {
@@ -121,9 +121,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/monitor/Notifier.kt": {
-    "mtime": 1795490206.2733212,
-    "seen": 1795490654.5871842,
-    "ast_hash": "729debda7e54f8aa46e1d6bd8fd61296",
+    "mtime": 1795937338.1727784,
+    "seen": 1796050192.0140693,
+    "ast_hash": "2aeed8f819b2e888b89ae24717c107d2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/monitor/UsageReader.kt": {
@@ -139,9 +139,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/App.kt": {
-    "mtime": 1795930334.5845718,
-    "seen": 1795930677.8983543,
-    "ast_hash": "765fab6cdf3ad367f969de2335f247ac",
+    "mtime": 1796050150.2166061,
+    "seen": 1796050192.0141075,
+    "ast_hash": "79de8d275282cbfa904e56a388ea373b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Caregiver.kt": {
@@ -157,15 +157,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Home.kt": {
-    "mtime": 1795930655.575817,
-    "seen": 1795930677.8983636,
-    "ast_hash": "b9a24d735b7741dd569ce2e66e04b836",
+    "mtime": 1796050164.0192132,
+    "seen": 1796050192.0141423,
+    "ast_hash": "0d373f9b25ee5aa9483dee2707d65589",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Onboarding.kt": {
-    "mtime": 1795930233.798452,
-    "seen": 1795930677.8983736,
-    "ast_hash": "405629423502a9b43f45055ea24747e2",
+    "mtime": 1795936210.2938952,
+    "seen": 1796050192.014165,
+    "ast_hash": "094dc609a8c33c698f7d4b727845b91a",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Screens.kt": {
@@ -175,21 +175,21 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Settings.kt": {
-    "mtime": 1795930655.5768173,
-    "seen": 1795930677.898383,
-    "ast_hash": "dbeb585652d1c5a797697135429d8977",
+    "mtime": 1795936210.2725003,
+    "seen": 1796050192.0141892,
+    "ast_hash": "d5fc9496c479e5aeade7e1f4705c56e5",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/talk/TalkScreen.kt": {
-    "mtime": 1795930304.731653,
-    "seen": 1795930677.898413,
-    "ast_hash": "8b0348842709c1e584f0b5ca1925c513",
+    "mtime": 1795934513.261966,
+    "seen": 1796050192.0142634,
+    "ast_hash": "0be4fc86117892874a7e943e35c6653f",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/talk/TalkViewModel.kt": {
-    "mtime": 1795930495.4700513,
-    "seen": 1795930677.8984153,
-    "ast_hash": "499047489f7cf6b700cafc2c8a9a96a2",
+    "mtime": 1795935801.1849017,
+    "seen": 1796050192.0142689,
+    "ast_hash": "d3cd92a1295f48b95ffea047844e145d",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/theme/Color.kt": {
@@ -205,9 +205,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/voice/Voice.kt": {
-    "mtime": 1795930427.4091668,
-    "seen": 1795930677.8984482,
-    "ast_hash": "6ee76635a04df6482d5996c6ef59f0fb",
+    "mtime": 1795934314.2297764,
+    "seen": 1796050192.0143507,
+    "ast_hash": "d4ce5e302339619067962cb73757eeb7",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/voice/VoiceAgent.kt": {
@@ -217,9 +217,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/LlmToolsTest.kt": {
-    "mtime": 1795874079.6009283,
-    "seen": 1795930677.8984878,
-    "ast_hash": "dfb0029ebb47a41df9ad4cbfcb10ec36",
+    "mtime": 1795934715.6256294,
+    "seen": 1796050192.014446,
+    "ast_hash": "7655134d600121d93fd653e70e2d0120",
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/PlansTest.kt": {
@@ -247,9 +247,9 @@
     "semantic_hash": "051601df224270c9e3d98c9b3530db93"
   },
   "app/src/main/java/com/simha/app/llm/HealthMemory.kt": {
-    "mtime": 1795439451.38327,
-    "seen": 1795440046.6268992,
-    "ast_hash": "abedfa8e47d95412bba03892f547237f",
+    "mtime": 1795934356.8614857,
+    "seen": 1796050192.0139513,
+    "ast_hash": "220685820224e00b6ca1994b6127b8a6",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/talk/AiSettings.kt": {
@@ -367,9 +367,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/llm/Guardian.kt": {
-    "mtime": 1795930436.8140354,
-    "seen": 1795930677.8982947,
-    "ast_hash": "89296f897b8cc827819192c40c2519a0",
+    "mtime": 1795934282.003069,
+    "seen": 1796050192.0139456,
+    "ast_hash": "8c8a6953d5d11922a66c8da2eb734911",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/llm/Scam.kt": {
@@ -547,9 +547,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/talk/ConversationPanel.kt": {
-    "mtime": 1795930304.7306552,
-    "seen": 1795930677.8984108,
-    "ast_hash": "266957aa04b8463596d927d530b7f439",
+    "mtime": 1795935865.0750244,
+    "seen": 1796050192.0142581,
+    "ast_hash": "52ec50b9b58607857bbd93d9c6ccd289",
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/GuardianTest.kt": {
@@ -643,15 +643,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/care/ToolIndex.kt": {
-    "mtime": 1795873541.9081929,
-    "seen": 1795930677.8982542,
-    "ast_hash": "a93e430812fb7e1dd843df0056c9ede7",
+    "mtime": 1795934253.051496,
+    "seen": 1796050192.013838,
+    "ast_hash": "40c90858ff9a933112187ab1cecf1f7f",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Knows.kt": {
-    "mtime": 1795623954.7698417,
-    "seen": 1795624095.1243365,
-    "ast_hash": "988615aca83a28d274369c8996e261bf",
+    "mtime": 1795934433.7382894,
+    "seen": 1796050192.014154,
+    "ast_hash": "5d14a5ff2069c912a970d4a2ca78e937",
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/CareTest.kt": {
@@ -721,9 +721,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Motion.kt": {
-    "mtime": 1795930594.2631078,
-    "seen": 1795930677.8983707,
-    "ast_hash": "acc62ed4ca973ee4fb8f9de41ee66dba",
+    "mtime": 1795930908.944768,
+    "seen": 1796050192.0141594,
+    "ast_hash": "72c67d8fe42cbd56f7c9af6c6753fd06",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/PermissionsHub.kt": {
@@ -739,9 +739,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Welcome.kt": {
-    "mtime": 1795930064.210131,
-    "seen": 1795930677.8983848,
-    "ast_hash": "308acd60437bb9cc76de0519af595b75",
+    "mtime": 1796050171.3836336,
+    "seen": 1796050192.0141947,
+    "ast_hash": "64b323ffb85b15202b310c104017a6d2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/theme/Palettes.kt": {
@@ -781,15 +781,75 @@
     "semantic_hash": ""
   },
   ".claude/skills/ui-video-lessons/SKILL.md": {
-    "mtime": 1795882039.8231053,
-    "seen": 1795930677.898527,
-    "ast_hash": "4af423302d121e0f83912b3e54f22fd6",
+    "mtime": 1795932520.9822228,
+    "seen": 1796050192.0145636,
+    "ast_hash": "794b24a2523feea25e695150ee39e8bf",
     "semantic_hash": ""
   },
   ".claude/software-looper/specs/round6-alexa-core.md": {
     "mtime": 1795873802.8581276,
     "seen": 1795930677.8985322,
     "ast_hash": "572efa0dafab2a4853d1dbd652e25bf2",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/simha/app/data/FamilyLink.kt": {
+    "mtime": 1795937338.192973,
+    "seen": 1796050192.01385,
+    "ast_hash": "94df3287715fe2e0d0b9b8fb50af934e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/simha/app/intent/Offers.kt": {
+    "mtime": 1795935732.8272793,
+    "seen": 1796050192.0139015,
+    "ast_hash": "4fcf5cde3b52e81e8fcba7f33ac8260e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/simha/app/monitor/FamilyWatch.kt": {
+    "mtime": 1795937308.203905,
+    "seen": 1796050192.0140567,
+    "ast_hash": "0b2ad1d515ae788920b06c528c981eb1",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/simha/app/ui/Countdown.kt": {
+    "mtime": 1795935847.4354088,
+    "seen": 1796050192.0141253,
+    "ast_hash": "55b1740b94ddbda41064c0dd45f91a1a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/simha/app/ui/Family.kt": {
+    "mtime": 1795937367.5621386,
+    "seen": 1796050192.0141306,
+    "ast_hash": "b4d8b9ff61aaba2c052a3b1f65916e8f",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/simha/app/OffersTest.kt": {
+    "mtime": 1795936342.871111,
+    "seen": 1796050192.014458,
+    "ast_hash": "dfe72838b37bfd51999567c297b805e7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/premium-feel/SKILL.md": {
+    "mtime": 1795937653.0305462,
+    "seen": 1796050192.014547,
+    "ast_hash": "9d8bb8523d7cc1962e3978df56255970",
+    "semantic_hash": ""
+  },
+  ".claude/skills/senior-dark-patterns/SKILL.md": {
+    "mtime": 1795937726.1025057,
+    "seen": 1796050192.0145526,
+    "ast_hash": "d17ca9ba3c5a77a6abb8a02685f58a3a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-psychology/SKILL.md": {
+    "mtime": 1795966870.503356,
+    "seen": 1796050192.0145583,
+    "ast_hash": "3b4087ea92af534a2f53fe8649516fde",
+    "semantic_hash": ""
+  },
+  "docs/plan-round6-refill-and-assistant.md": {
+    "mtime": 1796049887.947361,
+    "seen": 1796050192.0146265,
+    "ast_hash": "a24d13cdc4bbb9916a90d51fc6ff16ee",
     "semantic_hash": ""
   }
 }

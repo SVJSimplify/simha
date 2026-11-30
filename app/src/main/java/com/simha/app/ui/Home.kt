@@ -94,8 +94,6 @@ fun RoleScreen(onSelf: () -> Unit, onCaregiver: () -> Unit) {
     }
 }
 
-private val Gold = Color(0xFFE39A3D)
-
 @Composable
 private fun ListRow(icon: Int?, label: String, meta: String?, onClick: () -> Unit) {
     val l = LocalLayout.current
