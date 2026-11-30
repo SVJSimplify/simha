@@ -24,18 +24,11 @@ object Sarvam {
     const val SPEAKER = "priya"
     const val MAX_TTS_CHARS = 2500
 
-    fun speakerFor(langTag: String): String = when (langTag.substringBefore('-').lowercase()) {
-        "en" -> "ishita"
-        "te", "kn" -> "neha"
-        "ta" -> "ishita"
-        else -> SPEAKER
-    }
-
     fun ttsBody(text: String, langTag: String): String = buildJsonObject {
         put("text", text.take(MAX_TTS_CHARS))
         put("language_code", langTag)
         put("model", TTS_MODEL)
-        put("speaker", speakerFor(langTag))
+        put("speaker", SPEAKER)
         put("output_audio_codec", "wav")
     }.toString()
 
