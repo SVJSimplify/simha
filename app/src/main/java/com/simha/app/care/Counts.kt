@@ -134,7 +134,7 @@ object Counts {
 
     private fun has(t: String, l: List<String>): Boolean = l.any { hit(t, it) }
 
-    private fun units(t: String): Boolean = Regex("(?:$unitWords)").containsMatchIn(t)
+    private fun units(t: String): Boolean = Regex("(?<![a-z0-9])(?:$unitWords)").containsMatchIn(t)
 
     fun matchName(t0: String, names: List<String>): String? {
         val t = t0.lowercase()
