@@ -35,6 +35,7 @@ interface ToolHost {
     suspend fun setCallApproval(c: ContactInfo, allowed: Boolean): String
     suspend fun sendFamilyAlert(message: String): String
     suspend fun phoneAction(command: String): String = "{\"error\":\"not supported\"}"
+    suspend fun findNearby(place: String): String = "{\"error\":\"not supported\"}"
     suspend fun recordingApproved(): Boolean
     suspend fun startRecording(): String
     suspend fun lookWithCamera(question: String): String
@@ -113,6 +114,7 @@ object SimhaTools {
             tool("open_emergency_screen", "Open the step-by-step emergency screen."),
             tool("dial_emergency", "Open the phone dialer with 112. The person must press call."),
             tool("send_family_alert", "Send a text message to the family contacts right away (it is sent automatically when SMS permission is on).", mapOf("message" to ("string" to "Message text"))),
+            tool("find_nearby", "Open Google Maps on the phone showing nearby places: hospitals, clinics, pharmacies or chemists, a kind of doctor (for example cardiologist), labs. Use it whenever the person asks for nearby care. Say that the map is open and they can tap a place to call or get directions.", mapOf("place" to ("string" to "What to search for, in English, for example: hospital, pharmacy, cardiologist, diagnostic lab"))),
             tool("phone_action", "Do something on the phone: set an alarm or a repeating reminder, turn do not disturb on or off, change volume or brightness, torch on or off, open an app, play music, open WhatsApp, read or cancel alarms. Every action can be undone.", mapOf("command" to ("string" to "The action as a short plain English command, for example: turn on do not disturb, set alarm for 6 am, remind me every day at 9 pm to take tablets, volume up"))),
             tool("start_recording", "Record a voice message. Only works if the person approved recording."),
             tool("look_with_camera", "Take a photo with the camera and describe it.", mapOf("question" to ("string" to "What to look for"))),
@@ -297,6 +299,10 @@ object SimhaTools {
                 val c = pick(a.str("who") ?: return err("who is required"), host) { return it }
                 if (a.flag("confirmed") != true) return refuse("Ask the person a direct yes or no question first, then call again with confirmed true only after they say yes.")
                 return ok(host.setCallApproval(c, allowed))
+            }
+            "find_nearby" -> {
+                val p = a.str("place") ?: "hospital"
+                return ok(host.findNearby(p))
             }
             "phone_action" -> {
                 val c = a.str("command") ?: return err("command is required")

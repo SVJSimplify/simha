@@ -30,6 +30,12 @@ object Actions {
         false
     }
 
+    fun maps(ctx: Context, query: String): Boolean {
+        val q = Uri.encode("$query near me")
+        return start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$q"))) ||
+            start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/$q")))
+    }
+
     fun dial(ctx: Context, number: String): Boolean =
         start(ctx, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
 

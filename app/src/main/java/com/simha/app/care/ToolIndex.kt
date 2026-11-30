@@ -1,7 +1,7 @@
 package com.simha.app.care
 
 object ToolIndex {
-    val core = listOf("note_task", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "send_family_alert", "remember_health_detail", "find_tool")
+    val core = listOf("note_task", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "find_nearby", "send_family_alert", "remember_health_detail", "find_tool")
 
     private class Entry(val tools: List<String>, val words: List<String>, val types: Set<NodeType> = emptySet(), val forms: Set<TaskType> = emptySet())
 

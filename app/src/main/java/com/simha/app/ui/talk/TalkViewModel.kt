@@ -871,6 +871,9 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             return if (allowed) "Calls to " + e.name + " are now allowed." else "Calls to " + e.name + " are no longer automatic."
         }
 
+        override suspend fun findNearby(place: String): String =
+            if (com.simha.app.Actions.maps(app, place.trim().ifBlank { "hospital" })) "{\"ok\":true,\"opened\":\"maps\"}" else "{\"error\":\"no maps app\"}"
+
         override suspend fun phoneAction(command: String): String {
             val out = runner.handle(command, lc, "en") ?: return "That phone action is not available. Offer another way."
             if (out.undo) undoVisibleUntil = System.currentTimeMillis() + 10_000
