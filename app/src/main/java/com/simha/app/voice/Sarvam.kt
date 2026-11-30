@@ -145,10 +145,11 @@ enum class EpState { Waiting, Done, Timeout }
 class Endpointer(
     private val frameMs: Int = 30,
     private val calibrateFrames: Int = 8,
-    private val silenceMs: Int = 1200,
+    private val silenceMs: Int = 2500,
     private val noSpeechMs: Int = 7000,
     private val maxMs: Int = 25000,
     private val minThreshold: Double = 350.0,
+    private val maxThreshold: Double = 1500.0,
 ) {
     private var frames = 0
     private var floorSum = 0.0
@@ -162,7 +163,7 @@ class Endpointer(
         frames++
         if (frames <= calibrateFrames) {
             floorSum += rms
-            if (frames == calibrateFrames) threshold = maxOf(minThreshold, floorSum / calibrateFrames * 2.5)
+            if (frames == calibrateFrames) threshold = (floorSum / calibrateFrames * 2.5).coerceIn(minThreshold, maxThreshold)
             return EpState.Waiting
         }
         if (rms > threshold) {

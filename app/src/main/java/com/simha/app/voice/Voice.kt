@@ -334,8 +334,9 @@ class Voice(private val app: Context) {
         }
         val first = listenAndroid(lang, onPartial, null)
         var text = first.getOrElse { return first }
-        repeat(3) {
-            val wait = if (Patience.incomplete(text)) 6000L else 3200L
+        repeat(2) {
+            if (!Patience.incomplete(text)) return Result.success(text)
+            val wait = 6000L
             val base = text
             val more = listenAndroid(lang, { p -> onPartial("$base $p") }, wait).getOrNull()?.trim()
             if (more.isNullOrEmpty()) return Result.success(text)

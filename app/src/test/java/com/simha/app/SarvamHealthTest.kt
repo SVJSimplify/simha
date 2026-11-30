@@ -188,7 +188,7 @@ class SarvamHealthTest {
             n++
         }
         assertEquals(EpState.Done, s)
-        assertEquals(40, n)
+        assertEquals(84, n)
     }
 
     @Test
