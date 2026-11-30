@@ -62,6 +62,7 @@ object K {
     val PERMS = stringPreferencesKey("perms")
     val HUE = stringPreferencesKey("hue")
     val BETA = booleanPreferencesKey("beta_channel")
+    val VIBRATE = booleanPreferencesKey("vibrate")
 }
 
 class Prefs(private val c: Context) {
