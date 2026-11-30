@@ -871,6 +871,27 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             return if (allowed) "Calls to " + e.name + " are now allowed." else "Calls to " + e.name + " are no longer automatic."
         }
 
+        override suspend fun changeSetting(setting: String, value: String): String {
+            val v = value.trim().lowercase()
+            val on = v in setOf("on", "true", "yes", "1")
+            return when (setting.trim().lowercase()) {
+                "language" -> {
+                    if (v !in setOf("en", "hi", "te", "kn", "ta")) return "{\"error\":\"use en, hi, te, kn or ta\"}"
+                    com.simha.app.LocaleCtx.save(app, v)
+                    sl.prefs.edit { this[com.simha.app.data.K.LANG] = v }
+                    "{\"ok\":true,\"language\":\"$v\"}"
+                }
+                "theme" -> {
+                    if (v !in setOf("dusk", "ocean", "lotus", "sand")) return "{\"error\":\"use dusk, ocean, lotus or sand\"}"
+                    sl.prefs.edit { this[com.simha.app.data.K.HUE] = v }
+                    "{\"ok\":true,\"theme\":\"$v\"}"
+                }
+                "dark_mode" -> { sl.prefs.edit { this[com.simha.app.data.K.NIGHT] = on }; "{\"ok\":true,\"dark_mode\":$on}" }
+                "vibration" -> { sl.prefs.edit { this[com.simha.app.data.K.VIBRATE] = on }; "{\"ok\":true,\"vibration\":$on}" }
+                else -> "{\"error\":\"unknown setting\"}"
+            }
+        }
+
         override suspend fun findNearby(place: String): String =
             if (com.simha.app.Actions.maps(app, place.trim().ifBlank { "hospital" })) "{\"ok\":true,\"opened\":\"maps\"}" else "{\"error\":\"no maps app\"}"
 

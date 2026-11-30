@@ -19,9 +19,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/Actions.kt": {
-    "mtime": 1795457307.9651144,
-    "seen": 1795457599.8664522,
-    "ast_hash": "6495ada00408a97984415e2a6b62da14",
+    "mtime": 1796060628.1727586,
+    "seen": 1796060681.9575856,
+    "ast_hash": "b2cebd41fef71e2acc0ff31a37487422",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/MainActivity.kt": {
@@ -91,9 +91,9 @@
     "semantic_hash": "3cad05ae5cda31bafa7b2c375647615e"
   },
   "app/src/main/java/com/simha/app/llm/SimhaTools.kt": {
-    "mtime": 1795934253.049496,
-    "seen": 1796050192.0139754,
-    "ast_hash": "e29edbab7322d97ba62dc65048740ba1",
+    "mtime": 1796060628.34639,
+    "seen": 1796060681.958995,
+    "ast_hash": "eede04682e4ed90065ba685011656376",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/logic/Plans.kt": {
@@ -187,9 +187,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/talk/TalkViewModel.kt": {
-    "mtime": 1796056613.8220537,
-    "seen": 1796056732.8877645,
-    "ast_hash": "6b089acd30e73ba526d20af72a84324c",
+    "mtime": 1796060628.3507917,
+    "seen": 1796060681.9593225,
+    "ast_hash": "c140a7108f29ce65133402c3d90c0e15",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/theme/Color.kt": {
@@ -217,9 +217,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/LlmToolsTest.kt": {
-    "mtime": 1795934715.6256294,
-    "seen": 1796050192.014446,
-    "ast_hash": "7655134d600121d93fd653e70e2d0120",
+    "mtime": 1796060628.3507917,
+    "seen": 1796060681.9594424,
+    "ast_hash": "01baed65975eeb13dcbe98c41a7fffb3",
     "semantic_hash": ""
   },
   "app/src/test/java/com/simha/app/PlansTest.kt": {
@@ -367,9 +367,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/llm/Guardian.kt": {
-    "mtime": 1796055667.6635892,
-    "seen": 1796055686.5794008,
-    "ast_hash": "f1be05b693f5b73c64abd9f069998a5f",
+    "mtime": 1796060628.3507917,
+    "seen": 1796060681.9589655,
+    "ast_hash": "41cc1352c1f986780d42ba6a108efd13",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/llm/Scam.kt": {
@@ -643,9 +643,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/care/ToolIndex.kt": {
-    "mtime": 1795934253.051496,
-    "seen": 1796050192.013838,
-    "ast_hash": "40c90858ff9a933112187ab1cecf1f7f",
+    "mtime": 1796060628.3507917,
+    "seen": 1796060681.9586272,
+    "ast_hash": "65e627b0dee26e4cff2a083edfcf400b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/simha/app/ui/Knows.kt": {

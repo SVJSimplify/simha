@@ -36,6 +36,7 @@ interface ToolHost {
     suspend fun sendFamilyAlert(message: String): String
     suspend fun phoneAction(command: String): String = "{\"error\":\"not supported\"}"
     suspend fun findNearby(place: String): String = "{\"error\":\"not supported\"}"
+    suspend fun changeSetting(setting: String, value: String): String = "{\"error\":\"not supported\"}"
     suspend fun recordingApproved(): Boolean
     suspend fun startRecording(): String
     suspend fun lookWithCamera(question: String): String
@@ -114,6 +115,7 @@ object SimhaTools {
             tool("open_emergency_screen", "Open the step-by-step emergency screen."),
             tool("dial_emergency", "Open the phone dialer with 112. The person must press call."),
             tool("send_family_alert", "Send a text message to the family contacts right away (it is sent automatically when SMS permission is on).", mapOf("message" to ("string" to "Message text"))),
+            tool("change_setting", "Change one of Simha's own settings when the person asks: language (en, hi, te, kn, ta), theme colour (dusk, ocean, lotus, sand), dark mode (on or off), vibration (on or off). After changing the language, reply in the new language.", mapOf("setting" to ("string" to "One of: language, theme, dark_mode, vibration"), "value" to ("string" to "For language: en, hi, te, kn or ta. For theme: dusk, ocean, lotus or sand. For dark_mode and vibration: on or off"))),
             tool("find_nearby", "Open Google Maps on the phone showing nearby places: hospitals, clinics, pharmacies or chemists, a kind of doctor (for example cardiologist), labs. Use it whenever the person asks for nearby care. Say that the map is open and they can tap a place to call or get directions.", mapOf("place" to ("string" to "What to search for, in English, for example: hospital, pharmacy, cardiologist, diagnostic lab"))),
             tool("phone_action", "Do something on the phone: set an alarm or a repeating reminder, turn do not disturb on or off, change volume or brightness, torch on or off, open an app, play music, open WhatsApp, read or cancel alarms. Every action can be undone.", mapOf("command" to ("string" to "The action as a short plain English command, for example: turn on do not disturb, set alarm for 6 am, remind me every day at 9 pm to take tablets, volume up"))),
             tool("start_recording", "Record a voice message. Only works if the person approved recording."),
@@ -299,6 +301,11 @@ object SimhaTools {
                 val c = pick(a.str("who") ?: return err("who is required"), host) { return it }
                 if (a.flag("confirmed") != true) return refuse("Ask the person a direct yes or no question first, then call again with confirmed true only after they say yes.")
                 return ok(host.setCallApproval(c, allowed))
+            }
+            "change_setting" -> {
+                val k = a.str("setting") ?: return err("setting is required")
+                val v = a.str("value") ?: return err("value is required")
+                return ok(host.changeSetting(k, v))
             }
             "find_nearby" -> {
                 val p = a.str("place") ?: "hospital"
