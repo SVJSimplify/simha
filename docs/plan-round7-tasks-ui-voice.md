@@ -93,13 +93,52 @@ Files changed: `voice/Sarvam.kt`, `voice/SarvamClient.kt`, `test/SarvamHealthTes
 
 ---
 
+## Part 4. Personal-assistant-level tools
+
+Goal: Simha manages **things**, not one-off actions. Part 1 is the base. Part 4 widens it to every kind of item.
+
+### Building blocks
+
+| # | Block | What it means | Unlocks |
+|---|---|---|---|
+| 1 | One store of things | Reminders, medicines, appointments, contacts and notes are Room rows with ids. Alarms and notifications are rebuilt from rows | "What do I have tomorrow?" gives one full answer |
+| 2 | Same verbs for everything | `item_create`, `item_find`, `item_update`, `item_delete`, `undo`, with `kind` as a parameter, instead of many special tools | Editing works the same for every kind |
+| 3 | Working memory | Last 3 touched items plus today's agenda in every turn. `TaskResolver` (Kotlin) resolves "it", "that one", "the 5 pm one" before the AI | "Change it to 6", "cancel the second one" |
+| 4 | AI plans, code acts | The AI proposes a call. Code validates it, confirms risky calls, executes, and writes an undo entry to the journal. The AI never touches alarms or the DB directly | No silent errors; "undo that" always works |
+| 5 | Multi-step plans | Up to 4 chained tool steps per request; each step can use ids and times from the step before | "After my doctor visit, remind me to buy the new tablets and tell my son what the doctor said" |
+| 6 | Event triggers | Triggers beyond clock time: "after lunch", "when I take my BP tablet", "2 days before refill", "if I don't reply in 30 min" | Routine-based reminders |
+| 7 | Proactive | Morning briefing (meds, appointments, heat), evening wrap-up, missed-item nudges, routines learned from the memory graph ("you usually walk at 6") | Simha speaks first |
+| 8 | Phone integrations | Calendar (CalendarProvider), contacts, SMS and WhatsApp share intents, maps, camera for prescriptions, notes. All local, nothing synced | "Add my eye checkup on Friday at 10 to my calendar" |
+
+### Reliability rules
+
+- **Tools per turn:** at most ~12. The `item_*` verbs are always on; the rest come through `find_tool`.
+- **Tool result shape:** `{id, status, spoken, next_hint}`. Errors tell the AI how to recover ("time missing, ask: what time?").
+- **Confirmation:** delete, call, money and contacts need read-back and a yes. Everything else runs directly and can be undone.
+- **Model routing:** Sarvam 105B handles normal turns. Requests needing 3 or more steps are planned by the Gemma helper; code still executes them.
+- **Conversation evals:** about 150 scripted conversations in 5 languages (create, edit, "it", cancel, multi-step, mixed language). Fast checks run on every CI build against a fake LLM. Nightly runs use the real model with scores, and a drop blocks the `main` release.
+
+### Steps
+
+1. Part 1 (one store, task verbs, resolver, unique alarm ids).
+2. Generalize to `item_*` for medicines, appointments, notes and contacts, plus `undo`. New `Appointment` and `Note` kinds in Room (DB migration).
+3. Multi-step plans plus event triggers (`Trigger` table: time, event, after-item, no-reply).
+4. Morning briefing, evening wrap-up, learned routines (Reviewer proposes; the person accepts once by voice).
+5. Calendar and messaging integrations (each behind its own permission and audit entry).
+6. Eval suite grows from step 1; nightly real-model run from step 2.
+
+Files: `agenda/`, new `items/` (store, verbs, resolver, journal), `care/CareEngine.kt`, `care/ToolIndex.kt`, `care/Reviewer.kt`, `llm/SimhaTools.kt`, `llm/Agent.kt` (step cap 4, plan via helper), `llm/Helper.kt`, `wake/Wake.kt`, `phone/` (calendar, share), `.github/workflows/` (nightly evals), strings ×5.
+
+---
+
 ## Order of work
 
-1. Commit and push Part 3, then test beta on the phone (Telugu).
+1. Commit and push Part 3, then test beta on the phone (Telugu). (Done: cf70d45.)
 2. Part 1, steps 1–5 (store, tools, resolver, ids), then CI.
 3. Part 1, steps 6–9 (repeat, persisted forms, medicine edit, tests).
 4. Part 2, Home, then Health, then Settings + Voice page.
-5. Beta, then owner phone test, then `main` on approval.
+5. Part 4, steps 2–6, one step per beta.
+6. Beta, then owner phone test, then `main` on approval.
 
 ---
 
@@ -113,10 +152,15 @@ Files changed: `voice/Sarvam.kt`, `voice/SarvamClient.kt`, `test/SarvamHealthTes
 6. On the Health screen, two cards are empty. We will make one "Today" card. This card shows what you did today.
 7. Red is for emergencies only. We will remove red from cards that are not emergencies.
 8. The Telugu voice was not natural. We changed it to a Telugu conversation voice. If this voice fails, the system uses the old voice.
-9. Do the work in this sequence: voice, reminders, screens. Test each step on a phone before you continue.
+9. Simha will keep medicines, appointments, notes and contacts in the same way. Each item has a number. The same five commands operate all items.
+10. Simha will do up to four steps for one request. The software does each step. The software asks for a "yes" before dangerous steps.
+11. Simha will speak first in the morning and in the evening. Simha will tell you about missed items.
+12. Each night, a test procedure runs 150 recorded conversations. If the result is worse, do not release.
+13. Do the work in this sequence: voice, reminders, screens, assistant tools. Test each step on a phone before you continue.
 
 ## Summary like you are 5
 
 - **Reminders:** Simha writes some reminders on sticky notes that fall off the fridge. We give Simha one notebook. Every reminder gets a number, so Simha can find it and fix it when you say "change that one".
 - **Screens:** Some words on the screen get cut in half, and some boxes say "nothing here" without helping. We make the words fit, show what's coming next, and keep red only for real danger.
+- **Assistant:** Simha gets one big notebook for everything (medicines, doctor visits, notes, people) and learns five words: add, find, change, remove, undo. It can do a few things in a row from one sentence, says good morning with your plan for the day, and every night a robot practises 150 chats with it to check it didn't get worse.
 - **Telugu voice:** The old Telugu voice sounded like a robot reading. Now Simha uses a voice made for chatting in Telugu. If that one is busy, the old one fills in.
