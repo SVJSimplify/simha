@@ -21,22 +21,34 @@ object Sarvam {
     const val TTS_URL = "https://api.sarvam.ai/text-to-speech"
     const val STT_MODEL = "saaras:v4"
     const val TTS_MODEL = "bulbul:v3"
+    const val TTS_MODEL_V4 = "bulbul:v4-flash"
     const val SPEAKER = "priya"
     const val MAX_TTS_CHARS = 2500
 
+    data class TtsVoice(val model: String, val speaker: String, val preprocess: Boolean = false)
+
     fun speakerFor(langTag: String): String = when (langTag.substringBefore('-').lowercase()) {
         "en" -> "ishita"
-        "te", "kn" -> "neha"
+        "te" -> "priya"
+        "kn" -> "neha"
         "ta" -> "ishita"
         else -> SPEAKER
     }
 
-    fun ttsBody(text: String, langTag: String): String = buildJsonObject {
+    fun voiceFor(langTag: String): TtsVoice = when (langTag.substringBefore('-').lowercase()) {
+        "te" -> TtsVoice(TTS_MODEL_V4, "kavitha_te_conversation", true)
+        else -> TtsVoice(TTS_MODEL, speakerFor(langTag))
+    }
+
+    fun fallbackVoice(langTag: String): TtsVoice = TtsVoice(TTS_MODEL, speakerFor(langTag))
+
+    fun ttsBody(text: String, langTag: String, v: TtsVoice = voiceFor(langTag)): String = buildJsonObject {
         put("text", text.take(MAX_TTS_CHARS))
         put("language_code", langTag)
-        put("model", TTS_MODEL)
-        put("speaker", speakerFor(langTag))
+        put("model", v.model)
+        put("speaker", v.speaker)
         put("output_audio_codec", "wav")
+        if (v.preprocess) put("enable_preprocessing", true)
     }.toString()
 
     fun parseTts(body: String): ByteArray {

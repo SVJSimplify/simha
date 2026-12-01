@@ -44,12 +44,23 @@ class SarvamClient(
     }
 
     suspend fun tts(key: String, text: String, langTag: String): Result<ByteArray> = guarded {
+        val v = Sarvam.voiceFor(langTag)
+        try {
+            ttsOnce(key, text, langTag, v)
+        } catch (e: SarvamException) {
+            val f = Sarvam.fallbackVoice(langTag)
+            if (f == v) throw e
+            ttsOnce(key, text, langTag, f)
+        }
+    }
+
+    private suspend fun ttsOnce(key: String, text: String, langTag: String, v: Sarvam.TtsVoice): ByteArray {
         val r = http.post(Sarvam.TTS_URL) {
             header("api-subscription-key", key)
             contentType(ContentType.Application.Json)
-            setBody(Sarvam.ttsBody(text, langTag))
+            setBody(Sarvam.ttsBody(text, langTag, v))
         }
-        Sarvam.parseTts(r.checked())
+        return Sarvam.parseTts(r.checked())
     }
 
     suspend fun stt(key: String, wav: ByteArray, langTag: String): Result<String> = guarded {

@@ -103,6 +103,13 @@ class SarvamHealthTest {
         assertEquals("wav", o["output_audio_codec"]!!.jsonPrimitive.content)
         val long = Json.parseToJsonElement(Sarvam.ttsBody("a".repeat(3000), "en-IN")).jsonObject
         assertEquals(2500, long["text"]!!.jsonPrimitive.content.length)
+        val te = Json.parseToJsonElement(Sarvam.ttsBody("నమస్తే", "te-IN")).jsonObject
+        assertEquals("bulbul:v4-flash", te["model"]!!.jsonPrimitive.content)
+        assertEquals("kavitha_te_conversation", te["speaker"]!!.jsonPrimitive.content)
+        assertEquals("true", te["enable_preprocessing"]!!.jsonPrimitive.content)
+        val fb = Json.parseToJsonElement(Sarvam.ttsBody("నమస్తే", "te-IN", Sarvam.fallbackVoice("te-IN"))).jsonObject
+        assertEquals("bulbul:v3", fb["model"]!!.jsonPrimitive.content)
+        assertEquals(null, fb["enable_preprocessing"])
     }
 
     @Test
