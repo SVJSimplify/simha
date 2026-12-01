@@ -90,7 +90,10 @@ fun HealthScreen(
     }
 
     val done = due.count { it.status != null }
-    val sig by produceState<com.simha.app.logic.Sig?>(null, now / 300_000L, doses) { value = runCatching { vm.sl.guardian.diaryFor(LocalDate.now())?.sig }.getOrNull() }
+    var sig by remember { mutableStateOf<com.simha.app.logic.Sig?>(null) }
+    androidx.compose.runtime.LaunchedEffect(now / 300_000L, doses) {
+        sig = runCatching { vm.sl.guardian.diaryFor(LocalDate.now())?.sig }.getOrNull()
+    }
     val waterText = when (sig?.water) {
         "lo" -> stringResource(R.string.h_water_lo)
         "ok" -> stringResource(R.string.h_water_ok)
