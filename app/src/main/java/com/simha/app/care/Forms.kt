@@ -34,6 +34,36 @@ class FormStack(private val ttlMs: Long = 20 * 60_000L, private val clock: () ->
 
     fun clear() = open.clear()
 
+    fun export(): String {
+        prune()
+        return kotlinx.serialization.json.buildJsonArray {
+            open.forEach { f ->
+                add(
+                    kotlinx.serialization.json.buildJsonObject {
+                        put("t", kotlinx.serialization.json.JsonPrimitive(f.type.key))
+                        put("at", kotlinx.serialization.json.JsonPrimitive(f.createdAt))
+                        put("s", kotlinx.serialization.json.JsonObject(f.slots.mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) }))
+                    }
+                )
+            }
+        }.toString()
+    }
+
+    fun import(json: String?) {
+        open.clear()
+        if (json.isNullOrBlank()) return
+        runCatching {
+            (kotlinx.serialization.json.Json.parseToJsonElement(json) as kotlinx.serialization.json.JsonArray).forEach { e ->
+                val o = e as? kotlinx.serialization.json.JsonObject ?: return@forEach
+                val t = TaskType.of((o["t"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "") ?: return@forEach
+                val at = (o["at"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toLongOrNull() ?: return@forEach
+                val s = (o["s"] as? kotlinx.serialization.json.JsonObject)?.mapValues { (it.value as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "" }?.filterValues { it.isNotBlank() } ?: emptyMap()
+                open += Form(t, s.toMutableMap(), at)
+            }
+        }
+        prune()
+    }
+
     private fun prune() {
         val now = clock()
         open.removeAll { now - it.createdAt > ttlMs }

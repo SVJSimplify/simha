@@ -39,7 +39,6 @@ import com.simha.app.logic.Answer
 import com.simha.app.logic.FirstAid
 import com.simha.app.logic.MedicalProfile
 import com.simha.app.logic.Reply
-import com.simha.app.monitor.Work
 import com.simha.app.voice.VoiceFail
 import com.simha.app.voice.VoiceKind
 import com.simha.app.wake.Wake
@@ -940,9 +939,64 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
 
-        override suspend fun setReminder(text: String, minutes: Int): String {
-            Work.reminder(app, text, minutes)
-            return "Reminder set for $minutes minutes from now."
+        override suspend fun listReminders(): String = care.listReminders()
+
+        override suspend fun changeReminder(ref: String, what: String?, time: String?, repeat: String?): String {
+            val r = care.changeReminder(ref, what, time, repeat)
+            if (r.contains("\"changed\"")) undoVisibleUntil = System.currentTimeMillis() + 10_000
+            return r
+        }
+
+        override suspend fun cancelReminder(ref: String, confirmed: Boolean): String {
+            val r = care.cancelReminder(ref, confirmed)
+            if (r.contains("\"cancelled\"")) undoVisibleUntil = System.currentTimeMillis() + 10_000
+            return r
+        }
+
+        private suspend fun findMedicine(name: String): Medicine? {
+            val n = name.trim().lowercase()
+            val meds = g.medicines().first().filter { it.active }
+            return meds.firstOrNull { it.name.lowercase() == n }
+                ?: meds.filter { it.name.lowercase().contains(n) || n.contains(it.name.lowercase()) }.singleOrNull()
+        }
+
+        private val noMed = jo("error" to "No single medicine matches that name. Call list_medicines and ask which one.").toString()
+
+        override suspend fun updateMedicine(name: String, dose: String?, times: List<String>?): String {
+            val m = findMedicine(name) ?: return noMed
+            val n = m.copy(dose = dose ?: m.dose, times = times ?: m.times)
+            g.saveMedicine(n)
+            com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("medicine_change") {
+                g.saveMedicine(m)
+                Wake.scheduleAll(app)
+                true
+            })
+            undoVisibleUntil = System.currentTimeMillis() + 10_000
+            Wake.scheduleAll(app)
+            return jo(
+                "status" to "changed",
+                "medicine" to (n.name + " " + n.dose).trim() + " at " + n.times.joinToString(", "),
+                "instruction" to "Confirm the new times or dose in one short sentence.",
+            ).toString()
+        }
+
+        override suspend fun removeMedicine(name: String, confirmed: Boolean): String {
+            val m = findMedicine(name) ?: return noMed
+            if (!confirmed) return jo("refused" to "Not stopped yet. Ask one yes or no question: shall I stop " + m.name + " and its reminders? Call again with confirmed true only after a clear yes.").toString()
+            g.saveMedicine(m.copy(active = false))
+            com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("medicine_remove") {
+                g.saveMedicine(m)
+                Wake.scheduleAll(app)
+                true
+            })
+            undoVisibleUntil = System.currentTimeMillis() + 10_000
+            Wake.scheduleAll(app)
+            repo.audit("medicine_removed", jo("name" to m.name))
+            return jo(
+                "status" to "stopped",
+                "medicine" to m.name,
+                "instruction" to "Confirm in one short sentence that its reminders are stopped and they can say undo. Do not advise about stopping medicines.",
+            ).toString()
         }
 
         override suspend fun updateProfileField(field: String, value: String): String {
@@ -1041,7 +1095,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
 
         override suspend fun addMedicine(name: String, dose: String, times: List<String>): String {
             val old = g.medicines().first().firstOrNull { it.name.equals(name.trim(), true) }
-            g.saveMedicine(Medicine(old?.id ?: UUID.randomUUID().toString(), name.trim(), dose, times, old?.stock, true))
+            g.saveMedicine(old?.copy(name = name.trim(), dose = dose, times = times, active = true) ?: Medicine(UUID.randomUUID().toString(), name.trim(), dose, times, null, true))
             Wake.scheduleAll(app)
             return "Saved " + name.trim() + (if (dose.isBlank()) "" else " $dose") + " at " + times.joinToString(", ") + ". Reminders are set."
         }

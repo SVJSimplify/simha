@@ -40,7 +40,11 @@ interface ToolHost {
     suspend fun recordingApproved(): Boolean
     suspend fun startRecording(): String
     suspend fun lookWithCamera(question: String): String
-    suspend fun setReminder(text: String, minutes: Int): String
+    suspend fun listReminders(): String = "{\"error\":\"not supported\"}"
+    suspend fun changeReminder(ref: String, what: String?, time: String?, repeat: String?): String = "{\"error\":\"not supported\"}"
+    suspend fun cancelReminder(ref: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
+    suspend fun updateMedicine(name: String, dose: String?, times: List<String>?): String = "{\"error\":\"not supported\"}"
+    suspend fun removeMedicine(name: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
     suspend fun updateProfileField(field: String, value: String): String
     suspend fun rememberHealthDetail(kind: String, text: String): String
     suspend fun medicalProfile(): MedicalProfile
@@ -87,7 +91,7 @@ object SimhaTools {
                 put("type", "function")
                 putJsonObject("function") {
                     put("name", "note_task")
-                    put("description", "Use this whenever the person mentions something to do or a health amount: a medicine and its time, a reminder, a symptom, or how much water, food, sleep, mood or pain. Call it once per item, even with only part of the details. The app asks any missing question itself and tells the person, so do not ask it yourself.")
+                    put("description", "Use this whenever the person mentions something new to do or a health amount: a medicine and its time, a new reminder, a symptom, or how much water, food, sleep, mood or pain. Call it once per item, even with only part of the details. The app asks any missing question itself and tells the person, so do not ask it yourself. To change or cancel a reminder that already exists, use change_reminder or cancel_reminder instead, never a new reminder.")
                     putJsonObject("parameters") {
                         put("type", "object")
                         putJsonObject("properties") {
@@ -101,6 +105,7 @@ object SimhaTools {
                             p("severity", "For a symptom: how bad, in their words")
                             p("kind", "For intake: water, meal, sleep, mood or pain")
                             p("amount", "For intake: the amount in their words, for example 1 litre, 2 glasses, 4 hours, very sad")
+                            p("repeat", "For a reminder: how often or which day, in English, for example every day, weekdays, every Monday, every 4 hours, tomorrow. Leave out for once today")
                         }
                         putJsonArray("required") { add("type") }
                     }
@@ -117,10 +122,49 @@ object SimhaTools {
             tool("send_family_alert", "Send a text message to the family contacts right away (it is sent automatically when SMS permission is on).", mapOf("message" to ("string" to "Message text"))),
             tool("change_setting", "Change one of Simha's own settings when the person asks: language (en, hi, te, kn, ta), theme colour (dusk, ocean, lotus, sand), dark mode (on or off), vibration (on or off). After changing the language, reply in the new language.", mapOf("setting" to ("string" to "One of: language, theme, dark_mode, vibration"), "value" to ("string" to "For language: en, hi, te, kn or ta. For theme: dusk, ocean, lotus or sand. For dark_mode and vibration: on or off"))),
             tool("find_nearby", "Open Google Maps on the phone showing nearby places: hospitals, clinics, pharmacies or chemists, a kind of doctor (for example cardiologist), labs. Use it whenever the person asks for nearby care. Say that the map is open and they can tap a place to call or get directions.", mapOf("place" to ("string" to "What to search for, in English, for example: hospital, pharmacy, cardiologist, diagnostic lab"))),
-            tool("phone_action", "Do something on the phone: set an alarm or a repeating reminder, turn do not disturb on or off, change volume or brightness, torch on or off, open an app, play music, open WhatsApp, read or cancel alarms. Every action can be undone.", mapOf("command" to ("string" to "The action as a short plain English command, for example: turn on do not disturb, set alarm for 6 am, remind me every day at 9 pm to take tablets, volume up"))),
+            tool("phone_action", "Do something on the phone: set an alarm, turn do not disturb on or off, change volume or brightness, torch on or off, open an app, play music, open WhatsApp, read or cancel alarms. Every action can be undone.", mapOf("command" to ("string" to "The action as a short plain English command, for example: turn on do not disturb, set alarm for 6 am, volume up, undo"))),
             tool("start_recording", "Record a voice message. Only works if the person approved recording."),
             tool("look_with_camera", "Take a photo with the camera and describe it.", mapOf("question" to ("string" to "What to look for"))),
-            tool("set_reminder", "Remind the person later.", mapOf("text" to ("string" to "Reminder text"), "minutes" to ("integer" to "Minutes from now, 1 to 1440"))),
+            tool("list_reminders", "List the person's reminders and alarms that are set, each with its ref, time and how often."),
+            tool(
+                "change_reminder",
+                "Change a reminder or alarm that already exists: its time, its text or how often it repeats. Use the ref from the situation or list_reminders, or the person's words for it.",
+                mapOf(
+                    "ref" to ("string" to "The ref, for example 3fa8c1, or the person's words: it, the 5 pm one, sugar tablet"),
+                    "time" to ("string" to "New time in 24 hour HH:MM, or as the person said it"),
+                    "what" to ("string" to "New text of the reminder"),
+                    "repeat" to ("string" to "New repeat or day in English: once, today, tomorrow, every day, weekdays, every Monday, every 4 hours"),
+                ),
+                required = listOf("ref"),
+            ),
+            tool(
+                "cancel_reminder",
+                "Cancel a reminder or alarm that already exists. First call without confirmed to get the exact one, ask the person a yes or no question naming it, then call again with confirmed true after a clear yes.",
+                mapOf(
+                    "ref" to ("string" to "The ref, or the person's words for it"),
+                    "confirmed" to ("boolean" to "true only after the person clearly said yes to cancelling this exact reminder"),
+                ),
+                required = listOf("ref"),
+            ),
+            tool(
+                "update_medicine",
+                "Change an existing medicine: replace its times or its dose. The new times replace the old ones.",
+                mapOf(
+                    "name" to ("string" to "Medicine name"),
+                    "dose" to ("string" to "New dose, only if it changes"),
+                    "times" to ("array" to "All new times of day in 24 hour HH:MM, only if they change"),
+                ),
+                required = listOf("name"),
+            ),
+            tool(
+                "remove_medicine",
+                "Stop a medicine and its reminders when the person says they no longer take it. Ask a yes or no question naming it first, then call with confirmed true after a clear yes.",
+                mapOf(
+                    "name" to ("string" to "Medicine name"),
+                    "confirmed" to ("boolean" to "true only after the person clearly said yes"),
+                ),
+                required = listOf("name"),
+            ),
             tool(
                 "remember_health_detail",
                 "Save a health detail the person mentions: a condition, a medicine or an allergy. Duplicates are ignored.",
@@ -324,11 +368,34 @@ object SimhaTools {
                 return ok(host.startRecording())
             }
             "look_with_camera" -> return ok(host.lookWithCamera(a.str("question") ?: "Describe what you see."))
-            "set_reminder" -> {
-                val t = a.str("text") ?: return err("text is required")
-                val m = a["minutes"]?.jsonPrimitive?.intOrNull ?: return err("minutes is required")
-                if (m !in 1..1440) return err("minutes must be 1 to 1440")
-                return ok(host.setReminder(t, m))
+            "list_reminders" -> return host.listReminders()
+            "change_reminder" -> {
+                val r = a.str("ref") ?: return err("ref is required")
+                val what = a.str("what")?.take(120)
+                val time = a.str("time")?.take(60)
+                val rep = a.str("repeat")?.take(60)
+                if (what == null && time == null && rep == null) return err("Give a new time, text or repeat")
+                return host.changeReminder(r.take(80), what, time, rep)
+            }
+            "cancel_reminder" -> {
+                val r = a.str("ref") ?: return err("ref is required")
+                return host.cancelReminder(r.take(80), a.flag("confirmed") == true)
+            }
+            "update_medicine" -> {
+                val n = a.str("name") ?: return err("name is required")
+                val dose = a.str("dose")?.take(60)
+                val times = when (val t = a["times"]) {
+                    is JsonArray -> parseTimes(t.map { it.jsonPrimitive.content })
+                    null -> null
+                    else -> parseTimes(t.jsonPrimitive.content.split(","))
+                }
+                if (times != null && times.isEmpty()) return err("times must be like 08:00")
+                if (dose == null && times == null) return err("Give a new dose or new times")
+                return host.updateMedicine(n.take(80), dose, times?.take(8))
+            }
+            "remove_medicine" -> {
+                val n = a.str("name") ?: return err("name is required")
+                return host.removeMedicine(n.take(80), a.flag("confirmed") == true)
             }
             "remember_health_detail" -> {
                 val k = a.str("kind")?.lowercase() ?: return err("kind is required")

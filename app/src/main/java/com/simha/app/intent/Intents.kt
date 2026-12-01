@@ -70,6 +70,9 @@ object Lex {
     val daily = listOf("every day", "everyday", "daily", "each day", "every morning", "every night", "every evening", "roz", "rozana", "har din", "रोज़", "रोज", "रोजाना", "रोज़ाना", "हर दिन", "हर रोज", "प्रतिदिन", "ప్రతి రోజు", "ప్రతిరోజు", "రోజూ", "ಪ್ರತಿದಿನ", "ದಿನಾ", "ದಿನವೂ", "ಪ್ರತಿ ದಿನ", "தினமும்", "ஒவ்வொரு நாளும்")
     val weekdays = listOf("weekdays", "every weekday", "monday to friday")
     val every = listOf("every", "each", "har", "हर", "प्रति", "ప్రతి", "ಪ್ರತಿ", "ஒவ்வொரு")
+    val change = listOf("change", "move", "shift", "edit", "update", "reschedule", "postpone", "badal", "badlo", "बदल", "బదల", "మార్చ", "ಬದಲಾಯಿಸ", "ಬದಲಿಸ", "மாற்று", "மாத்து")
+    val create = listOf("set", "make", "add", "create", "put", "लगा", "बना", "పెట్ట", "ಇಡು", "ಇಡಿ", "வை")
+    val remNoun = listOf("reminder", "reminders", "रिमाइंडर", "రిమైండర్", "ರಿಮೈಂಡರ್", "ரிமைண்டர்")
     val tomorrow = listOf("tomorrow", "kal", "कल", "రేపు", "ನಾಳೆ", "நாளை")
     val month = listOf("every month", "monthly", "har mahine", "हर महीने", "महीने की", "ప్రతి నెల", "ಪ್ರತಿ ತಿಂಗಳು", "ஒவ்வொரு மாதமும்", "மாதந்தோறும்")
     val dayNames: Map<DayOfWeek, List<String>> = mapOf(
@@ -206,6 +209,7 @@ object Parser {
         }
 
         if (has(t, Lex.alarm)) {
+            if (has(t, Lex.change) && !(has(t, Lex.create) && times(t, now).isNotEmpty())) return null
             if (cancelHit(t)) return Cmd.AlarmCancel(times(t, now).firstOrNull())
             val w = whenOf(t, now)
             val wake = has(t, listOf("wake", "jaga", "utha", "जगा", "उठा", "లేపు", "ಎಬ್ಬಿಸು", "எழுப்பு"))
@@ -220,6 +224,8 @@ object Parser {
                 val w = what(t.replace(Regex("\\d{1,3}\\s*\\S*"), " ")).ifBlank { if (t.contains("timer")) "timer" else "" }
                 return Cmd.Remind(w, listOf("%02d:%02d".format(at.hour, at.minute)), Rule.ONCE, at.toLocalDate().toString())
             }
+            val making = has(t, Lex.create) && times(t, now).isNotEmpty()
+            if (has(t, Lex.remNoun) && !making && (cancelHit(t) || has(t, Lex.change) || (has(t, Lex.list) && times(t, now).isEmpty()))) return null
             val w = whenOf(t, now)
             return Cmd.Remind(what(w.rest), times(w.rest, now, false, w.date), w.rule, w.date)
         }

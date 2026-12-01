@@ -16,6 +16,22 @@ class IntentTest {
     private val today = "2026-11-28"
 
     private fun p(s: String): Cmd? = Parser.parse(s, now)
+
+    @Test
+    fun reminderEditsGoToTheAssistant() {
+        listOf(
+            "cancel my 5 pm reminder",
+            "change the medicine reminder to 6 pm",
+            "move my reminder to tomorrow",
+            "what reminders do i have",
+            "change my alarm to 7",
+            "दवा वाला रिमाइंडर हटाओ",
+            "రిమైండర్ రద్దు చేయి",
+        ).forEach { assertEquals(it, null, p(it)) }
+        assertTrue(p("remind me in 45 mins to turn off the gas") is Cmd.Remind)
+        assertTrue(p("reminder at 5 pm to call mom") is Cmd.Remind)
+        assertTrue(p("set a reminder at 9 to turn off the gas") is Cmd.Remind)
+    }
     private fun eq(c: List<Pair<String, Cmd?>>) {
         val bad = c.mapNotNull { (k, v) -> val a = p(k); if (a != v) "[$k] expected=$v actual=$a" else null }
         if (bad.isNotEmpty()) throw AssertionError("MISMATCH " + bad.size + "\n" + bad.joinToString("\n"))

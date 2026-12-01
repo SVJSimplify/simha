@@ -1,13 +1,13 @@
 package com.simha.app.care
 
 object ToolIndex {
-    val core = listOf("note_task", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "find_nearby", "change_setting", "send_family_alert", "remember_health_detail", "find_tool")
+    val core = listOf("note_task", "list_reminders", "change_reminder", "cancel_reminder", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "find_nearby", "change_setting", "send_family_alert", "remember_health_detail", "find_tool")
 
     private class Entry(val tools: List<String>, val words: List<String>, val types: Set<NodeType> = emptySet(), val forms: Set<TaskType> = emptySet())
 
     private val entries = listOf(
         Entry(
-            listOf("add_medicine", "take_medicine", "list_medicines"),
+            listOf("add_medicine", "take_medicine", "list_medicines", "update_medicine", "remove_medicine"),
             listOf("medicine", "medicines", "tablet", "tablets", "pill", "pills", "dose", "capsule", "syrup", "insulin", "दवा", "दवाई", "गोली", "మందు", "మాత్ర", "ಔಷಧ", "ಮಾತ್ರೆ", "மருந்து", "மாத்திரை"),
             setOf(NodeType.Medicine), setOf(TaskType.Medicine),
         ),
@@ -22,7 +22,7 @@ object ToolIndex {
             setOf(NodeType.Person),
         ),
         Entry(listOf("add_contact", "set_call_approval"), listOf("add", "save", "number", "contact", "allow", "नंबर", "జోడించు", "ಸೇರಿಸು", "சேர்")),
-        Entry(listOf("set_reminder"), listOf("remind", "reminder", "alarm", "later", "tomorrow", "याद", "గుర్తు", "ನೆನಪಿಸು", "நினைவூட்டு"), forms = setOf(TaskType.Reminder)),
+        Entry(listOf("list_reminders", "change_reminder", "cancel_reminder"), listOf("remind", "reminder", "alarm", "later", "tomorrow", "याद", "గుర్తు", "ನೆನಪಿಸು", "நினைவூட்டு"), forms = setOf(TaskType.Reminder)),
         Entry(
             listOf("log_diary"),
             listOf("water", "drank", "ate", "eat", "food", "lunch", "dinner", "breakfast", "sleep", "slept", "walk", "visited", "mood", "पानी", "खाना", "नींद", "నీళ్లు", "నిద్ర", "ನೀರು", "ನಿದ್ರೆ", "தண்ணீர்", "தூக்கம்"),

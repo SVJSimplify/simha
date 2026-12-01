@@ -43,7 +43,6 @@ private class HealthHost(private val approved: Boolean = false) : ToolHost {
     override suspend fun recordingApproved() = false
     override suspend fun startRecording(): String { calls += "record"; return "ok" }
     override suspend fun lookWithCamera(question: String) = "ok"
-    override suspend fun setReminder(text: String, minutes: Int) = "ok"
     override suspend fun updateProfileField(field: String, value: String) = "ok"
     override suspend fun rememberHealthDetail(kind: String, text: String): String { saved += kind to text; return "saved" }
     override suspend fun medicalProfile() = com.simha.app.logic.MedicalProfile()

@@ -25,12 +25,24 @@ import java.util.UUID
 
 class CareEngine(private val app: Context, private val sl: ServiceLocator) {
     val forms = FormStack()
+    val tasks = Tasks(DaoTaskStore(sl.agenda))
+    private var reAsk: String? = null
     private val said = mutableListOf<String>()
     private val flags = mutableSetOf<Flag>()
     var urgent = false
         private set
     var asked = false
         private set
+
+    init {
+        forms.import(CareStore.forms(app))
+        tasks.restoreRecent(CareStore.recent(app))
+    }
+
+    fun saveState() {
+        CareStore.saveForms(app, forms.export())
+        CareStore.saveRecent(app, tasks.recent)
+    }
 
     fun newTurn() {
         said.clear()
@@ -43,6 +55,7 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         said.clear()
         flags.clear()
         urgent = false
+        saveState()
     }
 
     fun reply(): String? = said.joinToString(" ").ifBlank { null }
@@ -57,11 +70,20 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
 
     suspend fun note(args: JsonObject, lc: Context): String {
         val type = TaskType.of(args.s("type")?.lowercase() ?: "") ?: return err("type must be medicine, reminder, symptom or intake")
-        val now = LocalTime.now()
         val slots = mutableMapOf<String, String>()
         listOf("name", "dose", "what", "since", "severity", "kind", "amount", "repeat").forEach { k -> args.s(k)?.let { slots[k] = it.take(120) } }
+        val zNow = tasks.now()
+        val rep = if (type == TaskType.Reminder) Repeat.parse(listOfNotNull(args.s("repeat"), args.s("time")).joinToString(" "), zNow) else null
+        if (type == TaskType.Reminder && !args.s("repeat").isNullOrBlank() && rep == null) {
+            return err("Could not understand how often. Ask the person: once, every day, weekdays, which days, or every few hours? Then call note_task again with that repeat.")
+        }
+        val now = Repeat.timeRef(rep?.second ?: "", zNow)
         args.s("time")?.let { raw -> Clock.resolveAll(raw, now).takeIf { it.isNotEmpty() }?.let { slots["time"] = it.joinToString(",") } }
         slots["kind"]?.let { slots["kind"] = it.lowercase() }
+        rep?.let { (rule, date) ->
+            slots["rule"] = rule
+            if (date.isNotBlank()) slots["date"] = date
+        }
         forms.offer(type, slots)
         return process(lc)
     }
@@ -76,9 +98,17 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
             return lc.getString(R.string.cf_cancelled).also { said += it }
         }
         if (Slots.otherIntent(text, type)) return null
-        val v = Slots.value(slot, text, LocalTime.now()) ?: return null
+        val zNow = tasks.now()
+        val rep = if (type == TaskType.Reminder && slot == "time") Repeat.parse(text, zNow) else null
+        val date = rep?.second?.ifBlank { null } ?: forms.forms.firstOrNull { it.type == type }?.slots?.get("date") ?: ""
+        val v = Slots.value(slot, text, if (slot == "time") Repeat.timeRef(date, zNow) else zNow.toLocalTime()) ?: return null
         newTurn()
-        forms.offer(type, mapOf(slot to v))
+        val add = mutableMapOf(slot to v)
+        rep?.let { (rule, d) ->
+            add["rule"] = rule
+            if (d.isNotBlank()) add["date"] = d
+        }
+        forms.offer(type, add)
         process(lc)
         return reply()
     }
@@ -86,12 +116,20 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
     private suspend fun process(lc: Context): String {
         val done = mutableListOf<String>()
         var ask: String? = null
+        reAsk = null
         for (step in forms.drain()) {
             when (step) {
-                is Step.Done -> done += execute(step.form, lc)
+                is Step.Done -> execute(step.form, lc).takeIf { it.isNotBlank() }?.let { done += it }
                 is Step.Ask -> ask = question(step.form.type, step.slot, lc).also { said += it; asked = true }
             }
         }
+        if (ask == null) reAsk?.let { q ->
+            ask = q
+            said += q
+            asked = true
+        }
+        reAsk = null
+        saveState()
         return buildJsonObject {
             put("status", if (ask == null) "saved" else "need_more")
             if (done.isNotEmpty()) put("done", done.joinToString(" "))
@@ -138,7 +176,10 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
                 val g = sl.guardian
                 val old = g.medicines().first().firstOrNull { it.name.equals(name, true) }
                 val times = ((old?.times ?: emptyList()) + newTimes).distinct().sorted()
-                g.saveMedicine(Medicine(old?.id ?: UUID.randomUUID().toString(), old?.name ?: name, s["dose"] ?: old?.dose ?: "", times, old?.stock, true))
+                g.saveMedicine(
+                    old?.let { o -> o.copy(dose = s["dose"] ?: o.dose, times = times, active = true) }
+                        ?: Medicine(UUID.randomUUID().toString(), name, s["dose"] ?: "", times, null, true)
+                )
                 Wake.scheduleAll(app)
                 sl.graph.upsert(NodeType.Medicine, name, 2)
                 said += lc.getString(R.string.cf_done_med, name, time)
@@ -147,14 +188,24 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
             }
             TaskType.Reminder -> {
                 val what = s["what"]!!
-                val time = s["time"]!!.split(",").first().trim()
-                val now = LocalDateTime.now()
-                var at = now.toLocalDate().atTime(LocalTime.parse(time))
-                if (!at.isAfter(now)) at = at.plusDays(1)
-                Wake.scheduleFollowUp(app, at.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), what)
-                sl.repo.audit("reminder_set", jo("at" to time))
-                said += lc.getString(R.string.cf_done_rem, what, show(time, lang))
-                "Reminder saved for $time."
+                val rule = s["rule"] ?: com.simha.app.agenda.Rule.ONCE
+                val date = s["date"] ?: ""
+                val made = s["time"]!!.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct().mapNotNull { tasks.create("reminder", what, it, rule, date) }
+                if (made.isEmpty()) {
+                    forms.offer(TaskType.Reminder, s.filterKeys { it != "time" && it != "date" })
+                    reAsk = lc.getString(R.string.cf_ask_rem_time)
+                    return ""
+                }
+                com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("reminder") {
+                    made.forEach { sl.agenda.put(it.copy(active = false)) }
+                    Wake.scheduleAll(app)
+                    true
+                })
+                Wake.scheduleAll(app)
+                sl.repo.audit("reminder_set", jo("at" to made.joinToString(",") { it.time }, "rule" to rule))
+                val times = made.joinToString(", ") { show(it.time, lang) }
+                said += lc.getString(R.string.cf_done_rem, what, times + com.simha.app.intent.Runner(app, sl).rulePhrase(rule, made.first().date, lc, lang))
+                "Reminder saved: " + made.joinToString("; ") { tasks.line(it) } + "."
             }
             TaskType.Symptom -> {
                 val what = s["what"]!!
@@ -202,6 +253,89 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         return allergies.firstOrNull { a -> val x = a.lowercase(); n.contains(x) || x.contains(n) || (x.length >= 5 && n.contains(x.take(5))) }
     }
 
+    private fun lines(items: List<com.simha.app.agenda.AgendaItem>) = kotlinx.serialization.json.buildJsonArray {
+        items.forEach { add(kotlinx.serialization.json.JsonPrimitive(tasks.line(it))) }
+    }
+
+    private suspend fun picked(ref: String, onOne: suspend (com.simha.app.agenda.AgendaItem) -> String): String {
+        val all = tasks.visible()
+        if (all.isEmpty()) return buildJsonObject { put("error", "There are no reminders or alarms set.") }.toString()
+        return when (val p = tasks.pick(ref)) {
+            is Pick.One -> onOne(p.item)
+            is Pick.Many -> buildJsonObject {
+                put("candidates", lines(p.items))
+                put("instruction", "Several reminders match. Ask the person which one, naming each briefly, then call again with its ref.")
+            }.toString()
+            Pick.None -> buildJsonObject {
+                put("error", "No reminder matches that.")
+                put("reminders", lines(all.take(10)))
+                put("instruction", "Ask which one they mean, then call again with its ref.")
+            }.toString()
+        }
+    }
+
+    suspend fun listReminders(): String {
+        val all = tasks.visible()
+        return buildJsonObject {
+            put("reminders", lines(all.take(10)))
+            if (all.size > 10) put("more", all.size - 10)
+            put("instruction", if (all.isEmpty()) "There are no reminders or alarms. Say so briefly." else "Tell the person the ones they asked about in plain words, not as a list. Never read the refs aloud.")
+        }.toString()
+    }
+
+    suspend fun changeReminder(ref: String, what: String?, time: String?, repeat: String?): String {
+        if (what.isNullOrBlank() && time.isNullOrBlank() && repeat.isNullOrBlank()) return err("Say what to change: what, time or repeat")
+        val zNow = tasks.now()
+        val rule = Repeat.parse(listOfNotNull(repeat, time).joinToString(" "), zNow)
+        if (!repeat.isNullOrBlank() && rule == null) return err("Could not understand how often. Ask: once, today, tomorrow, every day, weekdays, or which days?")
+        val r = picked(ref) { old ->
+            val day = rule?.second?.ifBlank { null } ?: if (rule == null && old.rule == com.simha.app.agenda.Rule.ONCE) old.date else ""
+            val nt = time?.let { raw -> Clock.resolveAll(raw, Repeat.timeRef(day, zNow)).firstOrNull() ?: return@picked err("Could not understand the time. Ask the person for the new time again.") }
+            val n = tasks.update(old, what, nt, rule) ?: return@picked err("That time has already passed. Ask for a later time.")
+            com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("reminder_change") {
+                sl.agenda.put(old)
+                Wake.scheduleAll(app)
+                true
+            })
+            Wake.scheduleAll(app)
+            sl.repo.audit("reminder_changed", jo("ref" to TaskResolver.ref(n.id), "time" to n.time, "rule" to n.rule))
+            buildJsonObject {
+                put("status", "changed")
+                put("reminder", tasks.line(n))
+                put("instruction", "Confirm the change in one short sentence with the new time.")
+            }.toString()
+        }
+        saveState()
+        return r
+    }
+
+    suspend fun cancelReminder(ref: String, confirmed: Boolean): String {
+        val r = picked(ref) { a ->
+            if (!confirmed) {
+                tasks.touch(a.id)
+                return@picked buildJsonObject {
+                    put("refused", "Not cancelled yet. Ask the person one yes or no question naming it, for example: shall I cancel the reminder to " + a.what.ifBlank { "wake up" } + " at " + a.time + "? Call again with confirmed true and ref " + TaskResolver.ref(a.id) + " only after a clear yes.")
+                    put("reminder", tasks.line(a))
+                }.toString()
+            }
+            tasks.cancel(a)
+            com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("reminder_cancel") {
+                tasks.restore(a)
+                Wake.scheduleAll(app)
+                true
+            })
+            Wake.scheduleAll(app)
+            sl.repo.audit("reminder_cancelled", jo("ref" to TaskResolver.ref(a.id), "kind" to a.kind))
+            buildJsonObject {
+                put("status", "cancelled")
+                put("reminder", tasks.line(a))
+                put("instruction", "Confirm in one short sentence that it is cancelled and that they can say undo.")
+            }.toString()
+        }
+        saveState()
+        return r
+    }
+
     suspend fun brief(now: LocalDateTime = LocalDateTime.now()): List<String> {
         val snap = sl.prefs.snap()
         val ms = System.currentTimeMillis()
@@ -223,6 +357,9 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         if (runCatching { Weather.isHeatDay(app) }.getOrDefault(false)) out += "Weather: heat day, risk of dehydration"
         if (flags.isNotEmpty()) out += "Watch today: " + flags.joinToString(", ") { it.name }
         if (forms.forms.isNotEmpty()) out += "Unfinished tasks: " + openFormLines().joinToString("; ")
+        val up = runCatching { tasks.visible() }.getOrDefault(emptyList())
+        if (up.isNotEmpty()) out += "Reminders and alarms set (" + up.size + "): " + up.take(8).joinToString("; ") { tasks.line(it) }
+        tasks.recent.firstNotNullOfOrNull { id -> up.firstOrNull { it.id == id } }?.let { out += "Reminder last made or changed: ref " + TaskResolver.ref(it.id) + " (" + it.what.ifBlank { it.kind } + ")" }
         return out
     }
 }
@@ -262,4 +399,10 @@ object CareStore {
     fun talked(ctx: Context) = p(ctx).edit().putLong("last_talk", System.currentTimeMillis()).apply()
     fun lastMaint(ctx: Context): Long = p(ctx).getLong("last_graph_maint", 0L)
     fun maintained(ctx: Context) = p(ctx).edit().putLong("last_graph_maint", System.currentTimeMillis()).apply()
+    fun forms(ctx: Context): String? = p(ctx).getString("forms", null)
+    fun saveForms(ctx: Context, json: String) = p(ctx).edit().putString("forms", json).apply()
+    fun recent(ctx: Context): List<String> =
+        if (System.currentTimeMillis() - p(ctx).getLong("recent_at", 0L) > 2 * 3_600_000L) emptyList()
+        else p(ctx).getString("recent", "").orEmpty().split(",").filter { it.isNotBlank() }
+    fun saveRecent(ctx: Context, ids: List<String>) = p(ctx).edit().putString("recent", ids.joinToString(",")).putLong("recent_at", System.currentTimeMillis()).apply()
 }

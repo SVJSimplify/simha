@@ -105,12 +105,12 @@ object Wake {
 
     fun scheduleFollowUp(ctx: Context, at: Long, text: String) {
         val app = ctx.applicationContext
-        val am = app.getSystemService(AlarmManager::class.java) ?: return
-        val code = 7000 + ((at / 60_000) % 900).toInt()
-        setAt(app, am, code, at) {
-            putExtra(X_KIND, "followup")
-            putExtra(X_TAG, text)
-            putExtra(X_AT, at)
+        scope.launch {
+            guard("followup") {
+                val sl = (app as SimhaApp).sl
+                com.simha.app.care.Tasks(com.simha.app.care.DaoTaskStore(sl.agenda)).createAt("followup", text, at)
+                reschedule(app, true)
+            }
         }
         audit(app, "followup_scheduled", jo("in_minutes" to ((at - System.currentTimeMillis()) / 60_000)))
     }
@@ -239,22 +239,29 @@ object Wake {
         val items = sl.agenda.active().mapNotNull { a ->
             if (a.nextAt > now - 60_000L) a else {
                 val n = com.simha.app.agenda.Recur.next(a.rule, a.time, a.date, a.createdAt, nowZ)
-                if (n == null) {
-                    sl.agenda.put(a.copy(active = false))
-                    null
-                } else a.copy(nextAt = n.toInstant().toEpochMilli()).also { sl.agenda.put(it) }
+                when {
+                    n != null -> a.copy(nextAt = n.toInstant().toEpochMilli()).also { sl.agenda.put(it) }
+                    a.rule == com.simha.app.agenda.Rule.ONCE && a.kind != "alarm" && now - a.nextAt < 12 * 3_600_000L -> a.copy(nextAt = now + 5_000L).also { sl.agenda.put(it) }
+                    else -> {
+                        sl.agenda.put(a.copy(active = false))
+                        null
+                    }
+                }
             }
         }
-        val codes = items.map { com.simha.app.agenda.AgendaStore.code(it.id) }
+        val byId = com.simha.app.agenda.AgendaStore.assign(items.map { it.id })
+        if (byId.size < items.size) Log.w("Simha", "agenda codes full: " + (items.size - byId.size) + " items not scheduled")
         items.forEach { a ->
-            setAt(ctx, am, com.simha.app.agenda.AgendaStore.code(a.id), a.nextAt) {
+            val code = byId[a.id] ?: return@forEach
+            setAt(ctx, am, code, a.nextAt) {
                 putExtra(X_KIND, "agenda")
                 putExtra(X_TAG, a.id)
                 putExtra(X_AT, a.nextAt)
             }
         }
+        val codes = byId.values.toSet()
         val old = com.simha.app.agenda.AgendaStore.codes(ctx).mapNotNull { it.toIntOrNull() }.toSet()
-        (old - codes.toSet()).forEach { cancelCode(ctx, am, it) }
+        (old - codes).forEach { cancelCode(ctx, am, it) }
         com.simha.app.agenda.AgendaStore.setCodes(ctx, codes.map { it.toString() }.toSet())
     }
 
@@ -266,8 +273,12 @@ object Wake {
         val time = runCatching {
             java.time.LocalTime.parse(a.time).format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.forLanguageTag(lang)))
         }.getOrDefault(a.time)
-        val say = if (a.kind == "alarm") lc.getString(R.string.ix_fire_alarm, time) else lc.getString(R.string.ix_fire_rem, a.what)
-        com.simha.app.agenda.AgendaStore.fired(ctx, if (a.kind == "alarm") say else a.what)
+        val say = when (a.kind) {
+            "alarm" -> lc.getString(R.string.ix_fire_alarm, time)
+            "followup" -> a.what
+            else -> lc.getString(R.string.ix_fire_rem, a.what)
+        }
+        if (a.kind != "followup") com.simha.app.agenda.AgendaStore.fired(ctx, if (a.kind == "alarm") say else a.what)
         val after = java.time.Instant.ofEpochMilli(maxOf(System.currentTimeMillis(), a.nextAt) + 60_000L).atZone(ZoneId.systemDefault())
         val n = com.simha.app.agenda.Recur.next(a.rule, a.time, a.date, a.createdAt, after)
         sl.agenda.put(if (n == null) a.copy(active = false) else a.copy(nextAt = n.toInstant().toEpochMilli()))

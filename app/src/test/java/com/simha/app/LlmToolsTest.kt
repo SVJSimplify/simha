@@ -49,7 +49,10 @@ private class FakeHost(
     override suspend fun recordingApproved() = recordApproved
     override suspend fun startRecording(): String { calls += "record"; return "recording" }
     override suspend fun lookWithCamera(question: String): String { calls += "camera"; return "a cup" }
-    override suspend fun setReminder(text: String, minutes: Int): String { calls += "reminder:$minutes"; return "set" }
+    override suspend fun changeReminder(ref: String, what: String?, time: String?, repeat: String?): String { calls += "rem_change:$ref:$time:$repeat"; return "{\"status\":\"changed\"}" }
+    override suspend fun cancelReminder(ref: String, confirmed: Boolean): String { calls += "rem_cancel:$ref:$confirmed"; return "{}" }
+    override suspend fun updateMedicine(name: String, dose: String?, times: List<String>?): String { calls += "med_change:$name:$dose:" + times?.joinToString("+"); return "{}" }
+    override suspend fun removeMedicine(name: String, confirmed: Boolean): String { calls += "med_remove:$name:$confirmed"; return "{}" }
     override suspend fun updateProfileField(field: String, value: String): String { calls += "profile:$field"; return "ok" }
     override suspend fun rememberHealthDetail(kind: String, text: String): String { calls += "health:$kind:$text"; return "saved" }
     override suspend fun medicalProfile() = MedicalProfile(allergies = "peanuts", medicines = "EpiPen")
@@ -218,7 +221,7 @@ class LlmToolsTest {
         assertTrue(dispatch(host, "log_symptom", "{not json").contains("error"))
         assertTrue(dispatch(host, "log_symptom", "{}").contains("error"))
         assertTrue(dispatch(host, "launch_missiles", "{}").contains("Unknown tool"))
-        assertTrue(dispatch(host, "set_reminder", """{"text":"x","minutes":0}""").contains("error"))
+        assertTrue(dispatch(host, "change_reminder", """{"ref":"it"}""").contains("error"))
         assertTrue(dispatch(host, "update_profile_field", """{"field":"password","value":"x"}""").contains("error"))
         assertTrue(host.calls.isEmpty())
         assertEquals(5, host.audits.size)
@@ -362,12 +365,30 @@ class LlmToolsTest {
     }
 
     @Test
+    fun reminderAndMedicineEditToolsValidate() {
+        val h = FakeHost()
+        dispatch(h, "change_reminder", """{"ref":"it","time":"18:00"}""")
+        dispatch(h, "cancel_reminder", """{"ref":"the 5 pm one"}""")
+        dispatch(h, "cancel_reminder", """{"ref":"3fa8c1","confirmed":true}""")
+        dispatch(h, "update_medicine", """{"name":"Metformin","times":["20:00","8.00"]}""")
+        dispatch(h, "remove_medicine", """{"name":"Metformin","confirmed":"true"}""")
+        assertEquals(
+            listOf("rem_change:it:18:00:null", "rem_cancel:the 5 pm one:false", "rem_cancel:3fa8c1:true", "med_change:Metformin:null:08:00+20:00", "med_remove:Metformin:true"),
+            h.calls,
+        )
+        assertTrue(dispatch(h, "cancel_reminder", "{}").contains("error"))
+        assertTrue(dispatch(h, "update_medicine", """{"name":"Metformin"}""").contains("error"))
+        assertTrue(dispatch(h, "update_medicine", """{"name":"Metformin","times":["99:00"]}""").contains("error"))
+        assertEquals(5, h.calls.size)
+    }
+
+    @Test
     fun definitionsCoverAllTools() {
         val names = SimhaTools.definitions.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
         val expected = setOf(
             "get_profile", "list_contacts", "get_status", "log_symptom", "mark_checkin_ok", "open_emergency_screen",
             "dial_emergency", "call_contact", "dial_contact", "add_contact", "set_call_approval", "send_family_alert", "start_recording", "look_with_camera",
-            "set_reminder", "update_profile_field", "remember_health_detail", "get_first_aid", "log_diary", "remember",
+            "list_reminders", "change_reminder", "cancel_reminder", "update_medicine", "remove_medicine", "update_profile_field", "remember_health_detail", "get_first_aid", "log_diary", "remember",
             "take_medicine", "list_medicines", "scam_check", "play_family_messages", "add_medicine", "note_task", "find_tool", "phone_action", "find_nearby", "change_setting",
         )
         assertEquals(expected, names)

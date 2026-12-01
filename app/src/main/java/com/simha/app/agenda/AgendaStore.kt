@@ -8,5 +8,24 @@ object AgendaStore {
     fun fired(ctx: Context, what: String) = p(ctx).edit().putString("last", what).putLong("last_at", System.currentTimeMillis()).apply()
     fun codes(ctx: Context): Set<String> = p(ctx).getStringSet("codes", emptySet()) ?: emptySet()
     fun setCodes(ctx: Context, c: Set<String>) = p(ctx).edit().putStringSet("codes", c).apply()
-    fun code(id: String): Int = 8000 + Math.floorMod(id.hashCode(), 900)
+    const val BASE = 8000
+    const val SPAN = 1000
+
+    fun assign(ids: Collection<String>): Map<String, Int> {
+        val used = HashSet<Int>()
+        val out = LinkedHashMap<String, Int>()
+        ids.distinct().sorted().forEach { id ->
+            var c = Math.floorMod(id.hashCode(), SPAN)
+            var n = 0
+            while (c in used && n < SPAN) {
+                c = (c + 1) % SPAN
+                n++
+            }
+            if (n < SPAN) {
+                used += c
+                out[id] = BASE + c
+            }
+        }
+        return out
+    }
 }

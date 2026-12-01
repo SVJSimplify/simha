@@ -47,7 +47,7 @@ fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
     val onText = stringResource(R.string.v2_rem_on)
     val alarm = stringResource(R.string.v2_alarm)
     val title = stringResource(R.string.v2_reminders)
-    val shown = items.filter { it.active || it.rule != Rule.ONCE }
+    val shown = items.filter { it.kind != "followup" && (it.active || it.rule != Rule.ONCE) }
 
     fun set(a: AgendaItem, on: Boolean) {
         scope.launch {
