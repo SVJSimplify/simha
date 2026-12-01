@@ -265,6 +265,7 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                         onKnows = { nav.navigate("knows") },
                         onUnwell = { nav.navigate("talk/unwell") },
                         onHelp = { nav.navigate("emergency") },
+                        onTalk = { nav.navigate("talk/chat") },
                     )
                 }
                 composable("settings") { SettingsScreen { nav.navigate("set/$it") } }

@@ -134,6 +134,7 @@ object Repeat {
         if (date.isNotBlank() && date != now.toLocalDate().toString()) LocalTime.MIDNIGHT else now.toLocalTime()
 
     fun spoken(rule: String, date: String): String = when {
+        rule.startsWith(Triggers.PREFIX) -> Triggers.spoken(rule)
         rule == Rule.ONCE -> if (date.isBlank()) "once" else "once on $date"
         rule == Rule.DAILY -> "every day"
         rule == Rule.WEEKDAYS -> "weekdays"
@@ -198,6 +199,12 @@ class Tasks(
     suspend fun pick(ref: String): Pick = TaskResolver.resolve(ref, visible(), recent, now().toLocalTime())
 
     suspend fun update(a: AgendaItem, what: String?, time: String?, rule: Pair<String, String>?): AgendaItem? {
+        if (a.rule.startsWith(Triggers.PREFIX) && rule == null) {
+            val n = a.copy(what = what?.ifBlank { null } ?: a.what, active = true)
+            store.put(n)
+            touch(n.id)
+            return n
+        }
         val now = now()
         val nt = time ?: a.time
         val lt = runCatching { LocalTime.parse(nt) }.getOrNull() ?: return null
@@ -211,7 +218,12 @@ class Tasks(
             }
         }
         val next = Recur.next(nr, nt, d, a.createdAt, now) ?: return null
-        val n = a.copy(what = what?.ifBlank { null } ?: a.what, time = "%02d:%02d".format(lt.hour, lt.minute), rule = nr, date = d, nextAt = next.toInstant().toEpochMilli(), active = true)
+        val nextAt = if (a.kind == "appointment") {
+            val oldAt = runCatching { LocalDate.parse(a.date).atTime(LocalTime.parse(a.time)).atZone(now.zone).toInstant().toEpochMilli() }.getOrNull()
+            val lead = oldAt?.let { (it - a.nextAt).coerceAtLeast(0L) } ?: 0L
+            maxOf(clock() + 60_000L, next.toInstant().toEpochMilli() - lead)
+        } else next.toInstant().toEpochMilli()
+        val n = a.copy(what = what?.ifBlank { null } ?: a.what, time = "%02d:%02d".format(lt.hour, lt.minute), rule = nr, date = d, nextAt = nextAt, active = true)
         store.put(n)
         touch(n.id)
         return n
@@ -237,6 +249,8 @@ class Tasks(
             else -> next.dayOfWeek.name.lowercase().take(3) + " " + next.toLocalDate()
         }
         val what = a.what.ifBlank { if (a.kind == "alarm") "alarm" else "reminder" }
+        if (a.rule.startsWith(Triggers.PREFIX)) return "ref " + TaskResolver.ref(a.id) + ": " + what + " (" + a.kind + "), " + Triggers.spoken(a.rule)
+        if (a.kind == "appointment") return "ref " + TaskResolver.ref(a.id) + ": " + what + " (appointment) on " + a.date + " at " + a.time + ", reminder " + day + " at " + "%02d:%02d".format(next.hour, next.minute)
         return "ref " + TaskResolver.ref(a.id) + ": " + what + " (" + a.kind + "), " + a.time + ", " + Repeat.spoken(a.rule, a.date) + ", next " + day
     }
 }

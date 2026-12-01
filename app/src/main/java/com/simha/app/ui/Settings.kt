@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
@@ -64,6 +67,7 @@ import com.simha.app.ui.meds.TimeDialog
 import com.simha.app.ui.meds.showTime
 import com.simha.app.ui.talk.AiSettingsSection
 import com.simha.app.ui.theme.LocalSimha
+import com.simha.app.ui.theme.SimhaShape
 import com.simha.app.update.UpdateBanner
 import com.simha.app.update.UpdateState
 import com.simha.app.wake.Wake
@@ -104,41 +108,102 @@ fun SettingsScreen(onPage: (String) -> Unit) {
             Item("checkins", R.string.r4c_s_checkins, R.string.v2_h_checkins, androidx.compose.material.icons.Icons.Rounded.Schedule, c.goldContainer, c.onGoldContainer),
         ),
         listOf(
+            Item("voice", R.string.h_voice, 0, androidx.compose.material.icons.Icons.Rounded.GraphicEq, c.goldContainer, c.onGoldContainer),
             Item("ai", R.string.m_set_ai, R.string.v2_h_ai, androidx.compose.material.icons.Icons.Rounded.RecordVoiceOver, c.fill, c.onFill),
             Item("permissions", R.string.hub_title, R.string.v2_h_perm, androidx.compose.material.icons.Icons.Rounded.Shield, c.dangerContainer, c.emergency),
             Item("privacy", R.string.r4c_s_privacy, R.string.v2_h_privacy, androidx.compose.material.icons.Icons.Rounded.Lock, c.surface2, c.text),
             Item("about", R.string.r4c_s_about, R.string.v2_h_about, androidx.compose.material.icons.Icons.Rounded.Info, c.surface2, c.text),
         ),
     )
+    val lang = LocalLang.current
+    val voiceHint = com.simha.app.voice.Sarvam.chosen(lang).name + " · " + java.util.Locale.forLanguageTag(lang).getDisplayLanguage(java.util.Locale.forLanguageTag(lang))
     TabFrame {
         AnimatedEntrance(0) { Text(stringResource(R.string.set_title), style = MaterialTheme.typography.headlineLarge) }
         Reveal(missing) {
             AnimatedEntrance(1, Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(c.goldContainer).padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.VerifiedUser, null, Modifier.size(28.dp), tint = c.onGoldContainer)
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.v2_ready_title), style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                            Text(stringResource(R.string.v2_ready_sub), style = MaterialTheme.typography.bodySmall, color = c.text2)
-                        }
-                    }
-                    PillButton(stringResource(R.string.hub_all), { onPage("permissions") }, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Fingerprint, Tone.Gold)
-                }
+                PermissionCard { onPage("permissions") }
             }
         }
         groups.forEachIndexed { gi, g ->
             AnimatedEntrance(gi + 2, Modifier.fillMaxWidth()) {
                 Group {
                     g.forEachIndexed { i, it ->
-                        GroupRow(stringResource(it.label), stringResource(it.hint), it.icon, it.bg, it.fg, { onPage(it.page) }, divider = i < g.lastIndex)
+                        val hint = if (it.page == "voice") voiceHint else stringResource(it.hint)
+                        GroupRow(stringResource(it.label), hint, it.icon, it.bg, it.fg, { onPage(it.page) }, divider = i < g.lastIndex)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun PermissionCard(onFix: () -> Unit) {
+    val c = LocalSimha.current
+    val shape = SimhaShape()
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(c.goldContainer).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.VerifiedUser, null, Modifier.size(28.dp), tint = c.onGoldContainer)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.v2_ready_title), style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = c.onGoldContainer)
+                Text(stringResource(R.string.v2_ready_sub), style = MaterialTheme.typography.bodySmall, color = c.onGoldContainer)
+            }
+        }
+        PillButton(stringResource(R.string.hub_all), onFix, Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.Fingerprint, Tone.Gold)
+    }
+}
+
+@Composable
+fun VoicePage() {
+    val ctx = LocalContext.current
+    val c = LocalSimha.current
+    val lang = LocalLang.current
+    val sl = (ctx.applicationContext as com.simha.app.SimhaApp).sl
+    val scope = rememberCoroutineScope()
+    val tag = when (lang) { "hi" -> "hi-IN"; "te" -> "te-IN"; "kn" -> "kn-IN"; "ta" -> "ta-IN"; else -> "en-IN" }
+    val client = remember { com.simha.app.voice.SarvamClient() }
+    var picked by remember { mutableStateOf(com.simha.app.voice.Sarvam.chosen(tag).id) }
+    var playing by remember { mutableStateOf<String?>(null) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    val sample = stringResource(R.string.h_voice_sample)
+    val noKey = stringResource(R.string.aiset_sarvam_missing)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Caption(stringResource(R.string.h_voice_hint))
+        Group {
+            val all = com.simha.app.voice.Sarvam.choices(tag)
+            all.forEachIndexed { i, v ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 68.dp).pressClick({
+                        picked = v.id
+                        com.simha.app.voice.VoicePrefs.set(ctx, tag, v.id)
+                    }).padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    TickMark(picked == v.id, c.success, size = 26.dp)
+                    Text(v.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    PillButton(
+                        stringResource(if (playing == v.id) R.string.aiset_testing else R.string.h_voice_play),
+                        {
+                            val key = sl.llmStore.sarvam().apiKey.trim()
+                            if (key.isBlank()) msg = noKey else scope.launch {
+                                playing = v.id
+                                msg = null
+                                val r = runCatching { client.ttsWith(key, sample, tag, v.voice) }.getOrElse { Result.failure(it) }
+                                r.onSuccess { sl.voice.playAudio(it, ".wav") }.onFailure { msg = it.message }
+                                playing = null
+                            }
+                        },
+                        Modifier.widthIn(max = 160.dp), androidx.compose.material.icons.Icons.Rounded.PlayArrow, Tone.Tonal, enabled = playing == null,
+                    )
+                }
+                if (i < all.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 54.dp).height(1.dp).background(c.border))
+            }
+        }
+        msg?.let { Body(it) }
     }
 }
 
@@ -157,6 +222,7 @@ fun SettingsPage(
             "people" -> R.string.r4c_s_people
             "checkins" -> R.string.r4c_s_checkins
             "ai" -> R.string.m_set_ai
+            "voice" -> R.string.h_voice
             "privacy" -> R.string.r4c_s_privacy
             "permissions" -> R.string.hub_title
             else -> R.string.r4c_s_about
@@ -168,6 +234,7 @@ fun SettingsPage(
             "people" -> PeoplePage(vm, onContacts)
             "checkins" -> CheckinsPage(vm, s)
             "ai" -> AiSettingsSection()
+            "voice" -> VoicePage()
             "privacy" -> PrivacyPage(vm, s, onAudit)
             "permissions" -> PermissionsHub()
             else -> AboutPage(vm, s)

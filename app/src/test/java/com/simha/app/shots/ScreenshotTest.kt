@@ -16,6 +16,10 @@ import com.android.resources.NightMode
 import com.simha.app.R
 import com.simha.app.ui.Body
 import com.simha.app.ui.HuePicker
+import com.simha.app.ui.NextUpCard
+import com.simha.app.ui.PermissionCard
+import com.simha.app.ui.TodayCard
+import com.simha.app.ui.TodayRow
 import com.simha.app.ui.PrimaryButton
 import com.simha.app.ui.ProvideLayout
 import com.simha.app.ui.SecondaryButton
@@ -60,6 +64,41 @@ class ScreenshotTest(private val v: Variant) {
         SimhaTheme(dark = v.dark, lang = v.lang) {
             ProvideLayout(WindowWidthSizeClass.Compact, v.lang) {
                 WelcomeScreen(name = "", onName = {}, onCommit = { _, _ -> })
+            }
+        }
+    }
+
+    @Test
+    fun homeCards() = paparazzi.snapshot(v.tag) {
+        SimhaTheme(dark = v.dark, lang = v.lang) {
+            ProvideLayout(WindowWidthSizeClass.Compact, v.lang) {
+                Column(
+                    Modifier.fillMaxSize().background(LocalSimha.current.page).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    NextUpCard("Metformin 500 mg", "8:00 PM", "Call the doctor about the report", "6:00 PM", {}, {}, {})
+                    PermissionCard {}
+                }
+            }
+        }
+    }
+
+    @Test
+    fun healthToday() = paparazzi.snapshot(v.tag) {
+        SimhaTheme(dark = v.dark, lang = v.lang) {
+            ProvideLayout(WindowWidthSizeClass.Compact, v.lang) {
+                Column(
+                    Modifier.fillMaxSize().background(LocalSimha.current.page).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    TodayCard(
+                        1, 2, stringResource(R.string.h_water_ok), stringResource(R.string.h_mood, 4),
+                        listOf(TodayRow("8:00 AM", "Metformin 500 mg", "Taken", null), TodayRow("8:00 PM", "Amlodipine 5 mg", null) {}),
+                        listOf("9:10 AM" to "Checked in, all fine"),
+                        {}, {},
+                    )
+                    TodayCard(0, 0, null, null, emptyList(), emptyList(), {}, {})
+                }
             }
         }
     }

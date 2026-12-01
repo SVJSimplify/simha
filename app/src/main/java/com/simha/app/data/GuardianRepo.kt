@@ -31,6 +31,9 @@ class GuardianRepo(
     private val gate = Mutex()
     private var cleaned: LocalDate? = null
 
+    @Volatile
+    var onDoseTaken: (suspend (String) -> Unit)? = null
+
     private fun MedicineEntity.toModel() = Medicine(id, name, dose, times.split(",").filter { it.isNotBlank() }, stock, active, refillLeadDays, asNeeded, refillStage, lastRefillNotice, stockAt)
 
     private fun DailySignalEntity.toDiary() = Diary(LocalDate.parse(day), Signal.decode(t), updatedAt)
@@ -129,7 +132,10 @@ class GuardianRepo(
             ) to l
         }
         repo.audit("dose_logged", jo("status" to status, "medicine_id" to medicineId))
-        if (status == "taken" && !wasTaken && medicineId != null) consume(medicineId)
+        if (status == "taken" && !wasTaken && medicineId != null) {
+            consume(medicineId)
+            runCatching { onDoseTaken?.invoke(medicineId) }
+        }
     }
 
     fun doses(sinceMillis: Long): Flow<List<DoseLog>> =

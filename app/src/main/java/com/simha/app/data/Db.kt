@@ -223,14 +223,20 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `note` (`id` TEXT NOT NULL, `text` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+    }
+}
+
 @Database(
     entities = [
         ContactEntity::class, ProfileEntity::class, OutboxEntity::class,
         MedicineEntity::class, DailySignalEntity::class, WeeklySignalEntity::class, FactEntity::class,
         com.simha.app.care.GNode::class, com.simha.app.care.GEdge::class,
-        com.simha.app.agenda.AgendaItem::class,
+        com.simha.app.agenda.AgendaItem::class, com.simha.app.care.NoteEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 abstract class SimhaDb : RoomDatabase() {
@@ -238,4 +244,5 @@ abstract class SimhaDb : RoomDatabase() {
     abstract fun guardianDao(): GuardianDao
     abstract fun graphDao(): com.simha.app.care.GraphDao
     abstract fun agendaDao(): com.simha.app.agenda.AgendaDao
+    abstract fun noteDao(): com.simha.app.care.NoteDao
 }

@@ -54,6 +54,8 @@ class SarvamClient(
         }
     }
 
+    suspend fun ttsWith(key: String, text: String, langTag: String, v: Sarvam.TtsVoice): Result<ByteArray> = guarded { ttsOnce(key, text, langTag, v) }
+
     private suspend fun ttsOnce(key: String, text: String, langTag: String, v: Sarvam.TtsVoice): ByteArray {
         val r = http.post(Sarvam.TTS_URL) {
             header("api-subscription-key", key)

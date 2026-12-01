@@ -35,10 +35,32 @@ object Sarvam {
         else -> SPEAKER
     }
 
-    fun voiceFor(langTag: String): TtsVoice = when (langTag.substringBefore('-').lowercase()) {
-        "te" -> TtsVoice(TTS_MODEL_V4, "kavitha_te_conversation", true)
-        else -> TtsVoice(TTS_MODEL, speakerFor(langTag))
+    data class VoiceChoice(val id: String, val name: String, val voice: TtsVoice)
+
+    @Volatile
+    var overrides: Map<String, String> = emptyMap()
+
+    private fun v3(id: String, name: String) = VoiceChoice(id, name, TtsVoice(TTS_MODEL, id))
+
+    fun choices(langTag: String): List<VoiceChoice> = when (langTag.substringBefore('-').lowercase()) {
+        "te" -> listOf(
+            VoiceChoice("kavitha_te_conversation", "Kavitha", TtsVoice(TTS_MODEL_V4, "kavitha_te_conversation", true)),
+            VoiceChoice("pooja_te_conversation", "Pooja", TtsVoice(TTS_MODEL_V4, "pooja_te_conversation", true)),
+            v3("priya", "Priya"), v3("neha", "Neha"), v3("shubh", "Shubh"),
+        )
+        "hi" -> listOf(v3("priya", "Priya"), v3("ritu", "Ritu"), v3("neha", "Neha"), v3("shubh", "Shubh"))
+        "kn" -> listOf(v3("neha", "Neha"), v3("priya", "Priya"), v3("ritu", "Ritu"), v3("shubh", "Shubh"))
+        "ta" -> listOf(v3("ishita", "Ishita"), v3("priya", "Priya"), v3("ritu", "Ritu"), v3("shubh", "Shubh"))
+        else -> listOf(v3("ishita", "Ishita"), v3("priya", "Priya"), v3("ritu", "Ritu"), v3("shubh", "Shubh"))
     }
+
+    fun chosen(langTag: String): VoiceChoice {
+        val all = choices(langTag)
+        val want = overrides[langTag.substringBefore('-').lowercase()]
+        return all.firstOrNull { it.id == want } ?: all.first()
+    }
+
+    fun voiceFor(langTag: String): TtsVoice = chosen(langTag).voice
 
     fun fallbackVoice(langTag: String): TtsVoice = TtsVoice(TTS_MODEL, speakerFor(langTag))
 
@@ -128,6 +150,19 @@ object Sarvam {
             throw SarvamException("Reply was not valid JSON")
         }
         return o["attempt_id"]?.jsonPrimitive?.contentOrNull ?: throw SarvamException("Reply had no attempt id")
+    }
+}
+
+object VoicePrefs {
+    private fun p(ctx: android.content.Context) = ctx.applicationContext.getSharedPreferences("voice", android.content.Context.MODE_PRIVATE)
+
+    fun load(ctx: android.content.Context) {
+        Sarvam.overrides = p(ctx).all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
+    }
+
+    fun set(ctx: android.content.Context, lang: String, id: String) {
+        p(ctx).edit().putString(lang.substringBefore('-').lowercase(), id).apply()
+        load(ctx)
     }
 }
 

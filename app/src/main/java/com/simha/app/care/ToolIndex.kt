@@ -1,7 +1,7 @@
 package com.simha.app.care
 
 object ToolIndex {
-    val core = listOf("note_task", "list_reminders", "change_reminder", "cancel_reminder", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "find_nearby", "change_setting", "send_family_alert", "remember_health_detail", "find_tool")
+    val core = listOf("note_task", "find_items", "undo_last", "change_reminder", "cancel_reminder", "remind_after", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "find_nearby", "change_setting", "send_family_alert", "remember_health_detail", "find_tool")
 
     private class Entry(val tools: List<String>, val words: List<String>, val types: Set<NodeType> = emptySet(), val forms: Set<TaskType> = emptySet())
 
@@ -22,7 +22,10 @@ object ToolIndex {
             setOf(NodeType.Person),
         ),
         Entry(listOf("add_contact", "set_call_approval"), listOf("add", "save", "number", "contact", "allow", "नंबर", "జోడించు", "ಸೇರಿಸು", "சேர்")),
-        Entry(listOf("list_reminders", "change_reminder", "cancel_reminder"), listOf("remind", "reminder", "alarm", "later", "tomorrow", "याद", "గుర్తు", "ನೆನಪಿಸು", "நினைவூட்டு"), forms = setOf(TaskType.Reminder)),
+        Entry(listOf("list_reminders", "change_reminder", "cancel_reminder", "remind_after"), listOf("remind", "reminder", "alarm", "later", "tomorrow", "याद", "గుర్తు", "ನೆನಪಿಸು", "நினைவூட்டு"), forms = setOf(TaskType.Reminder)),
+        Entry(listOf("add_appointment"), listOf("appointment", "checkup", "check-up", "visit", "calendar", "clinic", "hospital", "test", "अपॉइंटमेंट", "डॉक्टर", "चेकअप", "అపాయింట్‌మెంట్", "అపాయింట్మెంట్", "డాక్టర్", "ಅಪಾಯಿಂಟ್ಮೆಂಟ್", "ವೈದ್ಯ", "சந்திப்பு", "டாக்டர்")),
+        Entry(listOf("add_note", "delete_note"), listOf("note", "notes", "write", "keep", "kept", "where", "नोट", "लिख", "रखा", "నోట్", "రాసి", "పెట్టాను", "ಬರೆ", "ಇಟ್ಟಿದ್ದೇನೆ", "குறிப்பு", "எழுது", "வைத்தேன்")),
+        Entry(listOf("send_message"), listOf("message", "whatsapp", "text", "sms", "send", "संदेश", "मैसेज", "भेज", "మెసేజ్", "పంపు", "ಸಂದೇಶ", "ಕಳುಹಿಸು", "செய்தி", "மெசேஜ்", "அனுப்பு")),
         Entry(
             listOf("log_diary"),
             listOf("water", "drank", "ate", "eat", "food", "lunch", "dinner", "breakfast", "sleep", "slept", "walk", "visited", "mood", "पानी", "खाना", "नींद", "నీళ్లు", "నిద్ర", "ನೀರು", "ನಿದ್ರೆ", "தண்ணீர்", "தூக்கம்"),
@@ -38,7 +41,7 @@ object ToolIndex {
     private fun hit(text: String, words: List<String>): Boolean {
         val t = text.lowercase()
         val toks = GraphText.tokens(t)
-        return words.any { w -> if (w.contains(' ') || w.any { it.code > 0x7f }) t.contains(w) else w in toks }
+        return words.any { w -> if (w.contains(' ') || w.contains('-') || w.any { it.code > 0x7f }) t.contains(w) else w in toks }
     }
 
     fun select(text: String, openForms: Collection<TaskType>, extra: Collection<String> = emptyList()): List<String> {

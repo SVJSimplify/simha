@@ -39,6 +39,11 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         tasks.restoreRecent(CareStore.recent(app))
     }
 
+    suspend fun mealEaten(text: String) {
+        val meal = Triggers.mealOf(text, LocalTime.now().hour) ?: return
+        if (Triggers.fire(DaoTaskStore(sl.agenda), "meal", meal, System.currentTimeMillis()).isNotEmpty()) Wake.scheduleAll(app)
+    }
+
     fun saveState() {
         CareStore.saveForms(app, forms.export())
         CareStore.saveRecent(app, tasks.recent)
@@ -225,6 +230,7 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
                 val amount = s["amount"]!!
                 val key = when (kind) { "meal", "food" -> "meals"; "activity", "walk" -> "activities"; else -> kind }
                 runCatching { sl.guardian.upsertDiary(LocalDate.now(), DiaryMerge.toSig(jo(key to amount))) }
+                if (key == "meals") runCatching { mealEaten(amount) }
                 val flag = Checks.intake(kind, amount, facts())
                 if (flag != null) {
                     flags += flag
@@ -289,6 +295,9 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         val rule = Repeat.parse(listOfNotNull(repeat, time).joinToString(" "), zNow)
         if (!repeat.isNullOrBlank() && rule == null) return err("Could not understand how often. Ask: once, today, tomorrow, every day, weekdays, or which days?")
         val r = picked(ref) { old ->
+            if (old.rule.startsWith(Triggers.PREFIX) && (!time.isNullOrBlank() || !repeat.isNullOrBlank())) {
+                return@picked err("This reminder goes off after an event, not at a clock time. To change it, cancel it and use remind_after with the new event or minutes.")
+            }
             val day = rule?.second?.ifBlank { null } ?: if (rule == null && old.rule == com.simha.app.agenda.Rule.ONCE) old.date else ""
             val nt = time?.let { raw -> Clock.resolveAll(raw, Repeat.timeRef(day, zNow)).firstOrNull() ?: return@picked err("Could not understand the time. Ask the person for the new time again.") }
             val n = tasks.update(old, what, nt, rule) ?: return@picked err("That time has already passed. Ask for a later time.")
@@ -359,6 +368,13 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         if (forms.forms.isNotEmpty()) out += "Unfinished tasks: " + openFormLines().joinToString("; ")
         val up = runCatching { tasks.visible() }.getOrDefault(emptyList())
         if (up.isNotEmpty()) out += "Reminders and alarms set (" + up.size + "): " + up.take(8).joinToString("; ") { tasks.line(it) }
+        runCatching {
+            val zone = java.time.ZoneId.systemDefault()
+            val since = LocalDate.now().minusDays(7).atStartOfDay(zone).toInstant().toEpochMilli()
+            Routines.drift(sl.guardian.medicines().first(), sl.guardian.doses(since).first(), zone)
+        }.getOrDefault(emptyList()).take(2).forEach { d ->
+            out += "Routine hint: " + d.medicine + " set for " + d.time + " is usually taken about " + kotlin.math.abs(d.lateMinutes) + " minutes " + (if (d.lateMinutes > 0) "later" else "earlier") + ". At a calm moment, offer once to move its reminder (update_medicine)."
+        }
         tasks.recent.firstNotNullOfOrNull { id -> up.firstOrNull { it.id == id } }?.let { out += "Reminder last made or changed: ref " + TaskResolver.ref(it.id) + " (" + it.what.ifBlank { it.kind } + ")" }
         return out
     }

@@ -45,6 +45,13 @@ interface ToolHost {
     suspend fun cancelReminder(ref: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
     suspend fun updateMedicine(name: String, dose: String?, times: List<String>?): String = "{\"error\":\"not supported\"}"
     suspend fun removeMedicine(name: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
+    suspend fun findItems(kind: String, query: String?): String = "{\"error\":\"not supported\"}"
+    suspend fun undoLast(): String = "{\"error\":\"not supported\"}"
+    suspend fun addAppointment(what: String, date: String, time: String, leadMinutes: Int, calendar: Boolean): String = "{\"error\":\"not supported\"}"
+    suspend fun addNote(text: String): String = "{\"error\":\"not supported\"}"
+    suspend fun deleteNote(ref: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
+    suspend fun remindAfter(what: String, after: String, minutes: Int): String = "{\"error\":\"not supported\"}"
+    suspend fun sendMessage(c: ContactInfo, text: String, app: String): String = "{\"error\":\"not supported\"}"
     suspend fun updateProfileField(field: String, value: String): String
     suspend fun rememberHealthDetail(kind: String, text: String): String
     suspend fun medicalProfile(): MedicalProfile
@@ -126,6 +133,55 @@ object SimhaTools {
             tool("start_recording", "Record a voice message. Only works if the person approved recording."),
             tool("look_with_camera", "Take a photo with the camera and describe it.", mapOf("question" to ("string" to "What to look for"))),
             tool("list_reminders", "List the person's reminders and alarms that are set, each with its ref, time and how often."),
+            tool(
+                "find_items",
+                "Find anything Simha keeps for the person: reminders, alarms, appointments, medicines, notes or contacts. Returns each with its ref.",
+                mapOf(
+                    "kind" to ("string" to "One of all, reminder, appointment, medicine, note, contact"),
+                    "query" to ("string" to "Words to look for, or empty for everything of that kind"),
+                ),
+                required = listOf("kind"),
+            ),
+            tool("undo_last", "Undo the last thing Simha changed: a reminder, appointment, medicine change, note or alarm. Use it when the person says undo, go back, or that was wrong."),
+            tool(
+                "add_appointment",
+                "Save a doctor visit, test or other appointment with a reminder before it. Optionally also open the phone calendar to add it there.",
+                mapOf(
+                    "what" to ("string" to "What and where, for example eye check-up at Apollo"),
+                    "date" to ("string" to "Date as YYYY-MM-DD, or words: today, tomorrow, Monday"),
+                    "time" to ("string" to "Time in 24 hour HH:MM, or as the person said it"),
+                    "remind_before_minutes" to ("integer" to "Minutes before to remind, default 60"),
+                    "add_to_calendar" to ("boolean" to "true if the person wants it in their phone calendar too"),
+                ),
+                required = listOf("what", "date", "time"),
+            ),
+            tool("add_note", "Save a short note the person wants kept, for example where they kept the spare key, or what the doctor said.", mapOf("text" to ("string" to "The note in a few words"))),
+            tool(
+                "delete_note",
+                "Delete a saved note. Ask a yes or no question naming it first, then call with confirmed true after a clear yes.",
+                mapOf("ref" to ("string" to "The note ref or words from it"), "confirmed" to ("boolean" to "true only after a clear yes")),
+                required = listOf("ref"),
+            ),
+            tool(
+                "remind_after",
+                "Remind the person after something happens instead of at a clock time: after taking a medicine, after breakfast, lunch, dinner or a meal. It repeats each time until cancelled.",
+                mapOf(
+                    "what" to ("string" to "What to remind, for example check sugar"),
+                    "after" to ("string" to "The event in English: taking Metformin, breakfast, lunch, dinner, a meal"),
+                    "minutes" to ("integer" to "Minutes after the event, 0 to 720"),
+                ),
+                required = listOf("what", "after"),
+            ),
+            tool(
+                "send_message",
+                "Open WhatsApp or SMS with a message ready to a contact. The person presses send.",
+                mapOf(
+                    "who" to ("string" to "Label, name or role"),
+                    "text" to ("string" to "The message, in the person's language"),
+                    "app" to ("string" to "whatsapp or sms"),
+                ),
+                required = listOf("who", "text"),
+            ),
             tool(
                 "change_reminder",
                 "Change a reminder or alarm that already exists: its time, its text or how often it repeats. Use the ref from the situation or list_reminders, or the person's words for it.",
@@ -369,6 +425,34 @@ object SimhaTools {
             }
             "look_with_camera" -> return ok(host.lookWithCamera(a.str("question") ?: "Describe what you see."))
             "list_reminders" -> return host.listReminders()
+            "find_items" -> {
+                val k = a.str("kind")?.lowercase() ?: "all"
+                if (k !in setOf("all", "reminder", "alarm", "appointment", "medicine", "note", "contact")) return err("kind must be all, reminder, appointment, medicine, note or contact")
+                return host.findItems(k, a.str("query")?.take(80))
+            }
+            "undo_last" -> return host.undoLast()
+            "add_appointment" -> {
+                val w = a.str("what")?.take(120) ?: return err("what is required")
+                val d = a.str("date")?.take(40) ?: return err("date is required")
+                val t = a.str("time")?.take(40) ?: return err("time is required")
+                val lead = a["remind_before_minutes"]?.jsonPrimitive?.intOrNull ?: 60
+                return host.addAppointment(w, d, t, lead.coerceIn(0, 2880), a.flag("add_to_calendar") == true)
+            }
+            "add_note" -> return host.addNote(a.str("text")?.take(300) ?: return err("text is required"))
+            "delete_note" -> return host.deleteNote(a.str("ref")?.take(80) ?: return err("ref is required"), a.flag("confirmed") == true)
+            "remind_after" -> {
+                val w = a.str("what")?.take(120) ?: return err("what is required")
+                val e = a.str("after")?.take(80) ?: return err("after is required")
+                val m = a["minutes"]?.jsonPrimitive?.intOrNull ?: 0
+                if (m !in 0..720) return err("minutes must be 0 to 720")
+                return host.remindAfter(w, e, m)
+            }
+            "send_message" -> {
+                val t = a.str("text")?.take(500) ?: return err("text is required")
+                val app = if (a.str("app")?.lowercase() == "sms") "sms" else "whatsapp"
+                val c = pick(a.str("who") ?: return err("who is required"), host) { return it }
+                return host.sendMessage(c, t, app)
+            }
             "change_reminder" -> {
                 val r = a.str("ref") ?: return err("ref is required")
                 val what = a.str("what")?.take(120)

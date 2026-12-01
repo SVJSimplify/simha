@@ -62,7 +62,7 @@ fun StatusChip(text: String, icon: ImageVector, bg: Color, fg: Color) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(icon, null, Modifier.size(20.dp), tint = fg)
-        Text(text, style = MaterialTheme.typography.bodySmall, color = fg)
+        Text(text, style = MaterialTheme.typography.bodySmall, color = fg, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
     }
 }
 

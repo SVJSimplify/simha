@@ -1,6 +1,7 @@
 package com.simha.app
 
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import android.app.Application
 import androidx.room.Room
 import com.simha.app.data.GuardianRepo
@@ -19,7 +20,7 @@ import com.simha.app.voice.Recorder
 import com.simha.app.voice.Voice
 
 class ServiceLocator(app: Application) {
-    val db: SimhaDb = Room.databaseBuilder(app, SimhaDb::class.java, "simha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, com.simha.app.data.MIGRATION_4_5, com.simha.app.data.MIGRATION_5_6).build()
+    val db: SimhaDb = Room.databaseBuilder(app, SimhaDb::class.java, "simha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, com.simha.app.data.MIGRATION_4_5, com.simha.app.data.MIGRATION_5_6, com.simha.app.data.MIGRATION_6_7).build()
     val prefs = Prefs(app)
     val remote = Remote()
     val repo = Repo(app, db.dao(), prefs, remote)
@@ -34,6 +35,15 @@ class ServiceLocator(app: Application) {
     }
     val graph = com.simha.app.care.MemoryGraph(db.graphDao())
     val agenda = db.agendaDao()
+    val notes = db.noteDao()
+    init {
+        guardian.onDoseTaken = { medId ->
+            val name = guardian.medicines().first().firstOrNull { it.id == medId }?.name
+            if (name != null && com.simha.app.care.Triggers.fire(com.simha.app.care.DaoTaskStore(agenda), "med", name, System.currentTimeMillis()).isNotEmpty()) {
+                com.simha.app.wake.Wake.scheduleAll(app)
+            }
+        }
+    }
     val voice = Voice(app)
     val recorder = Recorder(app, voice, repo)
     val llmStore = LlmStore(app)
@@ -46,6 +56,7 @@ class SimhaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         sl = ServiceLocator(this)
+        com.simha.app.voice.VoicePrefs.load(this)
         Notifier.ensureChannels(this)
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             val s = sl.prefs.snap()

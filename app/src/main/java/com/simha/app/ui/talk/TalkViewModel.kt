@@ -960,6 +960,141 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
                 ?: meds.filter { it.name.lowercase().contains(n) || n.contains(it.name.lowercase()) }.singleOrNull()
         }
 
+        private fun undoable(label: String, undo: suspend () -> Unit) {
+            com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable(label) {
+                undo()
+                Wake.scheduleAll(app)
+                true
+            })
+            undoVisibleUntil = System.currentTimeMillis() + 10_000
+        }
+
+        private fun hit(q: String?, text: String): Boolean {
+            if (q.isNullOrBlank()) return true
+            val words = com.simha.app.care.TaskResolver.tokens(q)
+            if (words.isEmpty()) return true
+            val t = com.simha.app.care.TaskResolver.tokens(text)
+            return words.any { w -> t.any { it.startsWith(w.take(4)) || w.startsWith(it.take(4)) } }
+        }
+
+        override suspend fun findItems(kind: String, query: String?): String {
+            val out = mutableMapOf<String, Any?>()
+            val any = kind == "all"
+            if (any || kind == "reminder" || kind == "alarm" || kind == "appointment") {
+                val items = care.tasks.visible().filter { a ->
+                    when (kind) {
+                        "appointment" -> a.kind == "appointment"
+                        "reminder", "alarm" -> a.kind != "appointment"
+                        else -> true
+                    } && hit(query, a.what + " " + a.time)
+                }
+                out["reminders_and_appointments"] = JsonArray(items.take(10).map { JsonPrimitive(care.tasks.line(it)) })
+            }
+            if (any || kind == "medicine") {
+                out["medicines"] = JsonArray(g.medicines().first().filter { it.active && hit(query, it.name) }.map { JsonPrimitive((it.name + " " + it.dose).trim() + " at " + it.times.joinToString(", ")) })
+            }
+            if (any || kind == "note") {
+                out["notes"] = JsonArray(sl.notes.list().filter { hit(query, it.text) }.take(10).map { JsonPrimitive("ref " + com.simha.app.care.TaskResolver.ref(it.id) + ": " + it.text) })
+            }
+            if (any || kind == "contact") {
+                out["contacts"] = JsonArray(repo.contactsNow().filter { hit(query, it.name + " " + it.role) }.map { JsonPrimitive(it.name + " (" + it.role + ")") })
+            }
+            out["instruction"] = "Answer in plain words. Never read refs aloud."
+            return jo(*out.toList().toTypedArray()).toString()
+        }
+
+        override suspend fun undoLast(): String {
+            val u = com.simha.app.phone.Journal.undo() ?: return jo("result" to "There is nothing to undo.").toString()
+            Wake.scheduleAll(app)
+            return jo("status" to "undone", "what" to u.label, "instruction" to "Say in one short sentence that it is undone.").toString()
+        }
+
+        override suspend fun addAppointment(what: String, date: String, time: String, leadMinutes: Int, calendar: Boolean): String {
+            val now = java.time.ZonedDateTime.now()
+            val day = runCatching { LocalDate.parse(date.trim()) }.getOrNull()
+                ?: com.simha.app.care.Repeat.parse(date, now)?.second?.ifBlank { null }?.let { LocalDate.parse(it) }
+                ?: return jo("error" to "Could not understand the date. Ask the person which day.").toString()
+            val t = com.simha.app.care.Clock.resolveAll(time, com.simha.app.care.Repeat.timeRef(day.toString(), now)).firstOrNull()?.let { java.time.LocalTime.parse(it) }
+                ?: return jo("error" to "Could not understand the time. Ask the person what time.").toString()
+            val item = com.simha.app.care.Appointments.item(what, day, t, leadMinutes, now.zone, System.currentTimeMillis())
+                ?: return jo("error" to "That time has already passed. Ask for the right day and time.").toString()
+            sl.agenda.put(item)
+            care.tasks.touch(item.id)
+            care.saveState()
+            undoable("appointment") { sl.agenda.delete(item.id) }
+            Wake.scheduleAll(app)
+            repo.audit("appointment_added", jo("date" to item.date, "time" to item.time))
+            var cal = false
+            if (calendar) {
+                val begin = day.atTime(t).atZone(now.zone).toInstant().toEpochMilli()
+                cal = runCatching {
+                    app.startActivity(
+                        android.content.Intent(android.content.Intent.ACTION_INSERT).setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                            .putExtra(android.provider.CalendarContract.Events.TITLE, what)
+                            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, begin + 3_600_000L)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }.isSuccess
+                repo.audit("calendar_opened", jo("ok" to cal))
+            }
+            return jo(
+                "status" to "saved",
+                "appointment" to care.tasks.line(item),
+                "calendar" to if (calendar) (if (cal) "opened, the person taps save" else "no calendar app") else "not asked",
+                "instruction" to "Confirm the day, time and when you will remind them, in one or two short sentences.",
+            ).toString()
+        }
+
+        override suspend fun addNote(text: String): String {
+            val n = com.simha.app.care.NoteEntity(UUID.randomUUID().toString(), text.trim(), System.currentTimeMillis())
+            sl.notes.put(n)
+            undoable("note") { sl.notes.delete(n.id) }
+            repo.audit("note_added", jo())
+            return jo("status" to "saved", "note" to n.text, "instruction" to "Confirm in a few words.").toString()
+        }
+
+        override suspend fun deleteNote(ref: String, confirmed: Boolean): String {
+            val all = sl.notes.list()
+            val r = ref.trim().lowercase()
+            val byRef = all.filter { com.simha.app.care.TaskResolver.ref(it.id).startsWith(r) && r.length >= 4 }
+            val m = byRef.ifEmpty { all.filter { hit(ref, it.text) && com.simha.app.care.TaskResolver.tokens(ref).isNotEmpty() } }
+            if (m.isEmpty()) return jo("error" to "No note matches that.", "notes" to JsonArray(all.take(10).map { JsonPrimitive("ref " + com.simha.app.care.TaskResolver.ref(it.id) + ": " + it.text) })).toString()
+            if (m.size > 1) return jo("candidates" to JsonArray(m.take(5).map { JsonPrimitive("ref " + com.simha.app.care.TaskResolver.ref(it.id) + ": " + it.text) }), "instruction" to "Ask which note they mean.").toString()
+            val n = m[0]
+            if (!confirmed) return jo("refused" to "Not deleted yet. Ask one yes or no question naming the note, then call again with confirmed true and ref " + com.simha.app.care.TaskResolver.ref(n.id) + ".", "note" to n.text).toString()
+            sl.notes.delete(n.id)
+            undoable("note_delete") { sl.notes.put(n) }
+            return jo("status" to "deleted", "note" to n.text, "instruction" to "Confirm in a few words that they can say undo.").toString()
+        }
+
+        override suspend fun remindAfter(what: String, after: String, minutes: Int): String {
+            val names = g.medicines().first().filter { it.active }.map { it.name }
+            val rule = com.simha.app.care.Triggers.rule(after, minutes, names)
+                ?: return jo("error" to "Could not tell which event. Ask: after which medicine, or after which meal?").toString()
+            val item = com.simha.app.agenda.AgendaItem(UUID.randomUUID().toString(), "reminder", what.trim(), "00:00", rule, "", com.simha.app.care.Triggers.FAR, true, System.currentTimeMillis())
+            sl.agenda.put(item)
+            care.tasks.touch(item.id)
+            care.saveState()
+            undoable("reminder_after") { sl.agenda.delete(item.id) }
+            repo.audit("reminder_after", jo("rule" to rule))
+            return jo("status" to "saved", "reminder" to care.tasks.line(item), "instruction" to "Confirm in one short sentence, saying after what.").toString()
+        }
+
+        override suspend fun sendMessage(c: ContactInfo, text: String, app: String): String {
+            val digits = com.simha.app.voice.Sarvam.e164(c.phone).filter { it.isDigit() }
+            val viaWa = app == "whatsapp" && runCatching {
+                this@Host.app.startActivity(
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://wa.me/" + digits + "?text=" + java.net.URLEncoder.encode(text, "UTF-8")))
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }.isSuccess
+            val ok = viaWa || Actions.sms(this@Host.app, listOf(c.phone), text)
+            repo.audit("message_prepared", jo("app" to if (viaWa) "whatsapp" else "sms", "ok" to ok))
+            return if (ok) jo("status" to "opened", "app" to if (viaWa) "whatsapp" else "sms", "instruction" to "Tell them the message is ready and they press send.").toString()
+            else jo("error" to "Could not open a messaging app.").toString()
+        }
+
         private val noMed = jo("error" to "No single medicine matches that name. Call list_medicines and ask which one.").toString()
 
         override suspend fun updateMedicine(name: String, dose: String?, times: List<String>?): String {
@@ -1040,6 +1175,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
         override suspend fun logDiary(update: JsonObject): String {
             val day = LocalDate.now()
             g.upsertDiary(day, DiaryMerge.toSig(update))
+            update["meals"]?.let { m -> care.mealEaten(m.toString().trim('"')) }
             return "Saved to today's diary."
         }
 

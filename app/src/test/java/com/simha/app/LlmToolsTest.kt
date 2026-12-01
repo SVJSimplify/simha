@@ -53,6 +53,10 @@ private class FakeHost(
     override suspend fun cancelReminder(ref: String, confirmed: Boolean): String { calls += "rem_cancel:$ref:$confirmed"; return "{}" }
     override suspend fun updateMedicine(name: String, dose: String?, times: List<String>?): String { calls += "med_change:$name:$dose:" + times?.joinToString("+"); return "{}" }
     override suspend fun removeMedicine(name: String, confirmed: Boolean): String { calls += "med_remove:$name:$confirmed"; return "{}" }
+    override suspend fun findItems(kind: String, query: String?): String { calls += "find:$kind:$query"; return "{}" }
+    override suspend fun addAppointment(what: String, date: String, time: String, leadMinutes: Int, calendar: Boolean): String { calls += "appt:$what:$date:$time:$leadMinutes:$calendar"; return "{}" }
+    override suspend fun remindAfter(what: String, after: String, minutes: Int): String { calls += "after:$what:$after:$minutes"; return "{}" }
+    override suspend fun sendMessage(c: ContactInfo, text: String, app: String): String { calls += "msg:${c.name}:$app"; return "{}" }
     override suspend fun updateProfileField(field: String, value: String): String { calls += "profile:$field"; return "ok" }
     override suspend fun rememberHealthDetail(kind: String, text: String): String { calls += "health:$kind:$text"; return "saved" }
     override suspend fun medicalProfile() = MedicalProfile(allergies = "peanuts", medicines = "EpiPen")
@@ -383,12 +387,32 @@ class LlmToolsTest {
     }
 
     @Test
+    fun assistantToolsValidate() {
+        val h = FakeHost(contacts = listOf(ContactInfo("Ravi", "9876543210", "family", true)))
+        dispatch(h, "find_items", """{"kind":"note","query":"key"}""")
+        dispatch(h, "add_appointment", """{"what":"eye check-up","date":"tomorrow","time":"11:00","add_to_calendar":true}""")
+        dispatch(h, "remind_after", """{"what":"check sugar","after":"taking Metformin","minutes":30}""")
+        dispatch(h, "send_message", """{"who":"Ravi","text":"I reached home","app":"sms"}""")
+        assertEquals(
+            listOf("find:note:key", "appt:eye check-up:tomorrow:11:00:60:true", "after:check sugar:taking Metformin:30", "msg:Ravi:sms"),
+            h.calls,
+        )
+        assertTrue(dispatch(h, "find_items", """{"kind":"spaceship"}""").contains("error"))
+        assertTrue(dispatch(h, "remind_after", """{"what":"x","after":"lunch","minutes":5000}""").contains("error"))
+        assertTrue(dispatch(h, "add_appointment", """{"what":"x","date":"monday"}""").contains("error"))
+        assertTrue(dispatch(h, "send_message", """{"who":"Nobody","text":"hi"}""").contains("error"))
+        assertTrue(dispatch(h, "add_note", "{}").contains("error"))
+        assertEquals(4, h.calls.size)
+    }
+
+    @Test
     fun definitionsCoverAllTools() {
         val names = SimhaTools.definitions.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
         val expected = setOf(
             "get_profile", "list_contacts", "get_status", "log_symptom", "mark_checkin_ok", "open_emergency_screen",
             "dial_emergency", "call_contact", "dial_contact", "add_contact", "set_call_approval", "send_family_alert", "start_recording", "look_with_camera",
-            "list_reminders", "change_reminder", "cancel_reminder", "update_medicine", "remove_medicine", "update_profile_field", "remember_health_detail", "get_first_aid", "log_diary", "remember",
+            "list_reminders", "change_reminder", "cancel_reminder", "update_medicine", "remove_medicine", "update_profile_field",
+            "find_items", "undo_last", "add_appointment", "add_note", "delete_note", "remind_after", "send_message", "remember_health_detail", "get_first_aid", "log_diary", "remember",
             "take_medicine", "list_medicines", "scam_check", "play_family_messages", "add_medicine", "note_task", "find_tool", "phone_action", "find_nearby", "change_setting",
         )
         assertEquals(expected, names)

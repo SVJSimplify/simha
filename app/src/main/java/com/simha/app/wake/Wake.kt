@@ -236,7 +236,7 @@ object Wake {
     private suspend fun scheduleAgenda(ctx: Context, am: AlarmManager, sl: com.simha.app.ServiceLocator, now: Long) {
         val zone = ZoneId.systemDefault()
         val nowZ = java.time.Instant.ofEpochMilli(now).atZone(zone)
-        val items = sl.agenda.active().mapNotNull { a ->
+        val items = sl.agenda.active().filter { !it.rule.startsWith(com.simha.app.care.Triggers.PREFIX) }.mapNotNull { a ->
             if (a.nextAt > now - 60_000L) a else {
                 val n = com.simha.app.agenda.Recur.next(a.rule, a.time, a.date, a.createdAt, nowZ)
                 when {
@@ -276,6 +276,7 @@ object Wake {
         val say = when (a.kind) {
             "alarm" -> lc.getString(R.string.ix_fire_alarm, time)
             "followup" -> a.what
+            "appointment" -> lc.getString(R.string.h_fire_appt, a.what, time)
             else -> lc.getString(R.string.ix_fire_rem, a.what)
         }
         if (a.kind != "followup") com.simha.app.agenda.AgendaStore.fired(ctx, if (a.kind == "alarm") say else a.what)
@@ -295,7 +296,7 @@ object Wake {
                 "agenda" -> onAgenda(ctx, sl, tag)
                 SlotKind.Checkin.name -> Monitor.tick(ctx)
                 SlotKind.Morning.name -> fire(ctx, WakeRequest(WakeReason.Morning, morningExtra(ctx)))
-                SlotKind.Evening.name -> fire(ctx, WakeRequest(WakeReason.Evening))
+                SlotKind.Evening.name -> fire(ctx, WakeRequest(WakeReason.Evening, eveningExtra(ctx)))
                 SlotKind.Heat.name -> Weather.note(ctx, true)?.let { fire(ctx, WakeRequest(WakeReason.Heat, it)) }
                 SlotKind.Medicine.name -> {
                     val due = sl.guardian.medicines().first().filter { m ->
@@ -311,8 +312,19 @@ object Wake {
         reschedule(ctx, true)
     }
 
+    private suspend fun eveningExtra(ctx: Context): String? = runCatching {
+        val sl = (ctx.applicationContext as SimhaApp).sl
+        val now = java.time.ZonedDateTime.now()
+        val start = now.toLocalDate().atStartOfDay(now.zone).toInstant().toEpochMilli()
+        com.simha.app.care.Briefing.evening(sl.agenda.active(), sl.guardian.medicines().first(), sl.guardian.doses(start).first(), now)
+    }.getOrNull()
+
     private suspend fun morningExtra(ctx: Context): String? {
         val parts = ArrayList<String>()
+        runCatching {
+            val sl = (ctx.applicationContext as SimhaApp).sl
+            com.simha.app.care.Briefing.morning(sl.agenda.active(), sl.guardian.medicines().first(), java.time.ZonedDateTime.now())
+        }.getOrNull()?.let { parts.add(it) }
         Weather.note(ctx, true)?.let { parts.add(it) }
         val who = WakeStore.str(ctx, "fam_names").orEmpty()
         if (who.isNotBlank()) {

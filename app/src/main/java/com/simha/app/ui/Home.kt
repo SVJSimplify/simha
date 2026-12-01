@@ -202,6 +202,12 @@ fun HomeScreen(
         LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag(lang)))
     }
 
+    val agendaFlow = remember { vm.sl.agenda.all() }
+    val agenda by agendaFlow.collectAsState(emptyList())
+    val upcoming = remember(agenda, now / 60_000L) { agenda.filter { it.active && it.kind != "followup" && !it.rule.startsWith(com.simha.app.care.Triggers.PREFIX) && it.nextAt >= now }.sortedBy { it.nextAt } }
+    val nextRem = upcoming.firstOrNull()
+    val endOfDay = remember(now / 3_600_000L) { LocalDate.now().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() }
+    val remToday = upcoming.count { it.nextAt < endOfDay }
     val hasMeds = meds.any { it.active }
     val due = remember(meds, doses, now / 60_000L) { todayDoses(meds, doses, now, zone) }
     val nd = nextDose(due, now)
@@ -269,7 +275,7 @@ fun HomeScreen(
         }
         AnimatedEntrance(1, Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SimhaOrb(state, onTalk, Modifier.size((androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.2f).coerceIn(120f, 200f).dp), level)
+                SimhaOrb(state, onTalk, Modifier.size((androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.15f).coerceIn(96f, 150f).dp), level)
                 StatusChip(
                     if (s.lastCheckinOk > 0) signature else stringResource(R.string.v2_all_good),
                     Icons.Rounded.CheckCircle, c.okContainer, c.success,
@@ -287,35 +293,37 @@ fun HomeScreen(
         }
         Reveal(wakeMissing) {
             AnimatedEntrance(i++) {
-                HeroCard(onClick = onFixWake) {
+                HeroCard {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        IconTile(Icons.Rounded.NotificationsActive, c.dangerContainer, c.emergency)
+                        IconTile(Icons.Rounded.NotificationsActive, c.goldContainer, c.onGoldContainer)
                         Text(stringResource(R.string.wr_home), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     }
+                    PillButton(stringResource(R.string.h_fix_now), onFixWake, Modifier.fillMaxWidth(), Icons.Rounded.Check)
                 }
             }
         }
+        var wasMissing by remember { mutableStateOf(wakeMissing) }
+        var justFixed by remember { mutableStateOf(false) }
+        LaunchedEffect(wakeMissing) {
+            if (wasMissing && !wakeMissing) justFixed = true
+            wasMissing = wakeMissing
+        }
+        Reveal(justFixed) { Completion(stringResource(R.string.h_fixed), Moment.Small) { justFixed = false } }
         Reveal(s.running && !wakeMissing) {
         AnimatedEntrance(i++, Modifier.fillMaxWidth()) {
-            HeroCard(onClick = onMeds) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    IconTile(Icons.Rounded.Medication, c.goldContainer, c.onGoldContainer)
-                    Column(Modifier.weight(1f)) {
-                        if (!hasMeds) {
-                            Text(stringResource(R.string.r4c_add_meds), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                        } else if (nd == null) {
-                            Text(stringResource(R.string.r3_next_med), style = MaterialTheme.typography.bodySmall, color = c.text2)
-                            Text(stringResource(R.string.r3_no_med), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                        } else {
-                            Text(stringResource(R.string.r3_next_med) + " · " + showMillis(nd.at), style = MaterialTheme.typography.bodySmall, color = c.text2)
-                            Text((nd.medicine.name + " " + nd.medicine.dose).trim(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                    if (nd != null) {
-                        SmallPill(stringResource(R.string.v2_taken), Icons.Rounded.Check) { vm.logDose(nd.medicine.id, nd.at, "taken") }
-                    }
-                }
-            }
+            NextUpCard(
+                med = when {
+                    !hasMeds -> stringResource(R.string.r4c_add_meds)
+                    nd == null -> stringResource(R.string.r3_no_med)
+                    else -> (nd.medicine.name + " " + nd.medicine.dose).trim()
+                },
+                medTime = nd?.let { showMillis(it.at) },
+                reminder = nextRem?.let { r -> r.what.ifBlank { stringResource(R.string.v2_alarm) } },
+                reminderTime = nextRem?.let { showMillis(it.nextAt) },
+                onMeds = if (nd == null && nextRem != null) onReminders else onMeds,
+                onReminders = onReminders,
+                onTaken = if (nd == null) null else ({ vm.logDose(nd.medicine.id, nd.at, "taken"); Unit }),
+            )
         }
         }
         AnimatedEntrance(i++, Modifier.fillMaxWidth()) {
@@ -329,7 +337,11 @@ fun HomeScreen(
                             failed = vm.sl.repo.placeCall(family.phone, family.approved, "user_button") == CallResult.Failed
                         }
                     }
-                    QuickTile(stringResource(R.string.v2_reminders), Icons.Rounded.Alarm, Modifier.weight(1f), onReminders)
+                    QuickTile(
+                        stringResource(R.string.v2_reminders), Icons.Rounded.Alarm, Modifier.weight(1f),
+                        sub = if (remToday > 0) stringResource(R.string.h_rem_today, remToday) else null,
+                        onClick = onReminders,
+                    )
                 }
             }
         }
@@ -338,7 +350,41 @@ fun HomeScreen(
 }
 
 @Composable
-private fun QuickTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun NextUpCard(
+    med: String,
+    medTime: String?,
+    reminder: String?,
+    reminderTime: String?,
+    onMeds: () -> Unit,
+    onReminders: () -> Unit,
+    onTaken: (() -> Unit)?,
+) {
+    val c = LocalSimha.current
+    HeroCard(onClick = onMeds) {
+        Text(stringResource(R.string.h_next_up), style = MaterialTheme.typography.bodySmall, color = c.text2)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            IconTile(Icons.Rounded.Medication, c.goldContainer, c.onGoldContainer)
+            Column(Modifier.weight(1f)) {
+                Text(med, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                if (medTime != null) Text(medTime, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = c.text2)
+            }
+            if (onTaken != null) SmallPill(stringResource(R.string.v2_taken), Icons.Rounded.Check, onTaken)
+        }
+        if (reminder != null) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).pressClick(onReminders), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                IconTile(Icons.Rounded.Alarm, c.fill, c.onFill)
+                Column(Modifier.weight(1f)) {
+                    Text(reminder, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    if (reminderTime != null) Text(reminderTime, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = c.text2)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, sub: String? = null, onClick: () -> Unit) {
     val c = LocalSimha.current
     Column(
         modifier
@@ -351,6 +397,7 @@ private fun QuickTile(label: String, icon: androidx.compose.ui.graphics.vector.I
     ) {
         Icon(icon, null, Modifier.size(30.dp), tint = c.onFill)
         Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.onFill, maxLines = 2)
+        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = c.onFill, maxLines = 2)
     }
 }
 

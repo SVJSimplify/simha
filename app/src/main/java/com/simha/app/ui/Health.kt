@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Psychology
@@ -50,6 +51,7 @@ import com.simha.app.ui.meds.doseStatusText
 import com.simha.app.ui.meds.showMillis
 import com.simha.app.ui.meds.todayDoses
 import com.simha.app.ui.theme.LocalSimha
+import com.simha.app.ui.theme.SimhaShape
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
@@ -63,6 +65,7 @@ fun HealthScreen(
     onKnows: () -> Unit,
     onUnwell: () -> Unit,
     onHelp: () -> Unit,
+    onTalk: () -> Unit = {},
 ) {
     val c = LocalSimha.current
     val now by produceState(System.currentTimeMillis()) {
@@ -87,41 +90,40 @@ fun HealthScreen(
     }
 
     val done = due.count { it.status != null }
-    TabFrame(bottom = { EmergencyButton(stringResource(R.string.m_get_help), onHelp) }) {
+    val sig by produceState<com.simha.app.logic.Sig?>(null, now / 300_000L, doses) { value = runCatching { vm.sl.guardian.diaryFor(LocalDate.now())?.sig }.getOrNull() }
+    val waterText = when (sig?.water) {
+        "lo" -> stringResource(R.string.h_water_lo)
+        "ok" -> stringResource(R.string.h_water_ok)
+        else -> null
+    }
+    val moodText = sig?.mood?.takeIf { it in 1..5 }?.let { stringResource(R.string.h_mood, it) }
+    val rows = due.map { d ->
+        TodayRow(
+            showMillis(d.at),
+            d.medicine.name + if (d.medicine.dose.isBlank()) "" else " " + d.medicine.dose,
+            d.status?.let { doseStatusText(it) },
+            if (d.status == null) ({ vm.logDose(d.medicine.id, d.at, "taken"); Unit }) else null,
+        )
+    }
+    val events = tl.map { (at, any) ->
+        showMillis(at) to when (any) {
+            is TodayItem -> todayText(any, contacts.firstOrNull { it.phone == any.arg }?.name ?: any.arg)
+            is DoseLog -> doseStatusText(any.status) + " " + medName(any.medicineId)
+            else -> ""
+        }
+    }.filter { it.second.isNotBlank() }
+    val taken = due.count { it.status == "taken" }
+    var prevDone by remember { mutableStateOf(taken) }
+    var party by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(taken, due.size) {
+        if (due.isNotEmpty() && taken == due.size && prevDone < due.size) party = true
+        prevDone = taken
+    }
+    TabFrame {
         AnimatedEntrance(0) { Text(stringResource(R.string.r4c_tab_health), style = MaterialTheme.typography.headlineLarge) }
+        Reveal(party) { Completion(stringResource(R.string.h_all_taken), Moment.Medium) { party = false } }
         AnimatedEntrance(1, Modifier.fillMaxWidth()) {
-            HeroCard(onClick = if (due.isEmpty()) onMeds else null) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    IconTile(Icons.Rounded.Medication, c.goldContainer, c.onGoldContainer)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.r3_meds_title), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            if (due.isEmpty()) stringResource(R.string.r3_meds_none_today) else stringResource(R.string.v2_taken_of, done, due.size),
-                            style = MaterialTheme.typography.bodySmall, color = c.text2,
-                        )
-                    }
-                }
-                if (due.isNotEmpty()) {
-                    val f by androidx.compose.animation.core.animateFloatAsState(done.toFloat() / due.size, label = "medProg")
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(c.surface2)) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(RoundedCornerShape(999.dp)).background(c.accent))
-                    }
-                    due.forEach { d ->
-                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(showMillis(d.at), style = MaterialTheme.typography.titleMedium, color = if (d.status == null) c.text else c.text2, modifier = Modifier.widthIn(min = 84.dp))
-                            Text(d.medicine.name + if (d.medicine.dose.isBlank()) "" else " " + d.medicine.dose, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            Swap(d.status) { st ->
-                                if (st == null) {
-                                    PillButton(stringResource(R.string.v2_taken), { vm.logDose(d.medicine.id, d.at, "taken") }, Modifier.widthIn(max = 150.dp), Icons.Rounded.Check, Tone.Tonal)
-                                } else {
-                                    StatusChip(doseStatusText(st), Icons.Rounded.CheckCircle, c.okContainer, c.success)
-                                }
-                            }
-                        }
-                    }
-                    PillButton(stringResource(R.string.r3_meds_title), onMeds, Modifier.fillMaxWidth(), Icons.AutoMirrored.Rounded.ArrowForward, Tone.Outline)
-                }
-            }
+            TodayCard(done, due.size, waterText, moodText, rows, events, onMeds, onTalk)
         }
         val activeMeds = remember(meds) { meds.filter { it.active } }
         if (activeMeds.isNotEmpty()) {
@@ -130,14 +132,16 @@ fun HealthScreen(
             }
         }
         AnimatedEntrance(2, Modifier.fillMaxWidth()) {
+            val shape = SimhaShape()
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 72.dp).pressClick(onUnwell).clip(RoundedCornerShape(24.dp)).background(c.dangerContainer).padding(16.dp),
+                Modifier.fillMaxWidth().heightIn(min = 72.dp).pressClick(onUnwell).clip(shape).background(c.surface)
+                    .border(1.5.dp, c.accent, shape).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                IconTile(Icons.Rounded.Favorite, c.surface, c.emergency, 44.dp, 14.dp)
-                Text(stringResource(R.string.r3_unwell), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.emergency, modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.ChevronRight, null, Modifier.size(26.dp), tint = c.emergency)
+                IconTile(Icons.Rounded.Favorite, c.fill, c.onFill, 44.dp, 14.dp)
+                Text(stringResource(R.string.r3_unwell), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ChevronRight, null, Modifier.size(26.dp), tint = c.text2)
             }
         }
         AnimatedEntrance(3, Modifier.fillMaxWidth()) {
@@ -147,29 +151,89 @@ fun HealthScreen(
                 GroupRow(stringResource(R.string.cf_knows_title), null, Icons.Rounded.Psychology, c.okContainer, c.success, onKnows, divider = false)
             }
         }
-        AnimatedEntrance(4, Modifier.fillMaxWidth()) {
-            HeroCard {
-                Text(stringResource(R.string.r3_timeline), style = MaterialTheme.typography.titleMedium)
-                Reveal(tl.isEmpty()) { Caption(stringResource(R.string.r3_tl_empty)) }
-                tl.forEachIndexed { i, (at, any) ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(showMillis(at), style = MaterialTheme.typography.bodySmall, color = c.text2, modifier = Modifier.widthIn(min = 76.dp).padding(top = 2.dp))
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.padding(top = 8.dp).size(10.dp).clip(CircleShape).background(if (i == 0) c.accent else c.border))
-                            if (i < tl.lastIndex) Box(Modifier.width(2.dp).height(36.dp).background(c.border))
-                        }
-                        Text(
-                            when (any) {
-                                is TodayItem -> todayText(any, contacts.firstOrNull { it.phone == any.arg }?.name ?: any.arg)
-                                is DoseLog -> doseStatusText(any.status) + " " + medName(any.medicineId)
-                                else -> ""
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
+    }
+}
+
+data class TodayRow(val time: String, val text: String, val status: String?, val onTaken: (() -> Unit)?)
+
+@Composable
+fun TodayCard(
+    done: Int,
+    total: Int,
+    water: String?,
+    mood: String?,
+    rows: List<TodayRow>,
+    events: List<Pair<String, String>>,
+    onMeds: () -> Unit,
+    onTalk: () -> Unit,
+) {
+    val c = LocalSimha.current
+    val empty = total == 0 && events.isEmpty() && water == null && mood == null
+    HeroCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            val f by androidx.compose.animation.core.animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, label = "todayRing")
+            Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                val track = c.surface2
+                val fill = c.accent
+                androidx.compose.foundation.Canvas(Modifier.size(64.dp)) {
+                    val w = 7.dp.toPx()
+                    val st = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    val inset = w / 2
+                    val sz = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
+                    val tl = androidx.compose.ui.geometry.Offset(inset, inset)
+                    drawArc(track, 0f, 360f, false, tl, sz, style = st)
+                    if (f > 0f) drawArc(fill, -90f, 360f * f, false, tl, sz, style = st)
+                }
+                if (total > 0) Text("$done/$total", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.SemiBold)
+                else Icon(Icons.Rounded.Medication, null, Modifier.size(26.dp), tint = c.text2)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.h_today), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (total == 0) stringResource(R.string.r3_meds_none_today) else stringResource(R.string.v2_taken_of, done, total),
+                    style = MaterialTheme.typography.bodySmall, color = c.text2,
+                )
+            }
+        }
+        if (water != null || mood != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (water != null) StatusChip(water, Icons.Rounded.CheckCircle, c.fill, c.onFill)
+                if (mood != null) StatusChip(mood, Icons.Rounded.Favorite, c.fill, c.onFill)
+            }
+        }
+        rows.forEach { d ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(d.time, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), color = if (d.status == null) c.text else c.text2, modifier = Modifier.widthIn(min = 84.dp))
+                Text(d.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Swap(d.status) { st ->
+                    if (st == null) {
+                        d.onTaken?.let { PillButton(stringResource(R.string.v2_taken), it, Modifier.widthIn(max = 150.dp), Icons.Rounded.Check, Tone.Tonal) }
+                    } else {
+                        StatusChip(st, Icons.Rounded.CheckCircle, c.okContainer, c.success)
                     }
                 }
             }
+        }
+        if (events.isNotEmpty()) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+            events.forEachIndexed { i, (at, text) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(at, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = c.text2, modifier = Modifier.widthIn(min = 76.dp).padding(top = 2.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.padding(top = 8.dp).size(10.dp).clip(CircleShape).background(if (i == 0) c.accent else c.border))
+                        if (i < events.lastIndex) Box(Modifier.width(2.dp).height(28.dp).background(c.border))
+                    }
+                    Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+        if (empty) {
+            Caption(stringResource(R.string.h_today_empty))
+            PillButton(stringResource(R.string.h_tell_day), onTalk, Modifier.fillMaxWidth(), Icons.Rounded.Favorite, Tone.Tonal)
+        } else if (total > 0) {
+            PillButton(stringResource(R.string.r3_meds_title), onMeds, Modifier.fillMaxWidth(), Icons.AutoMirrored.Rounded.ArrowForward, Tone.Outline)
+        } else {
+            PillButton(stringResource(R.string.r4c_add_meds), onMeds, Modifier.fillMaxWidth(), Icons.AutoMirrored.Rounded.ArrowForward, Tone.Outline)
         }
     }
 }
