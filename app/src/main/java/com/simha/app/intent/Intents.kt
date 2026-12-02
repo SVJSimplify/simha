@@ -215,7 +215,7 @@ object Parser {
             val wake = has(t, listOf("wake", "jaga", "utha", "जगा", "उठा", "లేపు", "ಎಬ್ಬಿಸು", "எழுப்பு"))
             val ts = times(w.rest, now, wake, w.date)
             if (ts.isEmpty() && has(t, Lex.list)) return Cmd.AlarmList
-            if (ts.isEmpty() && !wake && !has(t, Lex.create) && w.rule == Rule.ONCE && w.date.isBlank() && t.trim().split(Regex("\s+")).size > 2) return null
+            if (ts.isEmpty() && !wake && !has(t, Lex.create) && w.rule == Rule.ONCE && w.date.isBlank() && t.trim().split(' ').count { it.isNotBlank() } > 2) return null
             return Cmd.Alarm(ts, w.rule, w.date)
         }
         if (has(t, Lex.remind)) {
