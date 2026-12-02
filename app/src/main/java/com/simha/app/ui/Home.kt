@@ -255,7 +255,7 @@ fun HomeScreen(
         top = { UpdateBanner() },
         bottom = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                PillButton(stringResource(R.string.r4c_tap_talk), onTalk, Modifier.weight(1.8f).heightIn(min = 72.dp), Icons.Rounded.Mic, Tone.Primary)
+                PillButton(stringResource(R.string.r4c_tap_talk), onTalk, Modifier.weight(1f).heightIn(min = 72.dp), Icons.Rounded.Mic, Tone.Primary)
                 PillButton(stringResource(R.string.m_get_help), onHelp, Modifier.weight(1f).heightIn(min = 72.dp), Icons.Rounded.Favorite, Tone.Danger)
             }
         },
