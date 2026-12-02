@@ -498,7 +498,7 @@ private fun AboutPage(vm: MainViewModel, s: Snap) {
     SecondaryButton(stringResource(R.string.r3_check_updates), { UpdateState.checkNow() })
     SectionTitle(stringResource(R.string.v2_theme))
     HuePicker(s.hue) { vm.setHue(it) }
-    SwitchRow(stringResource(R.string.night), s.night, { vm.setNight(it) })
+    SwitchRow(stringResource(R.string.night), s.night ?: androidx.compose.foundation.isSystemInDarkTheme(), { vm.setNight(it) })
     BetaRow()
 }
 

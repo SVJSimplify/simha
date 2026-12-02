@@ -443,4 +443,8 @@
     <string name="h_no_reply_x">%d நிமிடத்தில் பதில் இல்லையெனில் மீண்டும்</string>
     <string name="h_minutes_n">+%d நிமி.</string>
     <string name="h_time_passed">அந்த நேரம் ஏற்கனவே கடந்துவிட்டது. பிந்தைய நாள் அல்லது நேரத்தைத் தேர்ந்தெடுங்கள்.</string>
+    <string name="cf_done_rem">சரி. %2$s: %1$s.</string>
+    <string name="ix_rem_set">சரி. %2$s%3$s: %1$s.</string>
+    <string name="ix_ask_repeat">%1$s. தினமும், அல்லது ஒரு முறை மட்டுமா?</string>
+    <string name="cf_rem_once_hint">இது ஒரு முறைக்கு மட்டும். தினமும் வேண்டுமானால் தினமும் என்று சொல்லுங்கள்.</string>
 </resources>

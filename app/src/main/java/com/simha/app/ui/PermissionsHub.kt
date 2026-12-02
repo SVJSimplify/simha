@@ -230,6 +230,18 @@ fun PermissionsHub() {
     val ready = remember(tick) { shown.all { it.granted(ctx) } }
 
     Body(stringResource(R.string.hub_intro))
+    val wakeReqs = com.simha.app.WakeReq.entries.filter { com.simha.app.WakeReady.applies(it) }
+    val wakeOk = remember(tick) { wakeReqs.associateWith { com.simha.app.WakeReady.ok(ctx, it) } }
+    if (wakeOk.values.any { it == false }) {
+        SectionTitle(stringResource(R.string.wr_title))
+        Card {
+            wakeReqs.forEach { r ->
+                val ok = wakeOk[r]
+                Body((if (ok == true) "✓ " else if (ok == false) "✗ " else "• ") + stringResource(r.label))
+                Reveal(ok == false) { SecondaryButton(stringResource(R.string.wr_fix), { com.simha.app.WakeReady.fix(ctx, r) }) }
+            }
+        }
+    }
     Swap(ready, Modifier.fillMaxWidth()) { r ->
         if (r) {
             Card { Body(stringResource(R.string.hub_all_done)) }

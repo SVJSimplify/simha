@@ -7,7 +7,7 @@ import java.time.ZonedDateTime
 
 sealed interface Cmd {
     data class Alarm(val times: List<String>, val rule: String, val date: String) : Cmd
-    data class Remind(val what: String, val times: List<String>, val rule: String, val date: String) : Cmd
+    data class Remind(val what: String, val times: List<String>, val rule: String, val date: String, val asked: Boolean = false) : Cmd
     data object AlarmList : Cmd
     data class AlarmCancel(val time: String?) : Cmd
     data class Snooze(val minutes: Int) : Cmd
@@ -166,7 +166,7 @@ object Parser {
             val x = w.trim(',', '.', '?', '!', '।')
             x.isNotEmpty() && x !in Lex.drop && !Regex("^\\d{1,2}([:.]\\d{2})?$").matches(x)
         }
-        return tidy(toks.joinToString(" "))
+        return tidy(toks.joinToString(" ")).let { if (it.isBlank()) it else com.simha.app.care.Phrase.clean(it) }
     }
 
     fun minutes(t: String): Int? {
@@ -210,11 +210,12 @@ object Parser {
 
         if (has(t, Lex.alarm)) {
             if (has(t, Lex.change) && !(has(t, Lex.create) && times(t, now).isNotEmpty())) return null
-            if (cancelHit(t)) return Cmd.AlarmCancel(times(t, now).firstOrNull())
+            if (cancelHit(t) || has(t, Lex.off)) return Cmd.AlarmCancel(times(t, now).firstOrNull())
             val w = whenOf(t, now)
             val wake = has(t, listOf("wake", "jaga", "utha", "जगा", "उठा", "లేపు", "ಎಬ್ಬಿಸು", "எழுப்பு"))
             val ts = times(w.rest, now, wake, w.date)
             if (ts.isEmpty() && has(t, Lex.list)) return Cmd.AlarmList
+            if (ts.isEmpty() && !wake && !has(t, Lex.create) && w.rule == Rule.ONCE && w.date.isBlank() && t.trim().split(Regex("\s+")).size > 2) return null
             return Cmd.Alarm(ts, w.rule, w.date)
         }
         if (has(t, Lex.remind)) {

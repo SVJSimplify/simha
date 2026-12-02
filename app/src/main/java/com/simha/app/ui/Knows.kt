@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Favorite
@@ -87,6 +88,9 @@ fun KnowsScreen(vm: MainViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val c = LocalSimha.current
     var items by remember { mutableStateOf<List<GNode>>(emptyList()) }
+    var open by remember { mutableStateOf<Long?>(null) }
+    var draft by remember { mutableStateOf("") }
+    var links by remember { mutableStateOf<List<String>>(emptyList()) }
     val reload: () -> Unit = { scope.launch { items = vm.sl.graph.all() } }
     LaunchedEffect(Unit) { reload() }
     val title = stringResource(R.string.cf_knows_title)
@@ -118,7 +122,13 @@ fun KnowsScreen(vm: MainViewModel, onBack: () -> Unit) {
                         key(n.id) {
                             Column {
                                 Row(
-                                    Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                                    Modifier.fillMaxWidth().heightIn(min = 64.dp).pressClick({
+                                        if (open == n.id) open = null else {
+                                            open = n.id
+                                            draft = n.label
+                                            scope.launch { links = vm.sl.graph.related(n.id) }
+                                        }
+                                    }).padding(horizontal = 16.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                                 ) {
@@ -134,6 +144,19 @@ fun KnowsScreen(vm: MainViewModel, onBack: () -> Unit) {
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(Icons.Rounded.Close, stringResource(R.string.cf_knows_forget), Modifier.size(22.dp), tint = c.text2)
+                                    }
+                                }
+                                Reveal(open == n.id) {
+                                    Column(Modifier.padding(start = 70.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        links.forEach { Caption(it) }
+                                        LabeledField(stringResource(titleOf(t)), draft, { draft = it.take(60) })
+                                        PillButton(stringResource(R.string.save), {
+                                            scope.launch {
+                                                if (draft.isNotBlank() && draft.trim() != n.label) vm.sl.graph.rename(n, draft)
+                                                open = null
+                                                reload()
+                                            }
+                                        }, Modifier.fillMaxWidth(), Icons.Rounded.Check, Tone.Primary, enabled = draft.isNotBlank())
                                     }
                                 }
                                 if (i < list.lastIndex) Box(Modifier.fillMaxWidth().padding(start = 70.dp).height(1.dp).background(c.border))

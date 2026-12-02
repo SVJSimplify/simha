@@ -443,4 +443,8 @@
     <string name="h_no_reply_x">%d ನಿಮಿಷದಲ್ಲಿ ಉತ್ತರ ಬರದಿದ್ದರೆ ಮತ್ತೆ</string>
     <string name="h_minutes_n">+%d ನಿ.</string>
     <string name="h_time_passed">ಆ ಸಮಯ ಈಗಾಗಲೇ ಕಳೆದಿದೆ. ನಂತರದ ದಿನ ಅಥವಾ ಸಮಯ ಆರಿಸಿ.</string>
+    <string name="cf_done_rem">ಸರಿ. %2$s: %1$s.</string>
+    <string name="ix_rem_set">ಸರಿ. %2$s%3$s: %1$s.</string>
+    <string name="ix_ask_repeat">%1$s. ಪ್ರತಿದಿನ, ಅಥವಾ ಒಮ್ಮೆ ಮಾತ್ರವೇ?</string>
+    <string name="cf_rem_once_hint">ಇದು ಒಮ್ಮೆ ಮಾತ್ರ. ದಿನವೂ ಬೇಕಾದರೆ ಪ್ರತಿದಿನ ಎಂದು ಹೇಳಿ.</string>
 </resources>

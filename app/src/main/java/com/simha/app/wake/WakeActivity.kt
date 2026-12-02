@@ -28,6 +28,7 @@ import kotlinx.coroutines.delay
 class WakeActivity : AppCompatActivity() {
     private var req by mutableStateOf<WakeRequest?>(null)
     private var done = false
+    private val nightPref: Boolean? by lazy { kotlinx.coroutines.runBlocking { runCatching { (applicationContext as SimhaApp).sl.prefs.snap().night }.getOrNull() } }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleCtx.wrapped(newBase))
@@ -46,7 +47,7 @@ class WakeActivity : AppCompatActivity() {
         volumeControlStream = AudioManager.STREAM_ALARM
         load(intent)
         setContent {
-            SimhaTheme(dark = isSystemInDarkTheme(), lang = com.simha.app.LocaleCtx.saved(this)) {
+            SimhaTheme(dark = nightPref ?: isSystemInDarkTheme(), lang = com.simha.app.LocaleCtx.saved(this)) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val r = req
                     if (r != null) {

@@ -443,4 +443,8 @@
     <string name="h_no_reply_x">%d मिनट में जवाब न मिले तो फिर से</string>
     <string name="h_minutes_n">+%d मिनट</string>
     <string name="h_time_passed">यह समय निकल चुका है। बाद का दिन या समय चुनें।</string>
+    <string name="cf_done_rem">ठीक है। %2$s: %1$s।</string>
+    <string name="ix_rem_set">ठीक है। %2$s%3$s: %1$s।</string>
+    <string name="ix_ask_repeat">%1$s। हर दिन, या सिर्फ़ एक बार?</string>
+    <string name="cf_rem_once_hint">यह एक बार के लिए है। रोज़ चाहिए तो हर दिन कहिए।</string>
 </resources>

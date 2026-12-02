@@ -255,13 +255,31 @@ private fun ButtonCore(
         label = "morph",
     )
     val shape = SquircleShape(r)
+    val saveWord = androidx.compose.ui.res.stringResource(com.simha.app.R.string.save)
+    val isSave = text == saveWord || text.startsWith(saveWord + " ")
+    var flash by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(flash) {
+        if (flash) {
+            kotlinx.coroutines.delay(1200)
+            flash = false
+        }
+    }
+    val pop by androidx.compose.animation.core.animateFloatAsState(
+        if (flash) 1f else 0.4f,
+        if (animMs() == 0) snap() else spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow),
+        label = "savePop",
+    )
+    val tap: () -> Unit = {
+        if (isSave) flash = true
+        onClick()
+    }
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = h)
             .pressScale(src, enabled)
-            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.45f)
+            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button, onClick = tap)
+            .alpha(if (enabled || flash) 1f else 0.45f)
             .clip(shape)
             .background(bg)
             .then(if (stroke != null) Modifier.border(1.5.dp, stroke, shape) else Modifier)
@@ -269,6 +287,12 @@ private fun ButtonCore(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (flash) {
+            Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(26.dp).graphicsLayer { scaleX = pop; scaleY = pop }, tint = fg)
+            Spacer(Modifier.width(10.dp))
+            Text(androidx.compose.ui.res.stringResource(com.simha.app.R.string.saved), style = MaterialTheme.typography.labelLarge, color = fg, textAlign = TextAlign.Center)
+            return@Row
+        }
         if (vector != null) {
             Icon(vector, null, Modifier.size(26.dp), tint = fg)
             Spacer(Modifier.width(10.dp))

@@ -47,6 +47,7 @@ interface ToolHost {
     suspend fun removeMedicine(name: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
     suspend fun findItems(kind: String, query: String?): String = "{\"error\":\"not supported\"}"
     suspend fun undoLast(): String = "{\"error\":\"not supported\"}"
+    suspend fun endConversation(): String = "{\"error\":\"not supported\"}"
     suspend fun addAppointment(what: String, date: String, time: String, leadMinutes: Int, calendar: Boolean): String = "{\"error\":\"not supported\"}"
     suspend fun addNote(text: String): String = "{\"error\":\"not supported\"}"
     suspend fun deleteNote(ref: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
@@ -108,7 +109,7 @@ object SimhaTools {
                             p("name", "Medicine name, only if said")
                             p("dose", "Medicine dose, only if said")
                             p("time", "Time in 24 hour HH:MM if you can tell, for example 17:00. Several times separated by commas. Otherwise exactly as the person said it")
-                            p("what", "For a reminder: what to do. For a symptom: what they feel")
+                            p("what", "For a reminder: only the thing, 1 to 5 words, for example take almonds. No time, no remind me, no filler words. For a symptom: what they feel")
                             p("since", "For a symptom: since when")
                             p("severity", "For a symptom: how bad, in their words")
                             p("kind", "For intake: water, meal, sleep, mood or pain")
@@ -144,6 +145,7 @@ object SimhaTools {
                 required = listOf("kind"),
             ),
             tool("undo_last", "Undo the last thing Simha changed: a reminder, appointment, medicine change, note or alarm. Use it when the person says undo, go back, or that was wrong."),
+            tool("end_conversation", "The person is done talking for now: they said goodbye, goodnight, see you, thanks that is all, I will sleep now, or anything that closes the talk, in any language. Say one short warm goodbye in your reply. Simha then stops listening until they start again. Do not ask anything more."),
             tool(
                 "add_appointment",
                 "Save a doctor visit, test or other appointment with a reminder before it. Optionally also open the phone calendar to add it there.",
@@ -442,6 +444,7 @@ object SimhaTools {
                 return host.findItems(k, a.str("query")?.take(80))
             }
             "undo_last" -> return host.undoLast()
+            "end_conversation" -> return host.endConversation()
             "add_appointment" -> {
                 val w = a.str("what")?.take(120) ?: return err("what is required")
                 val d = a.str("date")?.take(40) ?: return err("date is required")

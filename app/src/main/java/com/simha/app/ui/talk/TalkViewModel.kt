@@ -123,6 +123,8 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     var countdownText by mutableStateOf("")
     private var countdownCancelled = false
     private var pendingOffer: com.simha.app.intent.Offer? = null
+    @Volatile private var endAfter = false
+    private val offeredAt = mutableMapOf<com.simha.app.intent.Offer, Long>()
 
     fun cancelCountdown() {
         countdownCancelled = true
@@ -166,15 +168,16 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     fun reset() {
         if (lines.any { it.fromUser }) {
             RecentTalk.at = System.currentTimeMillis()
-            RecentTalk.history = history.toList().takeLast(16)
-            RecentTalk.lines = lines.toList().takeLast(16)
+            RecentTalk.history = com.simha.app.llm.History.trim(history.toList(), 12)
+            RecentTalk.lines = lines.toList().takeLast(40)
         }
         reviewNow()
         stop()
-        care.reset()
+        if (!RecentTalk.fresh()) care.reset()
         runner.clear()
         emergencyDone = false
         undoVisibleUntil = 0L
+        endAfter = false
         reviewed = 0
         history.clear()
         lines.clear()
@@ -466,7 +469,14 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
                 return
             }
             lines += ChatLine(true, text)
-            if (!handle(text, lang, lc)) {
+            endAfter = false
+            val handled = handle(text, lang, lc)
+            if (endAfter) {
+                endAfter = false
+                finishUp()
+                return
+            }
+            if (!handled) {
                 if (checkedIn && closesOnFine) finishUp()
                 return
             }
@@ -585,6 +595,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             val a = com.simha.app.intent.Offer.answer(text)
             pendingOffer = null
             if (a != null) {
+                if (po == com.simha.app.intent.Offer.Sleep) endAfter = true
                 history += Msg.user(text)
                 if (!a) {
                     val t = lc.getString(R.string.of_skip)
@@ -607,7 +618,17 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         val offer = com.simha.app.intent.Offer.detect(text)
-        if (offer != null && FirstAid.match(text) == null && com.simha.app.intent.Parser.parse(text, java.time.ZonedDateTime.now()) == null) {
+        if (offer != null && System.currentTimeMillis() - (offeredAt[offer] ?: 0L) < 6 * 3_600_000L) {
+            if (offer == com.simha.app.intent.Offer.Sleep) {
+                val b = lc.getString(R.string.talk_bye)
+                history += Msg.user(text)
+                history += Msg.assistant(b)
+                sayLine(b, lang)
+                endAfter = true
+                return true
+            }
+        } else if (offer != null) offeredAt[offer] = System.currentTimeMillis()
+        if (offer != null && endAfter.not() && System.currentTimeMillis() - (offeredAt[offer] ?: 0L) < 1_000L && FirstAid.match(text) == null && com.simha.app.intent.Parser.parse(text, java.time.ZonedDateTime.now()) == null) {
             val q = lc.getString(
                 when (offer) {
                     com.simha.app.intent.Offer.Sleep -> R.string.of_sleep
@@ -643,6 +664,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             }
             return true
         }
+        care.heard(text)
         val filled = runCatching { care.fillPending(text, lc) }.getOrNull()
         if (filled != null) {
             history += Msg.user(text)
@@ -1001,6 +1023,11 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             }
             out["instruction"] = "Answer in plain words. Never read refs aloud."
             return jo(*out.toList().toTypedArray()).toString()
+        }
+
+        override suspend fun endConversation(): String {
+            endAfter = true
+            return "{\"ok\":true,\"instruction\":\"Say one short warm goodbye and nothing else.\"}"
         }
 
         override suspend fun undoLast(): String {

@@ -27,6 +27,17 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
     val forms = FormStack()
     val tasks = Tasks(DaoTaskStore(sl.agenda))
     private var reAsk: String? = null
+    private val heard = ArrayDeque<Pair<Long, String>>()
+
+    fun heard(text: String, at: Long = System.currentTimeMillis()) {
+        heard.addLast(at to text)
+        while (heard.size > 4) heard.removeFirst()
+    }
+
+    private fun recentTime(now: LocalTime): String? {
+        val cut = System.currentTimeMillis() - 5 * 60_000L
+        return heard.reversed().filter { it.first >= cut }.firstNotNullOfOrNull { (_, t) -> Clock.resolveAll(t, now).takeIf { it.isNotEmpty() }?.joinToString(",") }
+    }
     private val said = mutableListOf<String>()
     private val flags = mutableSetOf<Flag>()
     var urgent = false
@@ -84,6 +95,7 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         }
         val now = Repeat.timeRef(rep?.second ?: "", zNow)
         args.s("time")?.let { raw -> Clock.resolveAll(raw, now).takeIf { it.isNotEmpty() }?.let { slots["time"] = it.joinToString(",") } }
+        if ((type == TaskType.Reminder || type == TaskType.Medicine) && slots["time"] == null && forms.forms.none { it.type == type && !it.slots["time"].isNullOrBlank() }) recentTime(now)?.let { slots["time"] = it }
         slots["kind"]?.let { slots["kind"] = it.lowercase() }
         rep?.let { (rule, date) ->
             slots["rule"] = rule
@@ -186,13 +198,14 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
                         ?: Medicine(UUID.randomUUID().toString(), name, s["dose"] ?: "", times, null, true)
                 )
                 Wake.scheduleAll(app)
+                heard.clear()
                 sl.graph.upsert(NodeType.Medicine, name, 2)
                 said += lc.getString(R.string.cf_done_med, name, time)
                 allergyClash(name)?.let { said += lc.getString(R.string.cf_allergy, name, it) }
                 "Medicine $name saved at $time with a reminder."
             }
             TaskType.Reminder -> {
-                val what = s["what"]!!
+                val what = Phrase.clean(s["what"]!!)
                 val rule = s["rule"] ?: com.simha.app.agenda.Rule.ONCE
                 val date = s["date"] ?: ""
                 val made = s["time"]!!.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct().mapNotNull { tasks.create("reminder", what, it, rule, date) }
@@ -207,9 +220,11 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
                     true
                 })
                 Wake.scheduleAll(app)
+                heard.clear()
                 sl.repo.audit("reminder_set", jo("at" to made.joinToString(",") { it.time }, "rule" to rule))
                 val times = made.joinToString(", ") { show(it.time, lang) }
-                said += lc.getString(R.string.cf_done_rem, what, times + com.simha.app.intent.Runner(app, sl).rulePhrase(rule, made.first().date, lc, lang))
+                said += lc.getString(R.string.cf_done_rem, what.replaceFirstChar { it.titlecase() }, times + com.simha.app.intent.Runner(app, sl).rulePhrase(rule, made.first().date, lc, lang))
+                if (rule == com.simha.app.agenda.Rule.ONCE && s["date"].isNullOrBlank() && Phrase.isHabit(what)) said += lc.getString(R.string.cf_rem_once_hint)
                 "Reminder saved: " + made.joinToString("; ") { tasks.line(it) } + "."
             }
             TaskType.Symptom -> {

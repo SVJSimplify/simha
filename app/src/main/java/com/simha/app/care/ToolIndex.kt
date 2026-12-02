@@ -1,7 +1,7 @@
 package com.simha.app.care
 
 object ToolIndex {
-    val core = listOf("note_task", "find_items", "undo_last", "change_reminder", "cancel_reminder", "remind_after", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "find_nearby", "change_setting", "send_family_alert", "remember_health_detail", "find_tool")
+    val core = listOf("end_conversation", "note_task", "find_items", "undo_last", "change_reminder", "cancel_reminder", "remind_after", "get_first_aid", "open_emergency_screen", "dial_emergency", "call_contact", "phone_action", "find_nearby", "change_setting", "send_family_alert", "remember_health_detail", "find_tool")
 
     private class Entry(val tools: List<String>, val words: List<String>, val types: Set<NodeType> = emptySet(), val forms: Set<TaskType> = emptySet())
 

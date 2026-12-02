@@ -116,7 +116,7 @@ fun SimhaRoot(vm: MainViewModel, wsc: WindowWidthSizeClass) {
             it.setLayoutDirection(l)
         }
     }
-    val dark = s.night || isSystemInDarkTheme()
+    val dark = s.night ?: isSystemInDarkTheme()
     val view = LocalView.current
     SideEffect {
         (view.context as? Activity)?.window?.let { w ->
@@ -251,7 +251,7 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                         onDoctor = { nav.navigate("contacts/doctor") },
                         onHelp = { nav.navigate("emergency") },
                         onMeds = { nav.navigate("meds") },
-                        onFixWake = { nav.navigate("set/checkins") },
+                        onFixWake = { nav.navigate("set/permissions") },
                         onReminders = { nav.navigate("reminders") },
                         onProfile = { nav.navigate("profile") },
                     )

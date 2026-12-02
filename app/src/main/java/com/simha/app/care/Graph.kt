@@ -160,6 +160,20 @@ class MemoryGraph(private val dao: GraphDao) {
 
     suspend fun types(): Set<NodeType> = dao.nodes().map { NodeType.of(it.type) }.toSet()
 
+    suspend fun rename(n: GNode, label: String): Boolean {
+        val k = GraphText.key(label)
+        if (k.isBlank()) return false
+        return runCatching { dao.upsertNode(n.copy(k = k, label = label.trim().take(60), ts = System.currentTimeMillis())) }.isSuccess
+    }
+
+    suspend fun related(id: Long): List<String> {
+        val nodes = dao.nodes().associateBy { it.id }
+        return dao.edges().filter { it.src == id || it.dst == id }.mapNotNull { e ->
+            val o = nodes[if (e.src == id) e.dst else e.src] ?: return@mapNotNull null
+            e.rel.replace('_', ' ') + ": " + o.label
+        }.distinct().take(8)
+    }
+
     suspend fun delete(id: Long) {
         dao.deleteEdgesOf(id)
         dao.deleteNode(id)

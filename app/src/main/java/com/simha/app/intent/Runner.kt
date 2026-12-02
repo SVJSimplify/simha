@@ -78,9 +78,15 @@ class Runner(private val app: Context, private val sl: ServiceLocator) {
     private fun short(t: String, max: Int): String? =
         t.trim().trimEnd('.', '!', '?', '।').trim().takeIf { it.isNotEmpty() && it.split(' ').count { w -> w.isNotBlank() } <= max }
 
+    private fun repeatAnswer(c: Cmd.Remind, text: String): Cmd.Remind {
+        val t = text.lowercase()
+        return if (Lex.daily.any { t.contains(it) } || Lex.every.any { t.contains(it) } || Regex("(?<![a-z])(yes|yeah|haan|ha|ok)(?![a-z])|हाँ|हां|అవును|ಹೌದು|ஆமா").containsMatchIn(t)) c.copy(rule = Rule.DAILY) else c
+    }
+
     private fun fill(c: Cmd, text: String, now: ZonedDateTime): Cmd? = when (c) {
         is Cmd.Alarm -> Clock.resolveAll(text, now.toLocalTime()).takeIf { it.isNotEmpty() }?.let { c.copy(times = it) }
-        is Cmd.Remind -> if (c.what.isBlank()) short(text, 12)?.let { c.copy(what = it) }
+        is Cmd.Remind -> if (c.asked && c.what.isNotBlank() && c.times.isNotEmpty()) repeatAnswer(c, text)
+        else if (c.what.isBlank()) short(text, 12)?.let { c.copy(what = com.simha.app.care.Phrase.clean(it)) }
         else Clock.resolveAll(text, now.toLocalTime()).takeIf { it.isNotEmpty() }?.let { c.copy(times = it) }
         is Cmd.Call -> short(text, 5)?.let { Cmd.Call(it) }
         is Cmd.WhatsApp -> short(text, 5)?.let { c.copy(who = it) }
@@ -167,10 +173,11 @@ class Runner(private val app: Context, private val sl: ServiceLocator) {
         is Cmd.Remind -> when {
             cmd.what.isBlank() -> ask(cmd, lc.getString(R.string.ix_ask_rem_what))
             cmd.times.isEmpty() -> ask(cmd, lc.getString(R.string.ix_ask_rem_time))
+            !cmd.asked && cmd.rule == Rule.ONCE && cmd.date.isBlank() && com.simha.app.care.Phrase.isHabit(cmd.what) -> ask(cmd.copy(asked = true), lc.getString(R.string.ix_ask_repeat, cmd.what.replaceFirstChar { it.titlecase() }))
             else -> {
                 val made = save("reminder", cmd.what, cmd.times, cmd.rule, cmd.date, now)
                 if (made.isEmpty()) ask(cmd.copy(times = emptyList()), lc.getString(R.string.ix_ask_rem_time))
-                else Out(lc.getString(R.string.ix_rem_set, cmd.what, made.joinToString(", ") { showTime(it.time, lang) }, rulePhrase(cmd.rule, made.first().date, lc, lang)), undo = true)
+                else Out(lc.getString(R.string.ix_rem_set, cmd.what.replaceFirstChar { it.titlecase() }, made.joinToString(", ") { showTime(it.time, lang) }, rulePhrase(cmd.rule, made.first().date, lc, lang)), undo = true)
             }
         }
         Cmd.AlarmList -> {
