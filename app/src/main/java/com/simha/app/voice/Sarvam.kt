@@ -201,7 +201,7 @@ class Endpointer(
     private val calibrateFrames: Int = 8,
     private val silenceMs: Int = 2500,
     private val noSpeechMs: Int = 7000,
-    private val maxMs: Int = 25000,
+    private val maxMs: Int = 60000,
     private val minThreshold: Double = 350.0,
     private val floorRatio: Double = 3.0,
     private val dropRatio: Double = 0.25,

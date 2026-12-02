@@ -328,15 +328,25 @@ class Voice(private val app: Context) {
             val r = listenSarvam(lang, sarvam.apiKey)
             val kind = (r.exceptionOrNull() as? VoiceFail)?.kind
             if (r.isSuccess || kind == VoiceKind.NoSpeech) {
-                if (r.isSuccess) sarvamError.value = null
-                return r
+                if (r.isFailure) return r
+                sarvamError.value = null
+                var text = r.getOrThrow()
+                repeat(2) {
+                    if (!Patience.trailing(text)) return Result.success(text)
+                    onPartial(text)
+                    val more = listenSarvam(lang, sarvam.apiKey, Patience.WAIT_MS.toInt()).getOrNull()?.trim()
+                    if (more.isNullOrEmpty()) return Result.success(text)
+                    Patience.learn(app)
+                    text = Patience.join(text, more)
+                }
+                return Result.success(text)
             }
         }
         val first = listenAndroid(lang, onPartial, null)
         var text = first.getOrElse { return first }
         repeat(2) {
             if (!Patience.incomplete(text)) return Result.success(text)
-            val wait = 6000L
+            val wait = Patience.WAIT_MS
             val base = text
             val more = listenAndroid(lang, { p -> onPartial("$base $p") }, wait).getOrNull()?.trim()
             if (more.isNullOrEmpty()) return Result.success(text)
@@ -350,7 +360,7 @@ class Voice(private val app: Context) {
         cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }.getOrDefault(true)
 
-    private suspend fun listenSarvam(lang: String, key: String): Result<String> = withContext(Dispatchers.IO) {
+    private suspend fun listenSarvam(lang: String, key: String, noSpeechMs: Int = 7000): Result<String> = withContext(Dispatchers.IO) {
         val rate = 16000
         val frame = rate * 30 / 1000
         val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -367,7 +377,7 @@ class Voice(private val app: Context) {
             return@withContext Result.failure<String>(VoiceFail(VoiceKind.Failed))
         }
         val pcm = ByteArrayOutputStream()
-        val ep = Endpointer()
+        val ep = Endpointer(silenceMs = Patience.pauseMs(app), noSpeechMs = noSpeechMs)
         val buf = ShortArray(frame)
         var end = EpState.Waiting
         try {
@@ -551,6 +561,26 @@ object Patience {
         if (w.size < 3) return true
         if (t.trim().endsWith(",") || t.trim().endsWith("...") || t.trim().endsWith("…")) return true
         return w.last() in tails
+    }
+
+    const val WAIT_MS = 4000L
+    const val BASE_PAUSE_MS = 2500
+    const val MAX_PAUSE_MS = 3500
+
+    fun nextPause(cur: Int): Int = (cur + 200).coerceIn(BASE_PAUSE_MS, MAX_PAUSE_MS)
+
+    fun pauseMs(c: android.content.Context): Int =
+        c.getSharedPreferences("voice", android.content.Context.MODE_PRIVATE).getInt("pause_ms", BASE_PAUSE_MS).coerceIn(BASE_PAUSE_MS, MAX_PAUSE_MS)
+
+    fun learn(c: android.content.Context) {
+        c.getSharedPreferences("voice", android.content.Context.MODE_PRIVATE).edit().putInt("pause_ms", nextPause(pauseMs(c))).apply()
+    }
+
+    fun trailing(t: String): Boolean {
+        val x = t.trim()
+        if (x.endsWith(",") || x.endsWith("...") || x.endsWith("…") || x.endsWith("-")) return true
+        val w = x.trimEnd('.', '?', '!', '।').lowercase().split(' ').filter { it.isNotEmpty() }
+        return w.isNotEmpty() && w.last() in tails
     }
 
     fun join(a: String, b: String): String = (a.trim().trimEnd('.') + " " + b.trim()).trim()
