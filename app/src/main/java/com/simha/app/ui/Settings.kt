@@ -204,6 +204,33 @@ fun VoicePage() {
             }
         }
         msg?.let { Body(it) }
+        var status by remember { mutableStateOf<String?>(null) }
+        var checking by remember { mutableStateOf(false) }
+        val okFmt = stringResource(R.string.h_voice_status_ok)
+        val fbFmt = stringResource(R.string.h_voice_status_fb)
+        PillButton(
+            stringResource(if (checking) R.string.aiset_testing else R.string.h_voice_check),
+            {
+                val key = sl.llmStore.sarvam().apiKey.trim()
+                if (key.isBlank()) status = noKey else scope.launch {
+                    checking = true
+                    val r = client.tts(key, sample, tag)
+                    val all = com.simha.app.voice.Sarvam.choices(tag)
+                    val used = all.firstOrNull { it.voice == client.lastVoice }?.name ?: client.lastVoice?.speaker.orEmpty()
+                    val want = com.simha.app.voice.Sarvam.chosen(tag).name
+                    status = r.fold(
+                        { bytes ->
+                            sl.voice.playAudio(bytes, ".wav")
+                            if (client.lastFellBack) String.format(fbFmt, want, used) else String.format(okFmt, used)
+                        },
+                        { it.message },
+                    )
+                    checking = false
+                }
+            },
+            Modifier.fillMaxWidth(), androidx.compose.material.icons.Icons.Rounded.GraphicEq, Tone.Outline, enabled = !checking,
+        )
+        status?.let { Body(it) }
     }
 }
 

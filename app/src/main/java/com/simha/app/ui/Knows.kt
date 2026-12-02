@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -91,8 +92,23 @@ fun KnowsScreen(vm: MainViewModel, onBack: () -> Unit) {
     val title = stringResource(R.string.cf_knows_title)
     val shown = items.mapNotNull { n -> readable(n.label)?.let { n to it } }.distinctBy { it.first.type to it.second.lowercase() }
     val groups = order.mapNotNull { t -> shown.filter { NodeType.of(it.first.type) == t }.takeIf { it.isNotEmpty() }?.let { t to it } }
+    val notesFlow = remember { vm.sl.notes.all() }
+    val notes by notesFlow.collectAsState(emptyList())
+    val deletedNote = stringResource(R.string.h_note_deleted)
     ScreenFrame(title, title, onBack) {
         Caption(stringResource(R.string.cf_knows_hint))
+        NotesSection(
+            notes,
+            onAdd = { t -> scope.launch { vm.sl.notes.put(com.simha.app.care.NoteEntity(java.util.UUID.randomUUID().toString(), t, System.currentTimeMillis())) } },
+            onEdit = { n, t -> scope.launch { vm.sl.notes.put(n.copy(text = t)) } },
+            onDelete = { n ->
+                scope.launch {
+                    vm.sl.notes.delete(n.id)
+                    com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("note_delete") { vm.sl.notes.put(n); true })
+                    UndoBar.show(deletedNote)
+                }
+            },
+        )
         Reveal(groups.isEmpty()) { Body(stringResource(R.string.cf_knows_empty)) }
         groups.forEach { (t, list) ->
             key(t) {

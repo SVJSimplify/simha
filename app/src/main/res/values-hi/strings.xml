@@ -420,4 +420,27 @@
     <string name="h_meal_lunch">दोपहर का खाना</string>
     <string name="h_meal_dinner">रात का खाना</string>
     <string name="h_meal_any">खाना</string>
+    <string name="h_tomorrow">कल</string>
+    <string name="h_new_appt">नया अपॉइंटमेंट</string>
+    <string name="h_appt_what">क्या और कहाँ</string>
+    <string name="h_remind_before">पहले याद दिलाएँ</string>
+    <string name="h_lead_30">30 मिनट</string>
+    <string name="h_lead_60">1 घंटा</string>
+    <string name="h_lead_day">1 दिन</string>
+    <string name="h_add_calendar">फ़ोन कैलेंडर में भी जोड़ें</string>
+    <string name="h_appt_saved">अपॉइंटमेंट सेव हुआ।</string>
+    <string name="h_medicines">दवाइयाँ</string>
+    <string name="h_notes">नोट्स</string>
+    <string name="h_note_hint">याद रखने की कोई बात, जैसे दूसरी चाबी कहाँ है</string>
+    <string name="h_add_note">नोट जोड़ें</string>
+    <string name="h_notes_empty">अभी कोई नोट नहीं। आप बोल भी सकते हैं: सिम्हा, नोट करो कि दूसरी चाबी गमले के नीचे है।</string>
+    <string name="h_note_deleted">नोट हटा दिया।</string>
+    <string name="h_legacy_note">इस अपडेट से पहले बोले गए रिमाइंडर अपने समय पर एक बार बजेंगे।</string>
+    <string name="h_voice_check">देखें कौन सी आवाज़ बोल रही है</string>
+    <string name="h_voice_status_ok">%s की आवाज़ में बोल रहा है। ठीक चल रहा है।</string>
+    <string name="h_voice_status_fb">%1$s ने जवाब नहीं दिया, इसलिए सिम्हा ने %2$s की आवाज़ ली।</string>
+    <string name="h_no_reply">जवाब न मिले</string>
+    <string name="h_no_reply_x">%d मिनट में जवाब न मिले तो फिर से</string>
+    <string name="h_minutes_n">+%d मिनट</string>
+    <string name="h_time_passed">यह समय निकल चुका है। बाद का दिन या समय चुनें।</string>
 </resources>

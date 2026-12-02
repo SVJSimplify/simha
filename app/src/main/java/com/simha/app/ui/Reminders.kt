@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Schedule
@@ -50,7 +51,7 @@ import java.time.ZonedDateTime
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
+fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit, onMeds: () -> Unit = {}) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext
     val lang = LocalLang.current
@@ -62,7 +63,12 @@ fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
     val onText = stringResource(R.string.v2_rem_on)
     val alarm = stringResource(R.string.v2_alarm)
     val title = stringResource(R.string.v2_reminders)
-    val shown = items.filter { it.kind != "followup" && (it.active || it.rule != Rule.ONCE) }
+    val shown = items.filter { it.kind != "followup" && it.kind != "noreply" && (it.active || it.rule != Rule.ONCE) }
+    val meds by vm.medicines.collectAsState()
+    var adding by remember { mutableStateOf(false) }
+    val legacy = remember { com.simha.app.wake.Wake.legacyPending(ctx) }
+    val apptSaved = stringResource(R.string.h_appt_saved)
+    val timePassed = stringResource(R.string.h_time_passed)
 
     fun set(a: AgendaItem, on: Boolean) {
         scope.launch {
@@ -120,10 +126,76 @@ fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
         }
     }
 
+    fun saveEvent(a: AgendaItem, what: String, rule: String) {
+        editing = null
+        scope.launch {
+            val n = a.copy(what = what.trim().ifBlank { a.what }, rule = rule, active = true)
+            vm.sl.agenda.put(n)
+            Journal.push(Undoable("agenda_edit") {
+                vm.sl.agenda.put(a)
+                true
+            })
+            UndoBar.show(savedText)
+        }
+    }
+
+    fun toggleMed(m: com.simha.app.data.Medicine, on: Boolean) {
+        scope.launch {
+            vm.sl.guardian.saveMedicine(m.copy(active = on))
+            Wake.scheduleAll(app)
+            Journal.push(Undoable("medicine_toggle") {
+                vm.sl.guardian.saveMedicine(m)
+                Wake.scheduleAll(app)
+                true
+            })
+            UndoBar.show(if (on) onText else offText)
+        }
+    }
+
+    fun addAppt(what: String, date: java.time.LocalDate, time: String, lead: Int, cal: Boolean) {
+        scope.launch {
+            val t = runCatching { LocalTime.parse(time) }.getOrNull() ?: return@launch
+            val item = com.simha.app.care.Appointments.item(what, date, t, lead, java.time.ZoneId.systemDefault(), System.currentTimeMillis())
+            if (item == null) {
+                UndoBar.show(timePassed)
+                return@launch
+            }
+            adding = false
+            vm.sl.agenda.put(item)
+            Wake.scheduleAll(app)
+            Journal.push(Undoable("appointment") {
+                vm.sl.agenda.delete(item.id)
+                Wake.scheduleAll(app)
+                true
+            })
+            vm.sl.repo.audit("appointment_added", com.simha.app.data.jo("date" to item.date, "time" to item.time, "source" to "screen"))
+            if (cal) {
+                val begin = date.atTime(t).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                runCatching {
+                    ctx.startActivity(
+                        android.content.Intent(android.content.Intent.ACTION_INSERT).setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                            .putExtra(android.provider.CalendarContract.Events.TITLE, what)
+                            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, begin + 3_600_000L)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }
+            UndoBar.show(apptSaved)
+        }
+    }
+
     ScreenFrame(title, title, onBack, bottom = {
-        PillButton(stringResource(R.string.v2_new_reminder), onNew, vector = Icons.Rounded.Add)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PillButton(stringResource(R.string.v2_new_reminder), onNew, Modifier.weight(1f), Icons.Rounded.Add)
+            PillButton(stringResource(R.string.h_new_appt), { adding = true }, Modifier.weight(1f), Icons.Rounded.CalendarMonth, Tone.Tonal)
+        }
     }) {
         Caption(stringResource(R.string.v2_reminders_sub))
+        Reveal(legacy) { Caption(stringResource(R.string.h_legacy_note)) }
+        Reveal(adding) { AppointmentForm(lang, { w, d, t, l, cal -> addAppt(w, d, t, l, cal) }, { adding = false }) }
+        MedicineRows(meds, lang, onMeds) { m, on -> toggleMed(m, on) }
+        if (meds.isNotEmpty()) SectionTitle(stringResource(R.string.v2_reminders))
         Reveal(shown.isEmpty()) { Body(stringResource(R.string.v2_no_reminders), color = c.text2) }
         shown.forEach { a ->
             androidx.compose.runtime.key(a.id) {
@@ -162,8 +234,9 @@ fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
                             else -> stringResource(R.string.h_meal_any)
                         }
                         Caption(
-                            if (evWhat != null) stringResource(R.string.h_after_x, evWhat)
-                            else if (a.kind == "appointment") a.date + " · " + runner.showTime(a.time, lang)
+                            if (ev?.type == "noreply") stringResource(R.string.h_no_reply_x, ev.minutes)
+                            else if (evWhat != null) stringResource(R.string.h_after_x, evWhat)
+                            else if (a.kind == "appointment") dayLabel(a.date, lang) + " · " + runner.showTime(a.time, lang)
                             else runner.rulePhrase(a.rule, a.date, ctx, lang).trim().trimStart(',').trim()
                         )
                     }
@@ -179,7 +252,12 @@ fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
                         ),
                     )
                 }
-                Reveal(editing == a.id) { ReminderEditor(a, lang, runner, { n, t, r -> save(a, n, t, r) }, { remove(a) }) }
+                Reveal(editing == a.id) {
+                    ReminderEditor(
+                        a, lang, runner, { n, t, r -> save(a, n, t, r) }, { remove(a) },
+                        meds.filter { it.active }.map { it.name },
+                    ) { n, r -> saveEvent(a, n, r) }
+                }
             }
             }
             }
@@ -188,14 +266,63 @@ fun RemindersScreen(vm: MainViewModel, onNew: () -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ReminderEditor(a: AgendaItem, lang: String, runner: Runner, onSave: (String, String, String?) -> Unit, onDelete: () -> Unit) {
+private fun ReminderEditor(
+    a: AgendaItem,
+    lang: String,
+    runner: Runner,
+    onSave: (String, String, String?) -> Unit,
+    onDelete: () -> Unit,
+    medNames: List<String> = emptyList(),
+    onSaveEvent: (String, String) -> Unit = { _, _ -> },
+) {
     var what by remember(a.id) { mutableStateOf(a.what) }
     var time by remember(a.id) { mutableStateOf(a.time) }
     var rule by remember(a.id) { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf(false) }
     val c = LocalSimha.current
+    val parsed = remember(a.rule) { com.simha.app.care.Triggers.parse(a.rule) }
+    var evText by remember(a.id) {
+        mutableStateOf(
+            when {
+                parsed == null -> ""
+                parsed.type == "noreply" -> "no reply"
+                parsed.type == "meal" && parsed.key == "any" -> "a meal"
+                else -> parsed.key
+            }
+        )
+    }
+    var evMin by remember(a.id) { mutableStateOf(parsed?.minutes ?: 0) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val ev = a.rule.startsWith(com.simha.app.care.Triggers.PREFIX)
+        if (ev) {
+            val opts = medNames.map { it to it } + listOf(
+                "breakfast" to stringResource(R.string.h_meal_breakfast),
+                "lunch" to stringResource(R.string.h_meal_lunch),
+                "dinner" to stringResource(R.string.h_meal_dinner),
+                "a meal" to stringResource(R.string.h_meal_any),
+                "no reply" to stringResource(R.string.h_no_reply),
+            )
+            opts.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (key, label) ->
+                        val on = evText.equals(key, true)
+                        Text(
+                            label, style = MaterialTheme.typography.bodySmall, color = if (on) c.onPrimary else c.text,
+                            modifier = Modifier.heightIn(min = 48.dp).clip(SimhaPill).background(if (on) c.primary else c.surface2).pressClick({ evText = key }).padding(horizontal = 14.dp, vertical = 12.dp),
+                        )
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 15, 30, 60).forEach { m ->
+                    val on = evMin == m
+                    Text(
+                        stringResource(R.string.h_minutes_n, m), style = MaterialTheme.typography.bodySmall, color = if (on) c.onPrimary else c.text,
+                        modifier = Modifier.heightIn(min = 48.dp).clip(SimhaPill).background(if (on) c.primary else c.surface2).pressClick({ evMin = m }).padding(horizontal = 14.dp, vertical = 12.dp),
+                    )
+                }
+            }
+        }
         if (a.kind != "alarm") LabeledField(stringResource(R.string.h_rem_what), what, { what = it.take(120) })
         if (!ev) PillButton(runner.showTime(time, lang), { picking = true }, Modifier.fillMaxWidth(), Icons.Rounded.Schedule, Tone.Outline)
         if (!ev && a.kind != "appointment") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -209,7 +336,10 @@ private fun ReminderEditor(a: AgendaItem, lang: String, runner: Runner, onSave: 
                 )
             }
         }
-        PillButton(stringResource(R.string.save), { onSave(what, if (ev) a.time else time, rule) }, Modifier.fillMaxWidth(), Icons.Rounded.Check, Tone.Primary)
+        PillButton(stringResource(R.string.save), {
+            val newRule = if (ev) com.simha.app.care.Triggers.rule(evText, evMin, medNames) else null
+            if (ev && newRule != null) onSaveEvent(what, newRule) else onSave(what, if (ev) a.time else time, rule)
+        }, Modifier.fillMaxWidth(), Icons.Rounded.Check, Tone.Primary)
         PillButton(stringResource(R.string.h_delete), onDelete, Modifier.fillMaxWidth(), Icons.Rounded.Delete, Tone.Outline)
     }
     if (picking) com.simha.app.ui.meds.TimeDialog(time, { time = it; picking = false }, { picking = false })

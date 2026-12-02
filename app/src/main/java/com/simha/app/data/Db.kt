@@ -91,6 +91,7 @@ data class MedicineEntity(
     @ColumnInfo(defaultValue = "0") val refillStage: Int = 0,
     @ColumnInfo(defaultValue = "0") val lastRefillNotice: Long = 0L,
     @ColumnInfo(defaultValue = "0") val stockAt: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val halfCarry: Int = 0,
 )
 
 @Entity(tableName = "daily_signal")
@@ -229,6 +230,12 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `medicines` ADD COLUMN `halfCarry` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [
         ContactEntity::class, ProfileEntity::class, OutboxEntity::class,
@@ -236,7 +243,7 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         com.simha.app.care.GNode::class, com.simha.app.care.GEdge::class,
         com.simha.app.agenda.AgendaItem::class, com.simha.app.care.NoteEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 abstract class SimhaDb : RoomDatabase() {

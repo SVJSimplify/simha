@@ -208,7 +208,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
 
     fun tapMic() {
         if (mode == TalkMode.Listening) return
-        Wake.noteReply()
+        Wake.noteReply(getApplication<android.app.Application>())
         refreshConfig()
         restart(null, false)
     }
@@ -233,7 +233,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     fun submitText(t: String) {
         val s = t.trim()
         if (s.isEmpty()) return
-        Wake.noteReply()
+        Wake.noteReply(getApplication<android.app.Application>())
         refreshConfig()
         restart(s, false)
     }
@@ -250,7 +250,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun fine() {
-        Wake.noteReply()
+        Wake.noteReply(getApplication<android.app.Application>())
         viewModelScope.launch {
             val ctx = getApplication<Application>()
             val snap = sl.prefs.snap()
@@ -275,7 +275,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun help() {
-        Wake.noteReply()
+        Wake.noteReply(getApplication<android.app.Application>())
         viewModelScope.launch {
             sl.repo.logEvent("help", jo("source" to "checkin_button"))
             events.emit(TalkEvent.OpenEmergency)
@@ -285,7 +285,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
     fun camera() {
         refreshConfig()
         if (!configured) return
-        Wake.noteReply()
+        Wake.noteReply(getApplication<android.app.Application>())
         gen++
         job?.cancel()
         sl.voice.stopSpeaking()
@@ -456,7 +456,7 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
                 failed = 0
                 text = heard
             }
-            Wake.noteReply()
+            Wake.noteReply(getApplication<android.app.Application>())
             if (Reply.isStop(text)) {
                 val b = lc.getString(R.string.talk_bye)
                 lines += ChatLine(false, b)
@@ -1066,6 +1066,12 @@ class TalkViewModel(app: Application) : AndroidViewModel(app) {
             sl.notes.delete(n.id)
             undoable("note_delete") { sl.notes.put(n) }
             return jo("status" to "deleted", "note" to n.text, "instruction" to "Confirm in a few words that they can say undo.").toString()
+        }
+
+        override suspend fun changeAfter(ref: String, after: String?, minutes: Int?): String {
+            val r = care.changeAfter(ref, after, minutes)
+            if (r.contains("\"changed\"")) undoVisibleUntil = System.currentTimeMillis() + 10_000
+            return r
         }
 
         override suspend fun remindAfter(what: String, after: String, minutes: Int): String {

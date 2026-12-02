@@ -174,7 +174,7 @@ class Runner(private val app: Context, private val sl: ServiceLocator) {
             }
         }
         Cmd.AlarmList -> {
-            val all = sl.agenda.active().filter { it.kind != "followup" }
+            val all = sl.agenda.active().filter { it.kind != "followup" && it.kind != "noreply" }
             if (all.isEmpty()) Out(lc.getString(R.string.ix_list_none))
             else Out(lc.getString(R.string.ix_list, all.take(8).joinToString("; ") { a ->
                 (if (a.what.isBlank()) "" else a.what + ", ") + showTime(a.time, lang) + rulePhrase(a.rule, a.date, lc, lang)

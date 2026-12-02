@@ -420,4 +420,27 @@
     <string name="h_meal_lunch">మధ్యాహ్న భోజనం</string>
     <string name="h_meal_dinner">రాత్రి భోజనం</string>
     <string name="h_meal_any">భోజనం</string>
+    <string name="h_tomorrow">రేపు</string>
+    <string name="h_new_appt">కొత్త అపాయింట్‌మెంట్</string>
+    <string name="h_appt_what">ఏమిటి, ఎక్కడ</string>
+    <string name="h_remind_before">ముందే గుర్తు చేయి</string>
+    <string name="h_lead_30">30 నిమిషాలు</string>
+    <string name="h_lead_60">1 గంట</string>
+    <string name="h_lead_day">1 రోజు</string>
+    <string name="h_add_calendar">ఫోన్ క్యాలెండర్‌లో కూడా చేర్చు</string>
+    <string name="h_appt_saved">అపాయింట్‌మెంట్ సేవ్ అయింది.</string>
+    <string name="h_medicines">మందులు</string>
+    <string name="h_notes">నోట్స్</string>
+    <string name="h_note_hint">గుర్తుంచుకోవాల్సింది, ఉదాహరణకు అదనపు తాళం ఎక్కడ ఉంది</string>
+    <string name="h_add_note">నోట్ చేర్చు</string>
+    <string name="h_notes_empty">ఇంకా నోట్స్ లేవు. మీరు ఇలా కూడా చెప్పవచ్చు: సింహా, అదనపు తాళం కుండీ కింద ఉందని నోట్ చేయి.</string>
+    <string name="h_note_deleted">నోట్ తొలగించబడింది.</string>
+    <string name="h_legacy_note">ఈ అప్‌డేట్‌కు ముందు చెప్పిన రిమైండర్లు వాటి సమయానికి ఒక్కసారి మోగుతాయి.</string>
+    <string name="h_voice_check">ఏ గొంతు మాట్లాడుతోందో చూడు</string>
+    <string name="h_voice_status_ok">%s గొంతుతో మాట్లాడుతోంది. బాగానే పనిచేస్తోంది.</string>
+    <string name="h_voice_status_fb">%1$s స్పందించలేదు, అందుకే సింహా %2$s గొంతు వాడింది.</string>
+    <string name="h_no_reply">జవాబు రాకపోతే</string>
+    <string name="h_no_reply_x">%d నిమిషాల్లో జవాబు రాకపోతే మళ్ళీ</string>
+    <string name="h_minutes_n">+%d ని.</string>
+    <string name="h_time_passed">ఆ సమయం ఇప్పటికే దాటిపోయింది. తర్వాతి రోజు లేదా సమయం ఎంచుకోండి.</string>
 </resources>

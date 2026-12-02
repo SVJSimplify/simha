@@ -194,7 +194,7 @@ class Tasks(
         return a
     }
 
-    suspend fun visible(): List<AgendaItem> = store.active().filter { it.kind != "followup" }.sortedBy { it.nextAt }
+    suspend fun visible(): List<AgendaItem> = store.active().filter { it.kind != "followup" && it.kind != "noreply" }.sortedBy { it.nextAt }
 
     suspend fun pick(ref: String): Pick = TaskResolver.resolve(ref, visible(), recent, now().toLocalTime())
 

@@ -68,6 +68,7 @@ class GuardianRepo(
                 if (raised) Refill.STAGE_NONE else old?.refillStage ?: Refill.STAGE_NONE,
                 old?.lastRefillNotice ?: 0L,
                 if (m.stock != old?.stock) now else old?.stockAt ?: 0L,
+                if (m.stock != old?.stock) 0 else old?.halfCarry ?: 0,
             )
         )
         repo.enqueue(
@@ -85,7 +86,12 @@ class GuardianRepo(
         gate.withLock {
             val m = dao.medicinesNow().firstOrNull { it.id == id } ?: return@withLock
             val s = m.stock ?: return@withLock
-            dao.upsertMedicine(m.copy(stock = Refill.consume(s, Refill.pillsPerDose(m.dose))))
+            if (Refill.isHalf(m.dose)) {
+                val (n, carry) = Refill.consumeHalf(s, m.halfCarry)
+                dao.upsertMedicine(m.copy(stock = n, halfCarry = carry))
+            } else {
+                dao.upsertMedicine(m.copy(stock = Refill.consume(s, Refill.pillsPerDose(m.dose))))
+            }
         }
     }
 

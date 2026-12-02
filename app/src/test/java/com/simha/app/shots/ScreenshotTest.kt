@@ -17,6 +17,9 @@ import com.simha.app.R
 import com.simha.app.ui.Body
 import com.simha.app.ui.HuePicker
 import com.simha.app.ui.NextUpCard
+import com.simha.app.ui.AppointmentForm
+import com.simha.app.ui.MedicineRows
+import com.simha.app.ui.NotesSection
 import com.simha.app.ui.PermissionCard
 import com.simha.app.ui.TodayCard
 import com.simha.app.ui.TodayRow
@@ -98,6 +101,41 @@ class ScreenshotTest(private val v: Variant) {
                         {}, {},
                     )
                     TodayCard(0, 0, null, null, emptyList(), emptyList(), {}, {})
+                }
+            }
+        }
+    }
+
+    @Test
+    fun remindersAndNotes() = paparazzi.snapshot(v.tag) {
+        SimhaTheme(dark = v.dark, lang = v.lang) {
+            ProvideLayout(WindowWidthSizeClass.Compact, v.lang) {
+                Column(
+                    Modifier.fillMaxSize().background(LocalSimha.current.page).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    MedicineRows(
+                        listOf(
+                            com.simha.app.data.Medicine("m1", "Metformin", "500 mg", listOf("08:00", "20:00")),
+                            com.simha.app.data.Medicine("m2", "Amlodipine", "5 mg", listOf("09:00"), active = false),
+                        ),
+                        v.lang, {}, { _, _ -> },
+                    )
+                    NotesSection(
+                        listOf(com.simha.app.care.NoteEntity("n1", "Spare key is under the flower pot", 0L)),
+                        {}, { _, _ -> }, {},
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun appointmentForm() = paparazzi.snapshot(v.tag) {
+        SimhaTheme(dark = v.dark, lang = v.lang) {
+            ProvideLayout(WindowWidthSizeClass.Compact, v.lang) {
+                Column(Modifier.fillMaxSize().background(LocalSimha.current.page).padding(16.dp)) {
+                    AppointmentForm(v.lang, { _, _, _, _, _ -> }, {})
                 }
             }
         }

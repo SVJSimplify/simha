@@ -48,6 +48,19 @@ object Refill {
 
     fun pillsPerDay(dose: String, timesPerDay: Int): Int = pillsPerDose(dose) * timesPerDay.coerceAtLeast(0)
 
+    private val halfRe = Regex("(?<![a-z])half(?![a-z])|(?<!\\d)1\\s*/\\s*2(?!\\d)|आधा|आधी|సగం|(?<![\\p{L}\\p{M}])అర(?![\\p{L}\\p{M}])|ಅರ್ಧ|பாதி|(?<![\\p{L}\\p{M}])அரை(?![\\p{L}\\p{M}])")
+
+    private val mixedHalfRe = Regex("\\d\\s+1\\s*/\\s*2|\\d\\s*(and|&)\\s*(a\\s+)?half|(?<![a-z])(one|two|three|four)\\s+and\\s+(a\\s+)?half|डेढ़|ढाई")
+
+    fun isHalf(dose: String): Boolean {
+        val t = dose.lowercase()
+        return !mixedHalfRe.containsMatchIn(t) && halfRe.containsMatchIn(t)
+    }
+
+    fun halfDays(stock: Int, timesPerDay: Int): Int? = if (timesPerDay <= 0) null else stock.coerceAtLeast(0) * 2 / timesPerDay
+
+    fun consumeHalf(stock: Int, carry: Int): Pair<Int, Int> = if (carry >= 1) consume(stock, 1) to 0 else stock to 1
+
     fun daysLeft(stock: Int?, pillsPerDay: Int): Int? {
         if (stock == null || pillsPerDay <= 0) return null
         return stock.coerceAtLeast(0) / pillsPerDay
@@ -62,7 +75,7 @@ object Refill {
         if (stock == null) return RefillState(null, null, false, asNeeded, false, 0, lead)
         val s = stock.coerceAtLeast(0)
         val perDay = if (asNeeded) 0 else pillsPerDay(dose, timesPerDay)
-        val days = if (asNeeded) null else daysLeft(s, perDay)
+        val days = if (asNeeded) null else if (isHalf(dose)) halfDays(s, timesPerDay) else daysLeft(s, perDay)
         val finished = s == 0
         val low = finished || if (asNeeded) s <= AS_NEEDED_LOW else (days != null && days <= lead)
         return RefillState(s, days, low, asNeeded, finished, perDay, lead)

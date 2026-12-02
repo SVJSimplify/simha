@@ -51,6 +51,7 @@ interface ToolHost {
     suspend fun addNote(text: String): String = "{\"error\":\"not supported\"}"
     suspend fun deleteNote(ref: String, confirmed: Boolean): String = "{\"error\":\"not supported\"}"
     suspend fun remindAfter(what: String, after: String, minutes: Int): String = "{\"error\":\"not supported\"}"
+    suspend fun changeAfter(ref: String, after: String?, minutes: Int?): String = "{\"error\":\"not supported\"}"
     suspend fun sendMessage(c: ContactInfo, text: String, app: String): String = "{\"error\":\"not supported\"}"
     suspend fun updateProfileField(field: String, value: String): String
     suspend fun rememberHealthDetail(kind: String, text: String): String
@@ -164,13 +165,23 @@ object SimhaTools {
             ),
             tool(
                 "remind_after",
-                "Remind the person after something happens instead of at a clock time: after taking a medicine, after breakfast, lunch, dinner or a meal. It repeats each time until cancelled.",
+                "Remind the person after something happens instead of at a clock time: after taking a medicine, after breakfast, lunch, dinner or a meal, or again if they do not reply to a reminder. It repeats each time until cancelled.",
                 mapOf(
                     "what" to ("string" to "What to remind, for example check sugar"),
-                    "after" to ("string" to "The event in English: taking Metformin, breakfast, lunch, dinner, a meal"),
+                    "after" to ("string" to "The event in English: taking Metformin, breakfast, lunch, dinner, a meal, no reply"),
                     "minutes" to ("integer" to "Minutes after the event, 0 to 720"),
                 ),
                 required = listOf("what", "after"),
+            ),
+            tool(
+                "change_after",
+                "Change a reminder that goes off after an event: the event (a medicine, breakfast, lunch, dinner, a meal, or no reply) or the minutes after it.",
+                mapOf(
+                    "ref" to ("string" to "The ref, or the person's words for it"),
+                    "after" to ("string" to "New event in English, only if it changes: taking Metformin, lunch, a meal, no reply"),
+                    "minutes" to ("integer" to "New minutes after the event, only if it changes, 0 to 720"),
+                ),
+                required = listOf("ref"),
             ),
             tool(
                 "send_message",
@@ -446,6 +457,14 @@ object SimhaTools {
                 val m = a["minutes"]?.jsonPrimitive?.intOrNull ?: 0
                 if (m !in 0..720) return err("minutes must be 0 to 720")
                 return host.remindAfter(w, e, m)
+            }
+            "change_after" -> {
+                val r = a.str("ref") ?: return err("ref is required")
+                val e = a.str("after")?.take(80)
+                val m = a["minutes"]?.jsonPrimitive?.intOrNull
+                if (e == null && m == null) return err("Give a new event or new minutes")
+                if (m != null && m !in 0..720) return err("minutes must be 0 to 720")
+                return host.changeAfter(r.take(80), e, m)
             }
             "send_message" -> {
                 val t = a.str("text")?.take(500) ?: return err("text is required")

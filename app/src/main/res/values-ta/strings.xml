@@ -420,4 +420,27 @@
     <string name="h_meal_lunch">மதிய உணவு</string>
     <string name="h_meal_dinner">இரவு உணவு</string>
     <string name="h_meal_any">சாப்பாடு</string>
+    <string name="h_tomorrow">நாளை</string>
+    <string name="h_new_appt">புதிய சந்திப்பு</string>
+    <string name="h_appt_what">என்ன, எங்கே</string>
+    <string name="h_remind_before">முன்பே நினைவூட்டு</string>
+    <string name="h_lead_30">30 நிமிடம்</string>
+    <string name="h_lead_60">1 மணி நேரம்</string>
+    <string name="h_lead_day">1 நாள்</string>
+    <string name="h_add_calendar">போன் காலெண்டரிலும் சேர்</string>
+    <string name="h_appt_saved">சந்திப்பு சேமிக்கப்பட்டது.</string>
+    <string name="h_medicines">மருந்துகள்</string>
+    <string name="h_notes">குறிப்புகள்</string>
+    <string name="h_note_hint">நினைவில் வைக்க வேண்டியது, உதாரணமாக மாற்றுச் சாவி எங்கே</string>
+    <string name="h_add_note">குறிப்பு சேர்</string>
+    <string name="h_notes_empty">இன்னும் குறிப்புகள் இல்லை. நீங்கள் இப்படியும் சொல்லலாம்: சிம்ஹா, மாற்றுச் சாவி தொட்டிக்குக் கீழே இருக்கிறது என்று குறித்துக்கொள்.</string>
+    <string name="h_note_deleted">குறிப்பு நீக்கப்பட்டது.</string>
+    <string name="h_legacy_note">இந்த அப்டேட்டுக்கு முன் சொன்ன நினைவூட்டல்கள் அவற்றின் நேரத்தில் ஒரு முறை ஒலிக்கும்.</string>
+    <string name="h_voice_check">எந்தக் குரல் பேசுகிறது என்று பார்</string>
+    <string name="h_voice_status_ok">%s குரலில் பேசுகிறது. சரியாக வேலை செய்கிறது.</string>
+    <string name="h_voice_status_fb">%1$s பதிலளிக்கவில்லை, அதனால் சிம்ஹா %2$s குரலைப் பயன்படுத்தியது.</string>
+    <string name="h_no_reply">பதில் இல்லையெனில்</string>
+    <string name="h_no_reply_x">%d நிமிடத்தில் பதில் இல்லையெனில் மீண்டும்</string>
+    <string name="h_minutes_n">+%d நிமி.</string>
+    <string name="h_time_passed">அந்த நேரம் ஏற்கனவே கடந்துவிட்டது. பிந்தைய நாள் அல்லது நேரத்தைத் தேர்ந்தெடுங்கள்.</string>
 </resources>

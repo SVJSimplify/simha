@@ -115,8 +115,38 @@ object Wake {
         audit(app, "followup_scheduled", jo("in_minutes" to ((at - System.currentTimeMillis()) / 60_000)))
     }
 
-    fun noteReply() {
+    fun noteReply(c: Context) {
         replied = true
+        val ctx = c.applicationContext
+        scope.launch {
+            guard("noreply_clear") {
+                val sl = (ctx as SimhaApp).sl
+                val open = sl.agenda.active().filter { it.kind == "noreply" }
+                if (open.isNotEmpty()) {
+                    open.forEach { sl.agenda.put(it.copy(active = false)) }
+                    reschedule(ctx, true)
+                }
+            }
+        }
+    }
+
+    private const val LEGACY_WINDOW_MS = 48 * 3_600_000L
+
+    fun legacyDue(since: Long, now: Long, cleared: Boolean): Boolean = !cleared && since > 0 && now - since >= LEGACY_WINDOW_MS
+
+    fun legacyPending(ctx: Context): Boolean = !WakeStore.bool(ctx, "legacy_cleared", false)
+
+    private fun clearLegacy(ctx: Context, am: AlarmManager) {
+        val now = System.currentTimeMillis()
+        var since = WakeStore.long(ctx, "legacy_since")
+        if (since <= 0L) {
+            since = now
+            WakeStore.put(ctx, "legacy_since" to now)
+        }
+        if (!legacyDue(since, now, !legacyPending(ctx))) return
+        (7000..7899).forEach { cancelCode(ctx, am, it) }
+        WakeStore.put(ctx, "legacy_cleared" to true)
+        audit(ctx, "legacy_alarms_cleared")
     }
 
     fun hasReplied(): Boolean = replied
@@ -231,6 +261,7 @@ object Wake {
         if (chk == null) cancelCode(ctx, am, WakeMath.CODE_CHECKIN)
         WakeStore.put(ctx, "sig" to sig, "med_codes" to codes, "exact" to exact)
         scheduleAgenda(ctx, am, sl, now)
+        runCatching { clearLegacy(ctx, am) }
     }
 
     private suspend fun scheduleAgenda(ctx: Context, am: AlarmManager, sl: com.simha.app.ServiceLocator, now: Long) {
@@ -275,11 +306,21 @@ object Wake {
         }.getOrDefault(a.time)
         val say = when (a.kind) {
             "alarm" -> lc.getString(R.string.ix_fire_alarm, time)
-            "followup" -> a.what
+            "followup", "noreply" -> a.what
             "appointment" -> lc.getString(R.string.h_fire_appt, a.what, time)
             else -> lc.getString(R.string.ix_fire_rem, a.what)
         }
-        if (a.kind != "followup") com.simha.app.agenda.AgendaStore.fired(ctx, if (a.kind == "alarm") say else a.what)
+        if (a.kind != "followup" && a.kind != "noreply") com.simha.app.agenda.AgendaStore.fired(ctx, if (a.kind == "alarm") say else a.what)
+        if (a.kind == "reminder" || a.kind == "appointment") {
+            replied = false
+            val now = System.currentTimeMillis()
+            val store = com.simha.app.care.DaoTaskStore(sl.agenda)
+            sl.agenda.active().filter { com.simha.app.care.Triggers.parse(it.rule)?.type == "noreply" }.forEach { t ->
+                val mins = maxOf(5, com.simha.app.care.Triggers.parse(t.rule)?.minutes ?: 30)
+                val text = if (t.what.isBlank()) say else t.what + ": " + a.what
+                com.simha.app.care.Tasks(store).createAt("noreply", text, now + mins * 60_000L)
+            }
+        }
         val after = java.time.Instant.ofEpochMilli(maxOf(System.currentTimeMillis(), a.nextAt) + 60_000L).atZone(ZoneId.systemDefault())
         val n = com.simha.app.agenda.Recur.next(a.rule, a.time, a.date, a.createdAt, after)
         sl.agenda.put(if (n == null) a.copy(active = false) else a.copy(nextAt = n.toInstant().toEpochMilli()))

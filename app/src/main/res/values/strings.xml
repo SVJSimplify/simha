@@ -427,4 +427,27 @@
     <string name="h_meal_lunch">lunch</string>
     <string name="h_meal_dinner">dinner</string>
     <string name="h_meal_any">a meal</string>
+    <string name="h_tomorrow">Tomorrow</string>
+    <string name="h_new_appt">New appointment</string>
+    <string name="h_appt_what">What and where</string>
+    <string name="h_remind_before">Remind me before</string>
+    <string name="h_lead_30">30 minutes</string>
+    <string name="h_lead_60">1 hour</string>
+    <string name="h_lead_day">1 day</string>
+    <string name="h_add_calendar">Also add to phone calendar</string>
+    <string name="h_appt_saved">Appointment saved.</string>
+    <string name="h_medicines">Medicines</string>
+    <string name="h_notes">Notes</string>
+    <string name="h_note_hint">Something to remember, for example where the spare key is</string>
+    <string name="h_add_note">Add note</string>
+    <string name="h_notes_empty">No notes yet. You can also say: Simha, note that the spare key is under the pot.</string>
+    <string name="h_note_deleted">Note deleted.</string>
+    <string name="h_legacy_note">Voice reminders made before this update will still ring once at their time.</string>
+    <string name="h_voice_check">Check which voice is speaking</string>
+    <string name="h_voice_status_ok">Speaking with %s. It is working.</string>
+    <string name="h_voice_status_fb">%1$s did not answer, so Simha used %2$s instead.</string>
+    <string name="h_no_reply">No reply</string>
+    <string name="h_no_reply_x">Again if no reply in %d min</string>
+    <string name="h_minutes_n">+%d min</string>
+    <string name="h_time_passed">That time has already passed. Pick a later day or time.</string>
 </resources>

@@ -318,6 +318,35 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
         return r
     }
 
+    suspend fun changeAfter(ref: String, after: String?, minutes: Int?): String {
+        if (after.isNullOrBlank() && minutes == null) return err("Say the new event or the new minutes")
+        val names = sl.guardian.medicines().first().filter { it.active }.map { it.name }
+        val r = picked(ref) { old ->
+            val p = Triggers.parse(old.rule) ?: return@picked err("This reminder is at a clock time, not after an event. Use change_reminder.")
+            val rule = if (after.isNullOrBlank()) {
+                val m = (minutes ?: p.minutes).coerceIn(0, 720)
+                Triggers.PREFIX + p.type + ":" + p.key + ":" + (if (p.type == "noreply" && m == 0) 30 else m)
+            } else {
+                Triggers.rule(after, minutes ?: p.minutes, names) ?: return@picked err("Could not tell which event. Ask: after which medicine, which meal, or if no reply?")
+            }
+            val n = old.copy(rule = rule, active = true)
+            sl.agenda.put(n)
+            tasks.touch(n.id)
+            com.simha.app.phone.Journal.push(com.simha.app.phone.Undoable("reminder_after_change") {
+                sl.agenda.put(old)
+                true
+            })
+            sl.repo.audit("reminder_after_changed", jo("rule" to rule))
+            buildJsonObject {
+                put("status", "changed")
+                put("reminder", tasks.line(n))
+                put("instruction", "Confirm in one short sentence, saying after what and how many minutes.")
+            }.toString()
+        }
+        saveState()
+        return r
+    }
+
     suspend fun cancelReminder(ref: String, confirmed: Boolean): String {
         val r = picked(ref) { a ->
             if (!confirmed) {
@@ -372,8 +401,20 @@ class CareEngine(private val app: Context, private val sl: ServiceLocator) {
             val zone = java.time.ZoneId.systemDefault()
             val since = LocalDate.now().minusDays(7).atStartOfDay(zone).toInstant().toEpochMilli()
             Routines.drift(sl.guardian.medicines().first(), sl.guardian.doses(since).first(), zone)
-        }.getOrDefault(emptyList()).take(2).forEach { d ->
-            out += "Routine hint: " + d.medicine + " set for " + d.time + " is usually taken about " + kotlin.math.abs(d.lateMinutes) + " minutes " + (if (d.lateMinutes > 0) "later" else "earlier") + ". At a calm moment, offer once to move its reminder (update_medicine)."
+        }.getOrDefault(emptyList()).filter { Routines.hintDue(CareStore.hintAt(app, it.medicine), ms) }.take(1).forEach { d ->
+            out += "Routine hint: " + d.medicine + " set for " + d.time + " is usually taken about " + kotlin.math.abs(d.lateMinutes) + " minutes " + (if (d.lateMinutes > 0) "later" else "earlier") + ". At a calm moment, offer once to move its reminder (update_medicine). Do not offer again if they say no."
+            CareStore.markHint(app, d.medicine)
+        }
+        runCatching {
+            val wake = com.simha.app.logic.Routine.learn(com.simha.app.wake.RoutineStore.load(app), ms, java.time.ZoneId.systemDefault()).wake
+            if (wake != null) out += "Usually up and about from: " + "%02d:%02d".format(wake.hour, wake.minute)
+        }
+        runCatching {
+            val meals = sl.agenda.active().mapNotNull { a -> Triggers.parse(a.rule)?.takeIf { it.type == "meal" }?.let { it.key to a.what } }
+            if (meals.isNotEmpty()) {
+                out += "After-meal reminders waiting: " + meals.joinToString("; ") { (k, w) -> w + " after " + (if (k == "any") "a meal" else k) } +
+                    ". If that meal time has passed and they have not mentioned eating, ask once whether they have eaten. If yes, call log_diary with meals."
+            }
         }
         tasks.recent.firstNotNullOfOrNull { id -> up.firstOrNull { it.id == id } }?.let { out += "Reminder last made or changed: ref " + TaskResolver.ref(it.id) + " (" + it.what.ifBlank { it.kind } + ")" }
         return out
@@ -420,5 +461,7 @@ object CareStore {
     fun recent(ctx: Context): List<String> =
         if (System.currentTimeMillis() - p(ctx).getLong("recent_at", 0L) > 2 * 3_600_000L) emptyList()
         else p(ctx).getString("recent", "").orEmpty().split(",").filter { it.isNotBlank() }
+    fun hintAt(ctx: Context, med: String): Long = p(ctx).getLong("hint_" + med.lowercase(), 0L)
+    fun markHint(ctx: Context, med: String) = p(ctx).edit().putLong("hint_" + med.lowercase(), System.currentTimeMillis()).apply()
     fun saveRecent(ctx: Context, ids: List<String>) = p(ctx).edit().putString("recent", ids.joinToString(",")).putLong("recent_at", System.currentTimeMillis()).apply()
 }

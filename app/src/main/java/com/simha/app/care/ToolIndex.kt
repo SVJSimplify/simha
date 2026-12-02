@@ -22,7 +22,7 @@ object ToolIndex {
             setOf(NodeType.Person),
         ),
         Entry(listOf("add_contact", "set_call_approval"), listOf("add", "save", "number", "contact", "allow", "नंबर", "జోడించు", "ಸೇರಿಸು", "சேர்")),
-        Entry(listOf("list_reminders", "change_reminder", "cancel_reminder", "remind_after"), listOf("remind", "reminder", "alarm", "later", "tomorrow", "याद", "గుర్తు", "ನೆನಪಿಸು", "நினைவூட்டு"), forms = setOf(TaskType.Reminder)),
+        Entry(listOf("list_reminders", "change_reminder", "cancel_reminder", "remind_after", "change_after"), listOf("remind", "reminder", "alarm", "later", "tomorrow", "याद", "గుర్తు", "ನೆನಪಿಸು", "நினைவூட்டு"), forms = setOf(TaskType.Reminder)),
         Entry(listOf("add_appointment"), listOf("appointment", "checkup", "check-up", "visit", "calendar", "clinic", "hospital", "test", "अपॉइंटमेंट", "डॉक्टर", "चेकअप", "అపాయింట్‌మెంట్", "అపాయింట్మెంట్", "డాక్టర్", "ಅಪಾಯಿಂಟ್ಮೆಂಟ್", "ವೈದ್ಯ", "சந்திப்பு", "டாக்டர்")),
         Entry(listOf("add_note", "delete_note"), listOf("note", "notes", "write", "keep", "kept", "where", "नोट", "लिख", "रखा", "నోట్", "రాసి", "పెట్టాను", "ಬರೆ", "ಇಟ್ಟಿದ್ದೇನೆ", "குறிப்பு", "எழுது", "வைத்தேன்")),
         Entry(listOf("send_message"), listOf("message", "whatsapp", "text", "sms", "send", "संदेश", "मैसेज", "भेज", "మెసేజ్", "పంపు", "ಸಂದೇಶ", "ಕಳುಹಿಸು", "செய்தி", "மெசேஜ்", "அனுப்பு")),

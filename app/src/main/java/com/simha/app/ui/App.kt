@@ -287,7 +287,7 @@ private fun AppNav(vm: MainViewModel, s: Snap) {
                     )
                 }
                 composable("emergency") { EmergencyScreen(vm, s, { nav.popBackStack() }, { nav.navigate("medid") }) }
-                composable("reminders") { RemindersScreen(vm, { nav.navigate("talk/chat") }) { nav.popBackStack() } }
+                composable("reminders") { RemindersScreen(vm, { nav.navigate("talk/chat") }, { nav.popBackStack() }, { nav.navigate("meds") }) }
                 composable("meds") { MedicinesScreen(vm) { nav.popBackStack() } }
                 composable("knows") { KnowsScreen(vm) { nav.popBackStack() } }
                 composable("medid") { MedicalIdScreen(vm) { nav.popBackStack() } }

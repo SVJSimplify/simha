@@ -43,6 +43,40 @@ object Counts {
         )
         ta.forEachIndexed { i, w -> put(w, i + 1) }
         mapOf("முப்பது" to 30, "நாற்பது" to 40, "ஐம்பது" to 50, "அறுபது" to 60, "எழுபது" to 70, "எண்பது" to 80, "தொண்ணூறு" to 90, "நூறு" to 100).forEach { (k, v) -> put(k, v) }
+        fused(this)
+    }
+
+    private fun fused(out: MutableMap<String, Int>) {
+        val teTens = listOf("ఇరవై" to 20, "ముప్పై" to 30, "నలభై" to 40, "యాభై" to 50, "అరవై" to 60, "డెబ్బై" to 70, "ఎనభై" to 80, "తొంభై" to 90)
+        val teUnits = listOf("ఒకటి", "రెండు", "మూడు", "నాలుగు", "ఐదు", "ఆరు", "ఏడు", "ఎనిమిది", "తొమ్మిది")
+        teTens.forEach { (t, v) -> teUnits.forEachIndexed { i, u -> out.putIfAbsent(t + u, v + i + 1) } }
+        val knSign = mapOf('ಅ' to "", 'ಆ' to "ಾ", 'ಇ' to "ಿ", 'ಉ' to "ು", 'ಎ' to "ೆ", 'ಏ' to "ೇ", 'ಐ' to "ೈ", 'ಒ' to "ೊ", 'ಓ' to "ೋ")
+        val knTens = listOf("ಇಪ್ಪತ್ತು" to 20, "ಮೂವತ್ತು" to 30, "ನಲವತ್ತು" to 40, "ಐವತ್ತು" to 50, "ಅರವತ್ತು" to 60, "ಎಪ್ಪತ್ತು" to 70, "ಎಂಭತ್ತು" to 80, "ತೊಂಬತ್ತು" to 90)
+        val knUnits = listOf("ಒಂದು", "ಎರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ಐದು", "ಆರು", "ಏಳು", "ಎಂಟು", "ಒಂಬತ್ತು")
+        knTens.forEach { (t, v) ->
+            knUnits.forEachIndexed { i, u ->
+                val n = v + i + 1
+                val sign = knSign[u.first()]
+                if (sign != null) out.putIfAbsent(t.dropLast(1) + sign + u.drop(1), n)
+                else {
+                    out.putIfAbsent(t.dropLast(1) + u, n)
+                    out.putIfAbsent(t.dropLast(2) + u, n)
+                }
+            }
+        }
+        val taSign = mapOf('அ' to "", 'ஆ' to "ா", 'இ' to "ி", 'ஈ' to "ீ", 'உ' to "ு", 'எ' to "ெ", 'ஏ' to "ே", 'ஐ' to "ை", 'ஒ' to "ொ", 'ஓ' to "ோ")
+        val taTens = listOf("இருபது" to 20, "முப்பது" to 30, "நாற்பது" to 40, "ஐம்பது" to 50, "அறுபது" to 60, "எழுபது" to 70, "எண்பது" to 80, "தொண்ணூறு" to 90)
+        val taUnits = listOf("ஒன்று", "இரண்டு", "மூன்று", "நான்கு", "ஐந்து", "ஆறு", "ஏழு", "எட்டு", "ஒன்பது")
+        taTens.forEach { (t, v) ->
+            val stem = t.dropLast(1)
+            val cons = stem.last()
+            taUnits.forEachIndexed { i, u ->
+                val n = v + i + 1
+                val sign = taSign[u.first()]
+                if (sign != null) out.putIfAbsent(stem + "்" + cons + sign + u.drop(1), n)
+                else out.putIfAbsent(stem + "்" + cons + "ி" + u, n)
+            }
+        }
     }
 
     private val token = Regex("[\\p{L}\\p{M}\\p{N}]+")

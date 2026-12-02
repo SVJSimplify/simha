@@ -43,15 +43,35 @@ class SarvamClient(
         return t
     }
 
+    @Volatile
+    var lastVoice: Sarvam.TtsVoice? = null
+        private set
+
+    @Volatile
+    var lastFellBack: Boolean = false
+        private set
+
     suspend fun tts(key: String, text: String, langTag: String): Result<ByteArray> = guarded {
         val v = Sarvam.voiceFor(langTag)
         try {
-            ttsOnce(key, text, langTag, v)
+            ttsOnce(key, text, langTag, v).also {
+                lastVoice = v
+                lastFellBack = false
+            }
         } catch (e: SarvamException) {
             val f = Sarvam.fallbackVoice(langTag)
             if (f == v) throw e
-            ttsOnce(key, text, langTag, f)
+            ttsOnce(key, text, langTag, f).also {
+                lastVoice = f
+                lastFellBack = true
+                runCatching { fallbackListener?.invoke(v.speaker + " -> " + f.speaker + ": " + (e.message ?: "").take(120)) }
+            }
         }
+    }
+
+    companion object {
+        @Volatile
+        var fallbackListener: ((String) -> Unit)? = null
     }
 
     suspend fun ttsWith(key: String, text: String, langTag: String, v: Sarvam.TtsVoice): Result<ByteArray> = guarded { ttsOnce(key, text, langTag, v) }

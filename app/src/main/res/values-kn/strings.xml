@@ -420,4 +420,27 @@
     <string name="h_meal_lunch">ಮಧ್ಯಾಹ್ನದ ಊಟ</string>
     <string name="h_meal_dinner">ರಾತ್ರಿ ಊಟ</string>
     <string name="h_meal_any">ಊಟ</string>
+    <string name="h_tomorrow">ನಾಳೆ</string>
+    <string name="h_new_appt">ಹೊಸ ಅಪಾಯಿಂಟ್ಮೆಂಟ್</string>
+    <string name="h_appt_what">ಏನು ಮತ್ತು ಎಲ್ಲಿ</string>
+    <string name="h_remind_before">ಮೊದಲೇ ನೆನಪಿಸಿ</string>
+    <string name="h_lead_30">30 ನಿಮಿಷ</string>
+    <string name="h_lead_60">1 ಗಂಟೆ</string>
+    <string name="h_lead_day">1 ದಿನ</string>
+    <string name="h_add_calendar">ಫೋನ್ ಕ್ಯಾಲೆಂಡರ್‌ಗೂ ಸೇರಿಸಿ</string>
+    <string name="h_appt_saved">ಅಪಾಯಿಂಟ್ಮೆಂಟ್ ಉಳಿಸಲಾಗಿದೆ.</string>
+    <string name="h_medicines">ಔಷಧಗಳು</string>
+    <string name="h_notes">ಟಿಪ್ಪಣಿಗಳು</string>
+    <string name="h_note_hint">ನೆನಪಿಡಬೇಕಾದದ್ದು, ಉದಾಹರಣೆಗೆ ಬಿಡಿ ಕೀ ಎಲ್ಲಿದೆ</string>
+    <string name="h_add_note">ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ</string>
+    <string name="h_notes_empty">ಇನ್ನೂ ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ. ನೀವು ಹೀಗೂ ಹೇಳಬಹುದು: ಸಿಂಹ, ಬಿಡಿ ಕೀ ಕುಂಡದ ಕೆಳಗಿದೆ ಎಂದು ಬರೆದುಕೊ.</string>
+    <string name="h_note_deleted">ಟಿಪ್ಪಣಿ ಅಳಿಸಲಾಗಿದೆ.</string>
+    <string name="h_legacy_note">ಈ ಅಪ್‌ಡೇಟ್‌ಗೆ ಮೊದಲು ಹೇಳಿದ ರಿಮೈಂಡರ್‌ಗಳು ಅವುಗಳ ಸಮಯಕ್ಕೆ ಒಮ್ಮೆ ಮೊಳಗುತ್ತವೆ.</string>
+    <string name="h_voice_check">ಯಾವ ಧ್ವನಿ ಮಾತನಾಡುತ್ತಿದೆ ನೋಡಿ</string>
+    <string name="h_voice_status_ok">%s ಧ್ವನಿಯಲ್ಲಿ ಮಾತನಾಡುತ್ತಿದೆ. ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ.</string>
+    <string name="h_voice_status_fb">%1$s ಉತ್ತರಿಸಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಸಿಂಹ %2$s ಧ್ವನಿ ಬಳಸಿತು.</string>
+    <string name="h_no_reply">ಉತ್ತರ ಬರದಿದ್ದರೆ</string>
+    <string name="h_no_reply_x">%d ನಿಮಿಷದಲ್ಲಿ ಉತ್ತರ ಬರದಿದ್ದರೆ ಮತ್ತೆ</string>
+    <string name="h_minutes_n">+%d ನಿ.</string>
+    <string name="h_time_passed">ಆ ಸಮಯ ಈಗಾಗಲೇ ಕಳೆದಿದೆ. ನಂತರದ ದಿನ ಅಥವಾ ಸಮಯ ಆರಿಸಿ.</string>
 </resources>

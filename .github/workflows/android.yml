@@ -41,13 +41,26 @@ jobs:
         run: gradle :app:testDebugUnitTest
 
       - name: Screenshots verify
-        if: hashFiles('app/src/test/snapshots/images/*.png') != ''
+        if: hashFiles('app/src/test/snapshots/images/*.png') != '' && !contains(github.event.head_commit.message, '[record goldens]')
         run: gradle :app:verifyPaparazziDebug
 
       - name: Screenshots record (first run, no goldens yet)
-        if: hashFiles('app/src/test/snapshots/images/*.png') == ''
+        id: rec
+        if: hashFiles('app/src/test/snapshots/images/*.png') == '' || contains(github.event.head_commit.message, '[record goldens]')
         continue-on-error: true
-        run: gradle :app:recordPaparazziDebug
+        run: |
+          gradle :app:recordPaparazziDebug
+          echo "recorded=1" >> "$GITHUB_OUTPUT"
+
+      - name: Commit goldens so later runs verify them
+        if: steps.rec.outputs.recorded == '1' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        continue-on-error: true
+        run: |
+          git config user.name "simha-ci"
+          git config user.email "simha-ci@users.noreply.github.com"
+          git add -A app/src/test/snapshots/images
+          git commit -m "Paparazzi goldens from CI run ${{ github.run_number }} [skip ci]" || exit 0
+          git push origin HEAD:dev
 
       - name: Upload goldens
         if: hashFiles('app/src/test/snapshots/images/*.png') == ''

@@ -204,7 +204,7 @@ fun HomeScreen(
 
     val agendaFlow = remember { vm.sl.agenda.all() }
     val agenda by agendaFlow.collectAsState(emptyList())
-    val upcoming = remember(agenda, now / 60_000L) { agenda.filter { it.active && it.kind != "followup" && !it.rule.startsWith(com.simha.app.care.Triggers.PREFIX) && it.nextAt >= now }.sortedBy { it.nextAt } }
+    val upcoming = remember(agenda, now / 60_000L) { agenda.filter { it.active && it.kind != "followup" && it.kind != "noreply" && !it.rule.startsWith(com.simha.app.care.Triggers.PREFIX) && it.nextAt >= now }.sortedBy { it.nextAt } }
     val nextRem = upcoming.firstOrNull()
     val endOfDay = remember(now / 3_600_000L) { LocalDate.now().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() }
     val remToday = upcoming.count { it.nextAt < endOfDay }
@@ -319,7 +319,7 @@ fun HomeScreen(
                 },
                 medTime = nd?.let { showMillis(it.at) },
                 reminder = nextRem?.let { r -> r.what.ifBlank { stringResource(R.string.v2_alarm) } },
-                reminderTime = nextRem?.let { showMillis(it.nextAt) },
+                reminderTime = nextRem?.let { r -> if (r.kind == "appointment") dayLabel(r.date, lang) + " · " + showHm(r.time, lang) else showMillis(r.nextAt) },
                 onMeds = if (nd == null && nextRem != null) onReminders else onMeds,
                 onReminders = onReminders,
                 onTaken = if (nd == null) null else ({ vm.logDose(nd.medicine.id, nd.at, "taken"); Unit }),

@@ -48,12 +48,19 @@ object Triggers {
         "any" to listOf("meal", "eating", "food", "khana", "खाना", "खाने", "भोजन", "తిన్న", "భోజన", "ಊಟ", "சாப்பிட்ட", "சாப்பாடு"),
     )
 
+    private val noReply = listOf(
+        "no reply", "not reply", "don't reply", "dont reply", "no answer", "not answer", "don't answer", "dont answer", "not respond", "no response", "ignore",
+        "जवाब न", "जवाब नहीं", "उत्तर न", "బదులు ఇవ్వక", "జవాబు ఇవ్వక", "స్పందించక", "ಉತ್ತರಿಸದ", "ಉತ್ತರ ಕೊಡದ", "பதில் சொல்லா", "பதில் இல்லை",
+    )
+
     fun clean(s: String): String = s.lowercase().filter { it.isLetterOrDigit() || it == ' ' }.trim().replace(Regex(" +"), " ")
 
     fun rule(event: String, minutes: Int, medicines: Collection<String>): String? {
         val e = clean(event)
         if (e.isEmpty()) return null
         val m = minutes.coerceIn(0, 720)
+        val low = event.lowercase()
+        if (noReply.any { low.contains(it) }) return PREFIX + "noreply:any:" + (if (m == 0) 30 else m)
         medicines.map { clean(it) }.filter { it.isNotEmpty() }.firstOrNull { n -> e.contains(n) || n.contains(e) || e.split(' ').any { it.length >= 4 && n.startsWith(it) } }
             ?.let { return PREFIX + "med:" + it + ":" + m }
         val t = event.lowercase()
@@ -102,6 +109,7 @@ object Triggers {
 
     fun spoken(rule: String): String {
         val r = parse(rule) ?: return rule
+        if (r.type == "noreply") return "if no reply within " + r.minutes + " min"
         val what = if (r.type == "med") "taking " + r.key else if (r.key == "any") "a meal" else r.key
         return "after " + what + if (r.minutes > 0) " (+" + r.minutes + " min)" else ""
     }
@@ -118,6 +126,10 @@ object Triggers {
 
 object Routines {
     data class Drift(val medicine: String, val time: String, val lateMinutes: Int)
+
+    const val HINT_EVERY_MS = 14 * 24 * 3_600_000L
+
+    fun hintDue(lastAt: Long, now: Long): Boolean = lastAt <= 0L || now - lastAt >= HINT_EVERY_MS
 
     fun drift(meds: List<Medicine>, logs: List<DoseLog>, zone: ZoneId): List<Drift> = meds.filter { it.active }.flatMap { m ->
         m.times.mapNotNull { t ->
@@ -142,7 +154,7 @@ object Briefing {
         val parts = ArrayList<String>()
         val appts = agenda.filter { it.active && it.kind == "appointment" && it.date == now.toLocalDate().toString() }.sortedBy { it.time }
         if (appts.isNotEmpty()) parts += "Appointments today: " + appts.joinToString("; ") { it.what + " at " + it.time } + "."
-        val rems = agenda.filter { it.active && it.kind != "followup" && it.kind != "appointment" && !it.rule.startsWith(Triggers.PREFIX) && it.nextAt in ms until end }.sortedBy { it.nextAt }
+        val rems = agenda.filter { it.active && it.kind != "followup" && it.kind != "noreply" && it.kind != "appointment" && !it.rule.startsWith(Triggers.PREFIX) && it.nextAt in ms until end }.sortedBy { it.nextAt }
         if (rems.isNotEmpty()) parts += "Reminders today: " + rems.joinToString("; ") { it.what.ifBlank { "alarm" } + " at " + hm(it.nextAt, now.zone) } + "."
         val doses = meds.filter { it.active }.flatMap { m -> m.times.map { m.name to it } }.sortedBy { it.second }
         if (doses.isNotEmpty()) parts += "Medicines today: " + doses.joinToString("; ") { it.first + " at " + it.second } + "."
