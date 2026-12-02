@@ -450,8 +450,6 @@
     <string name="h_no_reply_x">Again if no reply in %d min</string>
     <string name="h_minutes_n">+%d min</string>
     <string name="h_time_passed">That time has already passed. Pick a later day or time.</string>
-    <string name="cf_done_rem">Okay. %1$s, %2$s.</string>
-    <string name="ix_rem_set">Okay. %1$s, %2$s%3$s.</string>
     <string name="ix_ask_repeat">%1$s. Every day, or only once?</string>
     <string name="cf_rem_once_hint">This is for one time. Say every day if you want it daily.</string>
 </resources>

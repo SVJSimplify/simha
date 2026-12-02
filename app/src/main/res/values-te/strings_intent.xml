@@ -5,7 +5,7 @@
     <string name="ix_ask_rem_what">దేని గురించి గుర్తు చేయాలి?</string>
     <string name="ix_ask_who">ఎవరికి ఫోన్ చేయాలి?</string>
     <string name="ix_alarm_set">%1$s%2$s అలారం పెట్టాను. తప్పయితే వెనక్కి మార్చు అని చెప్పండి.</string>
-    <string name="ix_rem_set">%2$s%3$s మీకు గుర్తు చేస్తాను: %1$s.</string>
+    <string name="ix_rem_set">సరే. %2$s%3$s: %1$s.</string>
     <string name="ix_list_none">మీకు అలారాలు గానీ రిమైండర్లు గానీ లేవు.</string>
     <string name="ix_list">ఇవి పెట్టి ఉన్నాయి: %s.</string>
     <string name="ix_cancelled_one">%s అలారం రద్దు చేశాను.</string>

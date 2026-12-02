@@ -5,7 +5,7 @@
     <string name="ix_ask_rem_what">किस बात की याद दिलाऊँ?</string>
     <string name="ix_ask_who">किसको फ़ोन लगाऊँ?</string>
     <string name="ix_alarm_set">%1$s%2$s का अलार्म लगा दिया है। गलत हो तो उल्टा करो बोलिए।</string>
-    <string name="ix_rem_set">मैं आपको %2$s%3$s याद दिलाऊँगी: %1$s।</string>
+    <string name="ix_rem_set">ठीक है। %2$s%3$s: %1$s।</string>
     <string name="ix_list_none">आपका कोई अलार्म या रिमाइंडर नहीं है।</string>
     <string name="ix_list">ये लगे हुए हैं: %s।</string>
     <string name="ix_cancelled_one">%s का अलार्म रद्द कर दिया है।</string>

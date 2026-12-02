@@ -443,8 +443,6 @@
     <string name="h_no_reply_x">%d నిమిషాల్లో జవాబు రాకపోతే మళ్ళీ</string>
     <string name="h_minutes_n">+%d ని.</string>
     <string name="h_time_passed">ఆ సమయం ఇప్పటికే దాటిపోయింది. తర్వాతి రోజు లేదా సమయం ఎంచుకోండి.</string>
-    <string name="cf_done_rem">సరే. %2$s: %1$s.</string>
-    <string name="ix_rem_set">సరే. %2$s%3$s: %1$s.</string>
     <string name="ix_ask_repeat">%1$s. ప్రతిరోజూ, లేక ఒక్కసారేనా?</string>
     <string name="cf_rem_once_hint">ఇది ఒక్కసారికే. రోజూ కావాలంటే ప్రతిరోజూ అని చెప్పండి.</string>
 </resources>

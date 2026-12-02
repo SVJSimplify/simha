@@ -5,7 +5,7 @@
     <string name="ix_ask_rem_what">ಯಾವುದರ ಬಗ್ಗೆ ನೆನಪಿಸಲಿ?</string>
     <string name="ix_ask_who">ಯಾರಿಗೆ ಕರೆ ಮಾಡಲಿ?</string>
     <string name="ix_alarm_set">%1$s%2$s ಅಲಾರಂ ಇಟ್ಟಿದ್ದೇನೆ. ತಪ್ಪಾಗಿದ್ದರೆ ಹಿಂದಿನಂತೆ ಎಂದು ಹೇಳಿ.</string>
-    <string name="ix_rem_set">%2$s%3$s ನಿಮಗೆ ನೆನಪಿಸುತ್ತೇನೆ: %1$s.</string>
+    <string name="ix_rem_set">ಸರಿ. %2$s%3$s: %1$s.</string>
     <string name="ix_list_none">ನಿಮಗೆ ಯಾವುದೇ ಅಲಾರಂ ಅಥವಾ ರಿಮೈಂಡರ್ ಇಲ್ಲ.</string>
     <string name="ix_list">ಇಟ್ಟಿರುವುದು ಇವು: %s.</string>
     <string name="ix_cancelled_one">%s ಅಲಾರಂ ರದ್ದು ಮಾಡಿದ್ದೇನೆ.</string>

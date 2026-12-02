@@ -5,7 +5,7 @@
     <string name="ix_ask_rem_what">What should I remind you about?</string>
     <string name="ix_ask_who">Whom should I call?</string>
     <string name="ix_alarm_set">Alarm set for %1$s%2$s. Say undo if that is wrong.</string>
-    <string name="ix_rem_set">I will remind you to %1$s at %2$s%3$s.</string>
+    <string name="ix_rem_set">Okay. %1$s, %2$s%3$s.</string>
     <string name="ix_list_none">You have no alarms or reminders.</string>
     <string name="ix_list">Here is what is set: %s.</string>
     <string name="ix_cancelled_one">I cancelled the alarm for %s.</string>

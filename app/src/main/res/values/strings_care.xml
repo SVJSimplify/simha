@@ -8,7 +8,7 @@
     <string name="cf_ask_sym_sev">How bad is it, a little or a lot?</string>
     <string name="cf_ask_amount">About how much?</string>
     <string name="cf_done_med">Got it. I will remind you to take %1$s at %2$s.</string>
-    <string name="cf_done_rem">Got it. I will remind you to %1$s at %2$s.</string>
+    <string name="cf_done_rem">Okay. %1$s, %2$s.</string>
     <string name="cf_done_sym">Thank you for telling me. I have noted it and I will check on you again in a while.</string>
     <string name="cf_done_intake">Noted, thank you.</string>
     <string name="cf_water_low">That is quite little water for today. Could you drink a glass now? I will remind you again later.</string>

@@ -8,7 +8,7 @@
     <string name="cf_ask_sym_sev">कितना ज़्यादा है, थोड़ा या बहुत?</string>
     <string name="cf_ask_amount">लगभग कितना?</string>
     <string name="cf_done_med">ठीक है। मैं आपको %2$s बजे %1$s लेने की याद दिलाऊँगी।</string>
-    <string name="cf_done_rem">ठीक है। मैं आपको %2$s बजे याद दिलाऊँगी: %1$s।</string>
+    <string name="cf_done_rem">ठीक है। %2$s: %1$s।</string>
     <string name="cf_done_sym">बताने के लिए धन्यवाद। मैंने लिख लिया है और थोड़ी देर बाद फिर आपका हाल पूछूँगी।</string>
     <string name="cf_done_intake">ठीक है, धन्यवाद।</string>
     <string name="cf_water_low">आज के लिए यह पानी काफ़ी कम है। क्या आप अभी एक गिलास पी सकते हैं? मैं बाद में फिर याद दिलाऊँगी।</string>
